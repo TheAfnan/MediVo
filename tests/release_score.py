@@ -200,7 +200,7 @@ def score(src="synthetic"):
     with (EVIDENCE / f"phase8-{src}.csv").open(
         "w", newline="", encoding="utf-8-sig"
     ) as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
     report = {

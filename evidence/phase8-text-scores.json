@@ -11,13 +11,13 @@
     "uncertain": 0,
     "false_confirmations": 0,
     "ms_to_response": [
-      30.5,
-      85
+      50.5,
+      120
     ],
     "ms_to_audio": [],
     "ms_to_staff_response": [
-      27.5,
-      33
+      32.0,
+      64
     ],
     "missed": []
   },
@@ -33,13 +33,13 @@
     "uncertain": 0,
     "false_confirmations": 0,
     "ms_to_response": [
-      33.5,
-      188
+      47.5,
+      120
     ],
     "ms_to_audio": [],
     "ms_to_staff_response": [
-      30.0,
-      33
+      37.0,
+      64
     ],
     "missed": []
   },
@@ -55,13 +55,13 @@
     "uncertain": 0,
     "false_confirmations": 0,
     "ms_to_response": [
-      27.0,
-      39
+      53.5,
+      90
     ],
     "ms_to_audio": [],
     "ms_to_staff_response": [
-      23.0,
-      24
+      29.0,
+      33
     ],
     "missed": []
   },
@@ -77,13 +77,13 @@
     "uncertain": 0,
     "false_confirmations": 0,
     "ms_to_response": [
-      27.0,
-      35
+      49.5,
+      652
     ],
     "ms_to_audio": [],
     "ms_to_staff_response": [
-      26.0,
-      27
+      33.5,
+      43
     ],
     "missed": []
   },
@@ -99,13 +99,13 @@
     "uncertain": 0,
     "false_confirmations": 0,
     "ms_to_response": [
-      27.0,
-      36
+      51.5,
+      100
     ],
     "ms_to_audio": [],
     "ms_to_staff_response": [
-      24.5,
-      27
+      29.0,
+      43
     ],
     "missed": []
   }

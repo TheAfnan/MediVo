@@ -181,7 +181,11 @@ def begin_or_continue(c, db, uid, prior, a, body):
             re.fullmatch(JOIN, s) or re.fullmatch(APPROVE, s) or re.search(STOP, s)
         )
         if active and not start and not fresh_request:
+            # A complete reply can switch languages even when the initial
+            # matching request was in English. Preserve short yes/no replies.
             lang = prior.get("lang", "en")
+            if responding and len(s.split()) >= 4:
+                lang = language(s)
         else:
             lang = language(s)
             if re.search(r"स्वैप|स्वेप|एक्सचेंज|लंच टाइम|लंचटाइम", s):

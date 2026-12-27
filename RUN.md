@@ -223,6 +223,7 @@ export HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 bash tests/release_browser.sh
 bash tests/release_preview.sh
 bash tests/rehearse.sh
+bash tests/rehearse.sh clocks
 .venv/bin/python -m tests.exchange_report
 cp evidence/phase5-delay.csv evidence/phase8-delay.csv
 .venv/bin/python -m tests.release_trial text
@@ -230,6 +231,8 @@ cp evidence/phase5-delay.csv evidence/phase8-delay.csv
 .venv/bin/python -m tests.release_score
 .venv/bin/python -m tests.release_report
 ~~~
+
+The clocks run starts a fresh rehearsal. Chromium uploads the two original WAV files through the patient interface. It checks the editable captions, spoken replies, private decisions and both calendars. The [baseline](evidence/phase8-voice-baseline.json) preserves the original failures and input hashes. Open the generated [offline report](evidence/phase8-report.html) in a browser to hear both clips.
 
 Results go to evidence and .release. Voice scores describe generated clips and separate typed prompts. The [trial protocol](docs/voice-trial.md) explains the remaining human test. Use only fictional details in public evidence.
 

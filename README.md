@@ -2,9 +2,11 @@
 
 **Code Crude · GENISYS ’27 · PS 03 CareNavigator**
 
-**Phase 8** · [Judge walkthrough](docs/judge-walkthrough.md) · [Install and run](RUN.md) · [Test results](docs/phase-8-review.md) · [Architecture](docs/architecture.md)
+**Phase 8 · 0.8.1** · [Judge walkthrough](docs/judge-walkthrough.md) · [Install and run](RUN.md) · [Test results](docs/phase-8-review.md) · [Architecture](docs/architecture.md)
 
 Medivo helps a patient find a clinic, plan around a bus departure and manage appointments in English, Hindi or Hinglish. The demonstration uses synthetic patients, a local calendar and a test SMS inbox. Human voice testing remains open.
+
+The two previously missed clips now pass on the original audio. [Listen to the comparison](evidence/phase8-report.html) by downloading the report and opening it in a browser.
 
 ![Medivo dashboard showing the verified review and estimated journey](evidence/phase8-arrival.png)
 

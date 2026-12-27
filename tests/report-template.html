@@ -279,9 +279,10 @@
       <div class="cap">02 / Voice evaluation</div>
       <h2>What the assistant heard</h2>
       <p>
-        Forty synthesised calls and forty separate typed requests. Each goal is
-        the expected next step, including a safe referral where needed. Human
-        microphone trials remain open.
+        Forty synthesised calls and forty separate typed requests. The two clips
+        below are unchanged from version 0.8.0. Each goal is the expected next
+        step, including a safe referral where needed. Human microphone trials
+        remain open.
       </p>
       <table>
         <thead>
@@ -302,7 +303,7 @@
         <div>
           <label for="filter">View </label
           ><select id="filter">
-            <option value="warning">Missed goals</option>
+            <option value="replay">Two rechecked clips</option>
             <option value="all">All cases</option>
             <option value="en">English</option>
             <option value="hi">Hindi</option>
@@ -398,11 +399,13 @@
       document.querySelectorAll("#calls details").forEach((d) => {
         d.hidden = !(
           f === "all" ||
+          (f === "replay" && d.dataset.replay === "1") ||
           f === d.dataset.lang ||
           f === d.dataset.state
         );
         if (d.hidden) d.querySelector("audio").pause();
       });
+      get("calls").scrollTop = 0;
     };
     get("filter").onchange();
   </script>

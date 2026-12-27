@@ -1,4 +1,4 @@
-Medivo 0.8.0 · Chromium on Linux
+Medivo 0.8.1 · Chromium on Linux
 
 Completed suites including reruns
 PASS browser
@@ -9,6 +9,13 @@ PASS follow-browser
 PASS follow-mic
 PASS recovery-browser
 PASS recovery-mic
+PASS schedule-browser
+PASS voice-browser
+
+Initial recovery-mic result required clarification for a clipped quarter-past phrase.
+After the Hindi clock corrections
+PASS recovery-mic
+PASS recovery-browser
 PASS schedule-browser
 PASS voice-browser
 
@@ -25,13 +32,16 @@ PASS Direct Arjun sign-in in a standalone tab and automatic removal of the demo 
 PASS Another site cannot embed the patient dashboard
 PASS Embedded and direct /meera entry with all app cookies blocked
 
-Demo dashboard smoke checks
+Demo dashboard and transcription checks
 PASS Embedded new session Meera dashboard with no code
 PASS Embedded reload Meera dashboard with no code
 PASS Standalone new session Meera dashboard with no code
 PASS Standalone reload Meera dashboard with no code
+PASS preserved private preview appointments
+PASS H08 same transcript on preview, no turn sent
+PASS H15 same transcript on preview, no turn sent
 
-Isolated judge walkthrough
+Isolated judge walkthrough and replay
 PASS Synthetic Hinglish microphone turn and spoken follow-up
 PASS Lost 11 AM vacancy, private offers and unchanged calendars after one approval
 PASS Discarded commit response, verified again, corrected time without a second write and read 11:30 estimate
@@ -49,3 +59,5 @@ PASS Discarded commit response, verified again, corrected time without a second 
 PASS Only Gate 2 and 11:15 returned once. Second redemption refused
 PASS One scheduled 09:45 test message delivered for 10:45, both histories checked
 PASS repeat database read-back
+PASS Hindi audio, noon departure, 15-minute ride, offer only
+PASS Hinglish audio, one approval, other patient declined, unchanged calendars

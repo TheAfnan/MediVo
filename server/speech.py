@@ -10,7 +10,7 @@ import wave
 from functools import lru_cache
 
 from .db import ROOT
-from .intake import REPLIES, language, mentions_bus
+from .intake import REPLIES, language, mentions_bus, norm, numbers
 
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -135,6 +135,55 @@ def repeated_caption(text):
     )
 
 
+# Reuse the acoustic encoding for a second reading of a joined Hindi clock.
+# Include every hour and five-minute increment, never the offered time or
+# an approval word. The recognizer has no access to the patient's calendar.
+CLOCK_TERMS = (
+    "समय, सुबह, दोपहर, शाम, बजे, मिनट, वाला रिव्यू, "
+    "एक, दो, तीन, चार, पाँच, छह, सात, आठ, नौ, दस, ग्यारह, बारह, "
+    "पंद्रह, बीस, पच्चीस, तीस, पैंतीस, चालीस, पैंतालीस, पचास, पचपन।"
+)
+
+
+def review_clock(text, *, phonetic=False):
+    """A complete spoken decision, including service and daypart, or no match."""
+    # Do not discard a question, a negation, a condition or a second time.
+    if re.search(r"[?？/]", text):
+        return None
+    s = norm(text)
+    if phonetic:
+        # Boundary errors at the end of the hour and between वाला and रिव्यू.
+        s = re.sub(r"(?<!\S)दश्?(?= ?प[ैे])", "दस ", s)
+        s = re.sub(r"प[ैे]ं? ?तालीस(?= |$)", "पैंतालीस", s)
+        s = re.sub(r"(?<!\S)वालर व्य[ूु](?= |$)", "वाला रिव्यू", s)
+    m = re.fullmatch(
+        r"(?:(?:अ|आ|हा|हाँ|हां) )?(सुबह|दोपहर) (.+?) "
+        r"(?:वाल[ाी] )?रिव्यू (मंजूर|मंज़ूर|स्वीकार) है",
+        s,
+    )
+    if not m:
+        return None
+    # Parse individual tokens. Never strip unrelated words from the decision.
+    digits = " ".join(numbers(w) or "?" for w in m[2].split())
+    clock = re.fullmatch(r"(0?[1-9]|1[012])[: ]([0-5][0-9])", digits)
+    if not clock:
+        return None
+    return m[1], int(clock[1]), clock[2], m[3]
+
+
+def trip_minutes(text):
+    """Repair a single colloquial पंद्रह immediately before the minute unit."""
+    if not mentions_bus(text) or len(re.findall(r"मिनट|मिनिट|घंट[ाे]", text)) != 1:
+        return text
+    if re.search(r"नहीं|नही |मत | या |शायद|लगभग|करीब", text):
+        return text
+    return re.sub(
+        r"(?<!\S)(?:पन्र[ाह]|पन्द्रा|पंद्रा)(?=[, ]+मिन(?:ट|िट)(?:[, ।.]|$))",
+        "पंद्रह",
+        text,
+    )
+
+
 def recognize(audio, mode):
     """Use one short, padded encoder pass for both language and transcription."""
     from faster_whisper.tokenizer import Tokenizer
@@ -165,6 +214,8 @@ def recognize(audio, mode):
         else None
     )
     travel_pass = False
+    clock_pass = None
+    corrected = False
     for retry in (False, True):
         hints = terms
         if retry and code == "en":
@@ -179,11 +230,15 @@ def recognize(audio, mode):
                 if code == "en"
                 else terms[:-1] + ", सुबह, दोपहर, शाम, बजे, मिनट।"
             )
+        if clock_pass:
+            hints = CLOCK_TERMS
         prompt = model.get_prompt(tokens, [], without_timestamps=True, hotwords=hints)
         result = model.model.generate(
             encoded,
             [prompt],
-            beam_size=(5 if code == "hi" else 4)
+            beam_size=3
+            if clock_pass
+            else (5 if code == "hi" else 4)
             if travel_pass
             else 4
             if retry
@@ -191,9 +246,15 @@ def recognize(audio, mode):
             max_length=min(400, len(prompt) + 55 + len(a) // 1300),
             return_scores=True,
             return_no_speech_prob=True,
-            no_repeat_ngram_size=3 if retry and not travel_pass else 4,
+            no_repeat_ngram_size=3 if retry and not (travel_pass or clock_pass) else 4,
         )[0]
         text = tokens.decode(result.sequences_ids[0]).strip()
+        if not retry and code == "hi" and not review_clock(text):
+            clock_pass = review_clock(text, phonetic=True)
+            if clock_pass:
+                if result.scores[0] < -0.56 or result.no_speech_prob > 0.5:
+                    raise SpeechError("unclear_audio")
+                continue
         if not retry and (
             mentions_bus(text) or re.search(r"\b(?:departure|ride)\b", text.casefold())
         ):
@@ -213,13 +274,30 @@ def recognize(audio, mode):
         or result.no_speech_prob > 0.85
     ):
         raise SpeechError("unclear_audio")
+    if clock_pass:
+        # The two readings must agree independently. A disagreement asks for
+        # a repeat. Even a match remains editable until the caller sends it.
+        if (
+            review_clock(text) != clock_pass
+            or score < -0.56
+            or result.no_speech_prob > 0.5
+        ):
+            raise SpeechError("unclear_audio")
+        daypart, hour, minute, decision = clock_pass
+        text = f"{daypart} {hour}:{minute} वाला रिव्यू {decision} है"
+        corrected = True
+    elif travel_pass and code == "hi":
+        revised = trip_minutes(text)
+        corrected = revised != text
+        text = revised
     lang = language(text)
     if code == "hi" and lang == "en" and not re.search("[a-zA-Z]", text):
         lang = "hi"
     return {
         "text": text,
         "language": lang if mode == "auto" else mode,
-        "uncertain": (retry and (not travel_pass or first_text != text))
+        "uncertain": corrected
+        or (retry and (not travel_pass or first_text != text))
         or score < -0.56
         or (mode == "auto" and (prob < 0.6 or detected not in ("<|hi|>", "<|en|>"))),
     }

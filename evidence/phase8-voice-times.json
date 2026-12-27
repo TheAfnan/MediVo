@@ -1,0 +1,22 @@
+{
+  "input": "Synthetic WAV file upload in Chromium",
+  "events": [
+    {
+      "id": "H08",
+      "language": "hi",
+      "caption": "मेरी बस दो पहर बारा बजे है, वहा पहचने में पंद्रह मिनट लगते हैं",
+      "stage": "offer",
+      "spokenSeconds": 17.37,
+      "calendarsChanged": false
+    },
+    {
+      "id": "H15",
+      "language": "mix",
+      "caption": "सुबह 10:45 वाला रिव्यू मंजूर है",
+      "stage": "accepted",
+      "spokenSeconds": 7.58,
+      "calendarsChanged": false
+    }
+  ],
+  "secondDecision": "declined"
+}

@@ -34,7 +34,17 @@ def parse(text, today, pending=None):
     # Local pronunciation variants from the speech model. A quarter-to expression
     # must still include its hour. Never substitute the expected booking time.
     s = re.sub(r"सुभा|सुबा|सबा(?= दस)", "सुबह", s)
-    s = re.sub(r"डॉपहर|दो पहर|दुपहर", "दोपहर", s)
+    # A short final syllable in दोपहर and a joined सवा can both be
+    # clipped by a microphone. Only repair a complete quarter-past phrase
+    # with an explicit daypart, hour and बजे, without consulting the visit.
+    s = re.sub(r"(?<!\S)[दड][ॉो]पर(?= (?:स्वा|सवा) )", "दोपहर", s)
+    s = re.sub(
+        r"(?<!\S)(सुबह|दोपहर|शाम) (?:स्वा|सवा) (बाराह|\S+) ?बजे(?= |$)",
+        lambda m: f"{m[1]} सवा {'बारह' if m[2] == 'बाराह' else m[2]} बजे",
+        s,
+    )
+    if re.search(r"(?<!\S)स्वा(?= |$)", s):
+        return {}
     s = re.sub(
         r"(?<!\S)(?:पने|पुने|पोने|पाने|पौने) (?:ग्यार|गारा|गयारा|ग्यारा|ग्यारह)(?= |$)",
         "पौने ग्यारह",

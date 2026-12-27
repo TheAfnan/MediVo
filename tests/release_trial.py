@@ -46,7 +46,7 @@ def run(source="synthetic"):
             "lang": lang,
             "goal": expected,
             "prompt": phrase,
-            "build": "0.8.0",
+            "build": json.loads((ROOT / "package.json").read_text())["version"],
             "model": "Whisper small int8 · auto" if source == "synthetic" else None,
         }
         if source == "synthetic":

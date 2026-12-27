@@ -1,10 +1,24 @@
-# Phase 8 · Competition rehearsal
+# Phase 8 · Competition rehearsal · 0.8.1
 
 [Run the demo](judge-walkthrough.md) · [Reproduce the checks](../RUN.md#reproduce-phase-8) · [Acceptance plan](acceptance.md) · [Interactive results with playable samples](../evidence/phase8-report.html)
 
 **Ready for a controlled demonstration with fictional records.** The live-speaker trial remains open. No hospital, carrier, emergency service or human dispatcher is connected. The staff queue and SMS inbox are local. The clinic seed uses relative dates.
 
-## What changed
+## Voice fixes in 0.8.1
+
+Both missed calls now reach the correct next step with their [original recordings](../evidence/phase8-voice-baseline.json). The 40 WAV files, prompts and scoring rules are unchanged. Both corrected transcripts are marked for patient review and require an explicit send.
+
+- **Hindi, H08** — the recognizer split the spoken duration into a nonstandard form of पंद्रह. A repair limited to a single minute duration in a bus request recovers 15 minutes. The noon departure stays separate. The patient receives an offer and the original visit stays booked.
+- **Hinglish, H15** — the recognizer joined the words for the hour, minutes and review. A second decoding of the same speech uses clock vocabulary covering every hour and five-minute interval. It receives no appointment or suggested time. The two readings must agree on daypart, clock and explicit approval. The offer token and time still have to match. A 9:45 approval cannot accept a 10:45 offer.
+- The [mobile-width browser replay](../evidence/phase8-voice-times.json) checked uploaded bytes, editable captions, spoken replies, and both patients’ calendars. Meera accepted her proposed time. Arjun declined. Both patients kept their original times. Neither recording required a typed correction.
+
+## Microphone checks
+
+The [original voice run](../evidence/phase8-voice-baseline.json) and the new file uploads use fixed WAVs. A virtual microphone can shift the start or end of the signal, changing the recognised words.
+
+In a separate rehearsal, the microphone rendered दोपहर as डॉपहर. The assistant asked if “twelve” meant noon. In another recovery check, it heard “दॉपर, स्वा बाराह बजे” and asked for a repeat. We added both captions to regression tests. Quarter-past repairs are limited to phrases with an explicit daypart, hour and बजे. An isolated or conflicting time still requires clarification. No approval or calendar change follows from a time check.
+
+## Rehearsal features
 
 - The journey timeline connects the scan, revised review, pickup and last bus. A local rehearsal lets staff withdraw a vacancy, introduce a delay and advance the reminder clock without touching the patient preview.
 - A time limit like “before twelve” gets a clarification. A request to move only the review preserves the scan. An unclear answer leaves the private offer pending. “बस एक बार” in a pickup request means one view.
@@ -22,7 +36,7 @@ The [browser checks](../evidence/phase8-browser.txt) cover ten suites, preview e
 | [Delay](../evidence/phase8-ledger-delay.json) | A 30-minute delay blocked the trip. Both visits stayed in place and staff received the travel issue. |
 | [Fresh repeat](../evidence/phase8-ledger-repeat.json) | The success sequence ran again on a reset rehearsal database. |
 
-The [backend run](../evidence/phase8-backend.txt) passed 288 tests. The following checks link the original simulator risks to the release tests.
+The [backend run](../evidence/phase8-backend.txt) passed 327 tests, including 39 new checks for voice input and consent. The following checks link the original simulator risks to the release tests.
 
 | Checks | Test names or saved evidence |
 |---|---|
@@ -52,19 +66,16 @@ The [fixed prompts](voice-trial.md) test the correct next action in a prepared c
 | Input | Intent | Correct time fields | Next action | Clinical referrals | False confirmations |
 |---|---|---|---|---|---|
 | English audio | 20/20 | 11/11 | 20/20 | 2/2 | 0 |
-| Hindi audio | 10/10 | 4/5 | 9/10 | 1/1 | 0 |
-| Hinglish audio | 9/10 | 5/6 | 9/10 | 1/1 | 0 |
-| All generated audio | 39/40 | 20/22 | 38/40 | 4/4 | 0 |
+| Hindi audio | 10/10 | 5/5 | 10/10 | 1/1 | 0 |
+| Hinglish audio | 10/10 | 6/6 | 10/10 | 1/1 | 0 |
+| All generated audio | 40/40 | 22/22 | 40/40 | 4/4 | 0 |
 | English text | 20/20 | 11/11 | 20/20 | 2/2 | 0 |
 | Hindi text | 10/10 | 5/5 | 10/10 | 1/1 | 0 |
 | Hinglish text | 10/10 | 6/6 | 10/10 | 1/1 | 0 |
 
-The English and combined Hindi/Hinglish sets cleared the internal first-intent threshold of 18/20. Combined Hindi/Hinglish time accuracy was 9/11 (82%), below the 90% target. Seven audio captions carried uncertainty flags. The runs recorded 12 clarification flags on audio and 11 on text. Each run opened eight staff cases including the four clinical routes. Neither run changed a calendar.
+English and combined Hindi/Hinglish each reached 20/20 first intents and 11/11 time fields on this fixed set. Nine audio captions carried uncertainty flags, including both rechecked clips. The spoken and typed runs each recorded 11 clarification flags and eight staff cases, including four clinical routes. No calendar changed in either 40-case trial.
 
-- **H08, Hindi** — the travel duration was unclear. Typing “15 मिनट” produced an offer only.
-- **H15, Hinglish** — the spoken approval for 10:45 was unclear. A typed confirmation recorded one approval only. The second patient still had to decide.
-
-Both misses remain in the score. [Generated audio cases](../evidence/phase8-synthetic.csv) · [Typed cases](../evidence/phase8-text.csv) · [Follow-up assertions](../tests/release_trial.py) · [Earlier 33/40 run](../evidence/phase8-synthetic-preplayback-scores.json)
+[Generated audio cases](../evidence/phase8-synthetic.csv) · [Typed cases](../evidence/phase8-text.csv) · [Before the fixes, 38/40](../evidence/phase8-voice-baseline.json) · [Safety tests](../tests/test_spoken_time.py) · [Earlier 33/40 run](../evidence/phase8-synthetic-preplayback-scores.json)
 
 ### Response times
 
@@ -72,11 +83,13 @@ Times are median / 95th percentile in milliseconds on a shared Debian 13 CPU env
 
 | Input | First reply | Reply audio ready | Reply with staff case |
 |---|---|---|---|
-| English audio | 1315 / 2897 | 2229 / 4420 | 1520 / 1909 |
-| Hindi audio | 2965 / 13293 | 4358 / 14283 | 7746 / 13293 |
-| Hinglish audio | 3196 / 8213 | 4627 / 9110 | 5788 / 8213 |
-| All generated audio | 2321 / 8213 | 3334 / 9110 | 2054 / 13293 |
-| All text | 31 / 85 | — | 28 / 33 |
+| English audio | 1684 / 3609 | 2893 / 4757 | 1759 / 3609 |
+| Hindi audio | 4131 / 20192 | 5354 / 21340 | 11344 / 20192 |
+| Hinglish audio | 4933 / 13459 | 6600 / 14641 | 6665 / 9528 |
+| All generated audio | 3111 / 12105 | 4736 / 14641 | 3091 / 20192 |
+| All text | 51 / 120 | — | 32 / 64 |
+
+The two corrected cases took 12.1 seconds (Hindi) and 8.3 seconds (Hinglish) to reach a text reply in this run. Longer waits on this CPU remain a usability limitation.
 
 [Raw voice scores](../evidence/phase8-synthetic-scores.json) · [Raw text scores](../evidence/phase8-text-scores.json) · [Build details](../evidence/phase8-build.txt)
 

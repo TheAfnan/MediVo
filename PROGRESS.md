@@ -73,3 +73,7 @@
 ## Phase 8 review
 
 Added an isolated rehearsal, staff-controlled simulated delivery, the journey timeline and a repeatable walkthrough with database checks. Refined time recognition, verification and consent handling. See [measurements and limitations](docs/phase-8-review.md). The project has no live SMS service or clinic integration. A human microphone trial is still needed.
+
+## Phase 8 voice fixes · 0.8.1
+
+Corrected the Hindi travel duration and the Hinglish timed approval. The same recorded fixtures improved from 38/40 to 40/40 next actions, with zero false confirmations. [Inspect both replays](docs/phase-8-review.md#voice-fixes-in-081) and the remaining live-speaker trial. No production messaging or hospital service is enabled.

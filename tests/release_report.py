@@ -2,6 +2,7 @@
 
 import base64
 import csv
+import hashlib
 import json
 from html import escape
 from pathlib import Path
@@ -66,23 +67,34 @@ def make():
         "VOICE_STATS", stats
     )
     prompts = []
+    baseline = data("voice-baseline")["cases"]
     raw = {x["id"]: x for x in data("synthetic")}
     for r in samples:
         uid = r["id"]
         assert uid in [f"{prefix}{i:02d}" for prefix in "EH" for i in range(1, 21)]
-        audio = inline(
-            ROOT / "tests" / "fixtures" / "trial" / (uid + ".wav"), "audio/wav"
-        )
+        clip = ROOT / "tests" / "fixtures" / "trial" / (uid + ".wav")
+        audio = inline(clip, "audio/wav")
+        previous = baseline.get(uid)
+        if previous:
+            assert hashlib.sha256(clip.read_bytes()).hexdigest() == previous["sha256"]
         state = "warning" if r["outcome"] == "miss" else "ok"
         prompts.append(
-            f'<details data-lang="{r["language"]}" data-state="{state}"><summary>{uid} · {escape(r["task"].capitalize())} <span class="{state}">{escape(r["outcome"])}</span></summary><audio preload="none" aria-label="Synthetic call {uid}" controls src="{audio}"></audio>'
+            f'<details data-replay="{int(bool(previous))}" data-lang="{r["language"]}" data-state="{state}"><summary>{uid} · {escape(r["task"].capitalize())} <span class="{state}">{escape(r["outcome"])}</span></summary><audio preload="none" aria-label="Synthetic call {uid}" controls src="{audio}"></audio>'
         )
+        if previous:
+            prompts.append(
+                f'<p class="note"><b>Previously heard</b> &nbsp; {escape(previous["caption"])}</p>'
+            )
         for key, label in [
             ("prompt", "Prompt"),
             ("caption", "Heard"),
             ("response", "Reply"),
         ]:
             prompts.append(f"<p><b>{label}</b> &nbsp; {escape(r[key])}</p>")
+        if raw[uid].get("uncertain"):
+            prompts.append(
+                '<p class="note">The patient sees a reminder to check this caption before sending.</p>'
+            )
         if raw[uid].get("typed_followup"):
             c = raw[uid]["typed_followup"]
             prompts.append(
