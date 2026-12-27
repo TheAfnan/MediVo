@@ -1,0 +1,26 @@
+.runtime/
+.rehearsal/
+.release/
+.test*/
+.venv/
+dist/
+node_modules/
+__pycache__/
+.pytest_cache/
+.env
+*.log
+*.pyc
+
+.models/
+.ruff_cache/
+
+# Local credentials and generated failure captures
+.env.*
+!.env.example
+*.key
+*.pem
+*-pin.txt
+*.onnx
+*.sqlite*
+*.zip
+evidence/debug*

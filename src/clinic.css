@@ -1,0 +1,345 @@
+.assistant {
+  width: min(1000px, 95vw);
+}
+.voiceGrid {
+  grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+}
+.requestNav,
+.requestNav button,
+.staffOperations,
+.resultTag,
+.clinicLocation,
+.clinicPick,
+.doctor,
+.getGuide,
+.citation,
+.bring,
+.linkedVisit > div,
+.wayfinding,
+.taskChoice,
+.eventGroup li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.requestNav {
+  margin-top: 10px;
+  border-top: 1px solid #dee5ee;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 9px 0 0;
+}
+.requestNav button {
+  color: #335471;
+  font-size: 14px;
+  font-weight: 590;
+  min-height: 34px;
+  padding: 0;
+}
+.requestNav button:hover,
+.doctor:hover,
+.clinicPick:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: #003c87;
+}
+.requestNav .toResult {
+  display: none;
+}
+.clinicResult {
+  padding: 28px 26px;
+  scroll-margin-top: 68px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.resultTag {
+  color: #09695e;
+  font-size: 15px;
+  font-weight: 660;
+}
+.resultTag svg {
+  width: 19px;
+}
+.clinicResult h3,
+.taskPage h3 {
+  font: 560 28px/1.23 var(--serif);
+  color: #123459;
+  letter-spacing: -0.035em;
+  margin: 12px 0 8px;
+}
+:lang(hi) .clinicResult h3,
+:lang(hi) .taskPage h3 {
+  font-family: inherit;
+  letter-spacing: normal;
+}
+.clinicLocation,
+.citation {
+  align-items: flex-start;
+  color: #4c637b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.clinicLocation svg,
+.citation svg,
+.bring svg {
+  flex: none;
+  margin-top: 2px;
+}
+.clinicLocation {
+  margin-bottom: 13px;
+}
+.clinicRow {
+  padding: 9px 0 11px;
+  border-top: 1px solid #d8e1ec;
+}
+.clinicPick,
+.taskChoice {
+  width: 100%;
+  text-align: left;
+  justify-content: space-between;
+  color: #0e345e;
+  min-height: 46px;
+  padding: 2px 0;
+}
+.clinicPick strong,
+.taskChoice strong {
+  font-size: 16px;
+  font-weight: 680;
+}
+.clinicPick small,
+.linkedVisit small,
+.taskChoice small,
+.citation small {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  color: #465e77;
+  line-height: 1.45;
+}
+.doctor {
+  font-size: 14px;
+  min-height: 33px;
+  color: #06478c;
+  font-weight: 570;
+  padding: 3px 0;
+}
+.getGuide {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #b4cadd;
+  background: white;
+  color: #133e71;
+  border-radius: 11px;
+  font-size: 15px;
+  font-weight: 650;
+  justify-content: center;
+  width: 100%;
+}
+.getGuide:hover,
+.taskChoice:hover {
+  background: #ebf3fb;
+}
+.citation {
+  border-top: 1px solid #d4dfeb;
+  margin-top: 18px;
+  padding-top: 14px;
+  font-size: 13px;
+}
+.citation svg {
+  color: var(--teal);
+}
+.citation small {
+  font-size: 13px;
+}
+.wayfinding {
+  margin: 21px 0 18px;
+  border-radius: 16px;
+  background: #fff1db;
+  justify-content: space-around;
+  color: #684416;
+  padding: 17px 12px;
+}
+.wayfinding div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-direction: column;
+}
+.wayfinding div > svg {
+  margin-bottom: 4px;
+}
+.wayfinding small {
+  font-size: 14px;
+}
+.wayfinding strong {
+  font-size: 19px;
+  font-weight: 700;
+  color: #4e361f;
+}
+.bring {
+  font-size: 16px;
+  font-weight: 610;
+  align-items: flex-start;
+  line-height: 1.5;
+  gap: 10px;
+  padding: 0 2px 4px;
+}
+.bring svg {
+  color: #0b7169;
+}
+.linkedVisit {
+  margin-top: 16px;
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: #e4f4f0;
+  color: #0a534c;
+}
+.linkedVisit > div {
+  font-size: 14px;
+  font-weight: 620;
+  margin-bottom: 7px;
+}
+.linkedVisit > strong {
+  font-size: 16px;
+  font-weight: 680;
+  line-height: 1.4;
+}
+.linkedVisit small {
+  color: #30635e;
+}
+.linkedVisit button {
+  margin-top: 7px;
+}
+.clinicResult p.noMatch {
+  font-size: 14px;
+  margin-top: 10px;
+}
+.taskPage {
+  max-width: 690px;
+  padding: 22px 28px 40px;
+  margin: 0 auto;
+  min-height: 480px;
+}
+.taskPage h3 {
+  font-size: 30px;
+}
+.taskPage > p {
+  line-height: 1.5;
+  color: #455d75;
+  margin-bottom: 17px;
+}
+.taskChoice {
+  border-top: 1px solid #dee5ee;
+  padding: 15px 8px;
+}
+.eventGroup h4 {
+  font-size: 16px;
+  color: var(--teal);
+  margin: 20px 0 12px;
+}
+.eventGroup ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.eventGroup li {
+  align-items: baseline;
+  gap: 13px;
+  line-height: 1.45;
+  position: relative;
+  padding: 0 0 15px;
+}
+.eventGroup li:not(:last-child):before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 21px;
+  bottom: -2px;
+  width: 1px;
+  background: #b5dcd5;
+}
+.eventGroup i {
+  display: grid;
+  place-items: center;
+  color: #085d56;
+  background: #e1f3ee;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+  align-self: flex-start;
+}
+.eventGroup b {
+  font-size: 15px;
+  font-weight: 630;
+  flex: 1;
+}
+.eventGroup span {
+  font-size: 14px;
+  color: #455d75;
+  flex: 1.4;
+}
+.staffOperations {
+  flex-wrap: wrap;
+  color: var(--teal);
+  font-size: 14px;
+  font-weight: 600;
+}
+.staffOperations .send {
+  padding: 0 16px;
+}
+.staffOperations button.lightLink {
+  min-height: 40px;
+  padding: 0 9px;
+}
+@media (max-width: 760px) {
+  .assistant {
+    width: 100vw;
+  }
+  .clinicResult {
+    padding: 22px 20px 32px;
+  }
+  .requestNav {
+    gap: 8px 14px;
+  }
+  .requestNav button {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .requestNav .toResult {
+    display: flex;
+  }
+  .taskPage {
+    padding: 15px 19px 25px;
+  }
+  .taskChoice {
+    padding: 12px 0;
+  }
+  .eventGroup li {
+    gap: 9px;
+  }
+  .eventGroup span {
+    flex: 1;
+  }
+  .eventGroup b {
+    font-size: 14px;
+  }
+  .clinicPick,
+  .doctor {
+    min-height: 40px;
+  }
+  .doctor {
+    margin-left: 1px;
+  }
+  .wayfinding {
+    justify-content: space-evenly;
+  }
+}
+@media (max-width: 370px) {
+  .requestNav {
+    gap: 3px 12px;
+  }
+  .requestNav .toResult {
+    display: none;
+  }
+}

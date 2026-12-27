@@ -1,0 +1,519 @@
+.avatar.riya {
+  display: grid;
+  place-items: center;
+  background: #d7eee9;
+  color: #086058;
+  font-size: 14px;
+  font-weight: 750;
+}
+.profiles .profile:nth-child(3) {
+  grid-column: 1/-1;
+  min-height: 58px;
+  padding-block: 8px;
+}
+.profiles .profile:nth-child(3) > span:nth-child(2) {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.bookLaunch,
+.manageVisit,
+.ticketActions,
+.scheduleLabel,
+.ticketWhen,
+.visitTicket header,
+.visitTicket footer,
+.ticketLine,
+.ticketWhen > div,
+.ticketWhen small,
+.scheduleBox button,
+.itinerary strong,
+.newAppt,
+.changeNotice,
+.verified,
+.visitTicket header span,
+.jumpSchedule,
+.manageVisit button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bookLaunch {
+  flex-wrap: wrap;
+  margin-top: 18px;
+  gap: 12px;
+}
+.bookLaunch .voiceLaunch {
+  margin: 0;
+}
+.newAppt {
+  height: 48px;
+  padding: 0 17px;
+  border-radius: 13px;
+  border: 1px solid #b9bfc4;
+  background: #fffdf8;
+  color: #103660;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 650;
+}
+.newAppt:hover {
+  background: white;
+  border-color: #0b457b;
+}
+.manageVisit {
+  padding: 18px 0 0;
+  flex-wrap: wrap;
+}
+.manageVisit button,
+.jumpSchedule {
+  flex: 1;
+  justify-content: center;
+  min-height: 43px;
+  color: #0a3976;
+  background: #edf3fc;
+  border-radius: 11px;
+  font-size: 15px;
+  font-weight: 650;
+  padding: 9px 12px;
+}
+.manageVisit button:nth-child(2) {
+  color: #9b3d25;
+  background: #fff3ed;
+}
+.manageVisit .busLink {
+  flex: 0 0 100%;
+  color: #13685c;
+  background: #e7f5f1;
+}
+.manageVisit button:hover {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.state.cancelled,
+.eventIcon.cancelled {
+  color: #963825;
+  background: #ffede5;
+}
+.state.rescheduled,
+.eventIcon.rescheduled {
+  color: #17487e;
+  background: #e9f1fc;
+}
+.state.cancelled span,
+.state.rescheduled span {
+  background: currentColor;
+}
+.jumpSchedule {
+  display: none;
+}
+.scheduleBox {
+  padding: 25px 25px 24px;
+  scroll-margin-top: 60px;
+  min-width: 0;
+  line-height: 1.42;
+  --accent: #075d57;
+  --wash: #e5f5ef;
+}
+.scheduleLabel h3,
+.scheduleBox h3 {
+  font: 680 18px/1.3 var(--sans, inherit);
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 680;
+  letter-spacing: -0.04em;
+  margin: 0;
+  color: inherit;
+}
+.scheduleLabel {
+  color: var(--accent);
+  gap: 9px;
+  margin-bottom: 16px;
+}
+.scheduleBox.cancelling:not(.saved) {
+  --accent: #993b2b;
+  --wash: #fff1eb;
+}
+.scheduleBox svg {
+  flex: none;
+}
+.scheduleBox .changeNotice {
+  font-size: 14px;
+  color: #835328;
+  background: #fff0d7;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  align-items: flex-start;
+}
+.visitTicket {
+  background: white;
+  border: 1px solid #d5e1ea;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 2px 5px #102c5110;
+}
+.visitTicket header,
+.visitTicket footer,
+.shiftTitle,
+.itinerary > div:last-child {
+  justify-content: space-between;
+}
+.visitTicket header {
+  background: var(--wash);
+  color: var(--accent);
+  padding: 11px 15px;
+  font-size: 16px;
+  line-height: 1.25;
+}
+.visitTicket header span {
+  white-space: nowrap;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 620;
+}
+.ticketWhen {
+  padding: 14px 16px 13px;
+  gap: 13px;
+}
+.ticketWhen > div {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+}
+.ticketWhen .paperDate {
+  align-items: center;
+  width: 52px;
+  border-radius: 9px;
+  line-height: 1.25;
+  border: 1px solid #cbd9e7;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.paperDate b {
+  font-size: 11.5px;
+  text-align: center;
+  text-transform: uppercase;
+  color: #fff;
+  padding: 3px 0;
+  background: #173e6a;
+  width: 100%;
+  letter-spacing: 0.07em;
+}
+.paperDate strong {
+  font-size: 22px;
+  color: #183f65;
+  padding: 0 0 2px;
+}
+.ticketWhen > div:last-child strong {
+  font: 590 27px/1.15 var(--serif);
+  letter-spacing: -0.035em;
+  color: #102d55;
+}
+.ticketWhen small,
+.priorVisit,
+.visitTicket footer {
+  font-size: 13px;
+  color: #526680;
+}
+.ticketLine {
+  color: #294664;
+  font-size: 14px;
+  font-weight: 520;
+  margin: 0 16px 7px;
+  line-height: 1.35;
+}
+.ticketLine svg {
+  color: #567085;
+}
+.visitTicket footer {
+  border-top: 1px dashed #cbd7e2;
+  padding: 11px 16px;
+  margin-top: 13px;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-weight: 600;
+}
+.verified {
+  color: var(--accent);
+  gap: 4px;
+}
+.priorVisit {
+  margin: 12px 15px 0;
+  border-bottom: 1px dashed #cedbe6;
+  padding: 0 0 10px;
+  position: relative;
+  display: grid;
+  gap: 2px;
+}
+.priorVisit svg {
+  position: absolute;
+  right: 4px;
+  top: 6px;
+}
+.priorVisit small {
+  font-size: 13px;
+}
+.ticketActions {
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.scheduleBox .approveVisit,
+.scheduleBox .declineVisit,
+.scheduleBox .findDate {
+  min-height: 45px;
+  justify-content: center;
+  border-radius: 11px;
+  background: #093b78;
+  color: white;
+  font-size: 14px;
+  font-weight: 670;
+  padding: 9px 12px;
+  flex: 1 0 auto;
+}
+.scheduleBox .approveVisit {
+  margin-top: 14px;
+  width: 100%;
+  font-size: 15px;
+}
+.cancelling:not(.saved) .approveVisit {
+  background: #9b382a;
+}
+.scheduleBox .declineVisit {
+  background: transparent;
+  color: #31516e;
+  border: 1px solid #c6d5e3;
+  min-height: 38px;
+}
+.shiftTitle {
+  display: flex;
+  align-items: center;
+  margin: 18px 0 9px;
+  font-weight: 700;
+  color: #244362;
+  font-size: 14px;
+}
+.shiftTitle small {
+  font-size: 12px;
+  color: #617082;
+}
+.timeChoices,
+.dateShortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.timeChoices button,
+.dateShortcuts button,
+.visitChoice {
+  border: 1px solid #c8d7e6;
+  background: white;
+  border-radius: 10px;
+  min-width: 0;
+  color: #173d62;
+  font-weight: 620;
+  justify-content: center;
+}
+.timeChoices button {
+  padding: 12px 3px;
+  gap: 4px;
+  font-size: 13px;
+}
+.timeChoices button span {
+  font-size: 10px;
+  color: #516886;
+  align-self: flex-start;
+}
+.timeChoices [aria-pressed="true"] {
+  box-shadow: 0 0 0 1px inset #067165;
+  color: #085e57;
+  background: #e1f6ef;
+  border-color: #067165;
+}
+.scheduleBox .differentTime {
+  margin: 14px auto 0;
+  font-size: 14px;
+  color: #12477d;
+  font-weight: 620;
+  padding-block: 7px;
+}
+.scheduleBox button:hover:not(:disabled) {
+  outline: 1px solid #7697b9;
+  outline-offset: 2px;
+}
+.visitChoice {
+  justify-content: flex-start;
+  padding: 14px 13px;
+  width: 100%;
+  text-align: left;
+  margin: 9px 0;
+  gap: 12px !important;
+}
+.visitChoice > span {
+  border-radius: 50%;
+  background: #e8f1fa;
+  min-width: 28px;
+  line-height: 28px;
+  text-align: center;
+  font-size: 14px;
+}
+.visitChoice strong {
+  display: block;
+  font-size: 16px;
+}
+.visitChoice svg {
+  margin-left: auto;
+}
+.visitChoice small {
+  display: block;
+  font-size: 13px;
+  color: #526880;
+  margin-top: 3px;
+  font-weight: 500;
+}
+.dayChooser {
+  margin-top: 16px;
+}
+.dateShortcuts button {
+  padding: 12px 2px;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.dateShortcuts button strong {
+  font-size: 14px;
+  font-weight: 680;
+}
+.dayChooser form {
+  display: flex;
+  gap: 10px;
+  align-items: end;
+  margin: 18px 0;
+}
+.dayChooser label {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 630;
+  color: #36516a;
+}
+.dayChooser input {
+  display: block;
+  width: 100%;
+  padding: 6px 12px;
+  min-width: 0;
+  height: 45px;
+  background: white;
+  border-radius: 10px;
+  border: 1px solid #bdcede;
+  color: #10365a;
+  margin-top: 7px;
+  font-size: 16px;
+}
+.dayChooser .findDate {
+  flex: 0 0 45px;
+}
+.itinerary {
+  border-radius: 14px;
+  padding: 14px 16px 9px;
+  margin-top: 13px;
+  background: #ffefd5;
+  color: #673f14;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.itinerary strong {
+  font-size: 16px;
+}
+.itinerary > div {
+  margin-top: 4px;
+}
+.itinerary b {
+  float: right;
+}
+.itinerary > div:after {
+  clear: both;
+  content: "";
+  display: block;
+}
+.itinerary .slack {
+  border-top: 1px solid #edd8b6;
+  padding: 6px 0 0;
+  margin-top: 9px;
+  font-weight: 630;
+}
+@media (min-width: 761px) {
+  .voiceGrid:has(.scheduleBox) {
+    grid-template-columns: minmax(0, 1.35fr) minmax(348px, 1fr);
+  }
+  .assistant:has(.scheduleBox) {
+    width: min(1060px, 96vw);
+  }
+  .scheduleBox {
+    max-height: calc(94dvh - 88px);
+    overflow-y: auto;
+  }
+}
+@media (max-width: 960px) {
+  .bookLaunch {
+    gap: 9px;
+  }
+  .bookLaunch button {
+    font-size: 14px;
+    padding: 0 11px;
+  }
+  .scheduleBox {
+    padding: 19px;
+  }
+}
+@media (max-width: 760px) {
+  .jumpSchedule {
+    display: flex;
+    width: 100%;
+    margin: 3px 0 15px;
+    font-size: 14px;
+    min-height: 38px;
+  }
+  .scheduleBox {
+    padding: 21px 18px 38px;
+  }
+  .scheduleLabel {
+    margin-bottom: 13px;
+  }
+  .scheduleBox .timeChoices button {
+    min-height: 43px;
+  }
+  .bookLaunch {
+    margin-top: 12px;
+  }
+  .bookLaunch button {
+    height: 42px;
+    gap: 6px;
+  }
+  .profiles .profile:nth-child(3) {
+    min-height: 48px;
+  }
+  .scheduleBox button {
+    touch-action: manipulation;
+  }
+}
+@media (max-width: 390px) {
+  .bookLaunch button {
+    font-size: 13px;
+    padding: 0 9px;
+  }
+  .timeChoices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .manageVisit button {
+    min-width: 100%;
+  }
+  .profiles .profile:nth-child(3) > span:nth-child(2) {
+    gap: 3px 7px;
+  }
+  .itinerary b {
+    float: none;
+    display: block;
+  }
+}

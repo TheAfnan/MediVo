@@ -1,0 +1,342 @@
+.returnPage {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: #f3f7fa;
+  padding: 24px 14px;
+}
+.returnSheet {
+  width: min(100%, 430px);
+  border: 1px solid var(--rule);
+  border-radius: 26px;
+  background: #fff;
+  text-align: center;
+  padding: 32px 40px 38px;
+  box-shadow: 0 16px 42px #092c5210;
+}
+.returnBrand,
+.returnArt,
+.returnArt div,
+.returnSheet .primary,
+.timeStatus,
+.timeStamp,
+.timeDetails > div,
+.repeatNote,
+.resumeLine,
+.pauseCall,
+.checkLink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.returnBrand,
+.returnArt,
+.returnArt div,
+.returnSheet .primary,
+.checkLink {
+  justify-content: center;
+}
+.returnBrand {
+  font-size: 24px;
+  letter-spacing: -1px;
+  font-weight: 740;
+  color: var(--navy);
+}
+.returnArt {
+  height: 128px;
+  margin: 26px -40px 27px;
+  background: #fff2dc url("/jaipur.webp") center 47% / cover;
+}
+.returnArt div {
+  height: 72px;
+  width: 72px;
+  background: white;
+  border-radius: 50%;
+  color: #924514;
+  box-shadow: 0 0 0 9px #ffffff88;
+}
+.returnSheet h1,
+.timePanel h3 {
+  font: 560 32px/1.13 var(--serif);
+  letter-spacing: -0.035em;
+  color: var(--navy);
+}
+.returnSheet p {
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 14px 0 24px;
+}
+.returnSheet small {
+  display: block;
+  margin-top: 15px;
+  color: #87540f;
+}
+.returnSheet .primary {
+  width: 100%;
+  min-height: 50px;
+  gap: 11px;
+}
+.pauseCall {
+  background: #fff4ef;
+  color: #8f3820;
+  font-size: 14px;
+  font-weight: 650;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #f4dbce;
+  border-radius: 30px;
+  margin-right: 6px;
+}
+.pauseCall:hover {
+  background: #ffe6d8;
+}
+.voiceActions .pauseCall svg {
+  width: 17px;
+}
+.resumeLine {
+  color: #066456;
+  font-size: 14px;
+  font-weight: 660;
+  line-height: 1.4;
+  background: #e5f7f2;
+  padding: 10px 13px;
+  border-radius: 10px;
+  margin: 0 0 16px;
+  gap: 9px;
+}
+.resumeLine svg,
+.timeDetails svg,
+.repeatNote > svg,
+.timeStamp svg {
+  flex-shrink: 0;
+}
+.scheduleBox.timePanel {
+  gap: 18px;
+  min-width: 0;
+}
+.timeStatus {
+  font-size: 14px;
+  font-weight: 680;
+  color: #036b60;
+}
+.timePanel h3 {
+  font-size: 26px;
+  margin: 0;
+}
+.timeTicket {
+  border: 1px solid #d3e0e8;
+  border-radius: 18px;
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 3px 5px #0d355708;
+}
+.timeStamp {
+  padding: 20px;
+  gap: 17px;
+  background: #e4f4f0;
+  border-bottom: 1px dashed #a9cdc8;
+}
+.timeStamp span {
+  display: block;
+  font-size: 13px;
+  color: #156459;
+  font-weight: 590;
+}
+.timeStamp strong {
+  display: block;
+  font: 620 30px/1.24 var(--serif);
+  letter-spacing: -0.045em;
+  color: #103861;
+  margin-top: 5px;
+  white-space: nowrap;
+}
+.timeDetails {
+  padding: 18px 19px;
+  display: grid;
+  gap: 12px;
+  color: var(--ink);
+  font-size: 15px;
+}
+.timeDetails > div {
+  gap: 12px;
+}
+.timeDetails svg {
+  color: #416386;
+  width: 17px;
+  height: 18px;
+}
+.repeatNote {
+  align-items: flex-start;
+  background: #ebf2fc;
+  color: #153e71;
+  border-radius: 14px;
+  padding: 16px;
+  gap: 12px;
+}
+.repeatNote > svg {
+  width: 21px;
+  height: 21px;
+}
+.repeatNote p {
+  font-size: 14px;
+  line-height: 1.48;
+  margin-top: 4px;
+}
+.repeatNote.isDone {
+  background: #e2f5ef;
+  color: #065c4f;
+}
+.repeatNote.isWarn {
+  background: #fff1d9;
+  color: #7b430f;
+}
+.timePanel .approveVisit.deferCheck {
+  background: white;
+  color: var(--navy);
+  border: 1px solid #c4d5e3;
+}
+.timePanel .approveVisit.deferCheck:hover {
+  background: #e5eef7;
+}
+.manageVisit .checkLink {
+  grid-column: 1/-1;
+  min-height: 43px;
+  color: #09675d;
+  background: #e6f6f3;
+  border-color: #c2ded8;
+}
+.events small.historyTime {
+  color: #066c62;
+  margin-top: 3px;
+}
+@media (max-width: 760px) {
+  .voiceActions .pauseCall {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+    margin-right: 1px;
+  }
+  .pauseCall span {
+    display: none;
+  }
+  .timeStamp {
+    padding: 19px 16px;
+  }
+  .timeStamp svg {
+    width: 70px;
+    height: 70px;
+  }
+}
+@media (max-width: 390px) {
+  .voiceTitle img {
+    display: none;
+  }
+  .voiceTitle h2 {
+    font-size: 17px;
+  }
+  .timeStamp {
+    gap: 12px;
+    padding: 15px 11px;
+  }
+  .timeStamp strong {
+    font-size: 25px;
+  }
+  .timeStamp svg {
+    width: 60px;
+    height: 60px;
+  }
+  .returnSheet {
+    padding-inline: 24px;
+  }
+  .returnArt {
+    margin-inline: -24px;
+  }
+  .returnSheet h1 {
+    font-size: 29px;
+  }
+}
+.assistant .timePanel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.timePanel > * {
+  flex-shrink: 0;
+}
+.assistant .timePanel h3 {
+  font: 580 26px/1.18 var(--serif);
+  letter-spacing: -0.03em;
+  margin: 0;
+  color: var(--navy);
+}
+.assistant .timePanel .repeatNote p {
+  color: inherit;
+  margin: 5px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.assistant .timePanel .approveVisit {
+  flex: 0 0 auto;
+  min-height: 48px;
+  margin-top: 0;
+}
+.assistant .timePanel .timeTicket,
+.assistant .timePanel .repeatNote {
+  width: 100%;
+}
+@media (min-width: 761px) {
+  .assistant .timePanel {
+    align-items: center;
+    padding-inline: clamp(20px, 3.5vw, 43px);
+  }
+  .timeStamp {
+    justify-content: center;
+    padding-block: 25px;
+  }
+  .timeDetails {
+    padding: 22px 24px;
+    gap: 16px;
+  }
+}
+.manageVisit button.checkLink {
+  flex: 1 1 100%;
+}
+@media (max-width: 420px) {
+  .timeStamp span {
+    font-size: 12px;
+  }
+  .timeDetails {
+    font-size: 14px;
+  }
+  .assistant .timePanel {
+    gap: 14px;
+  }
+}
+
+.timePanel .pickTime {
+  background: white;
+  border: 1px solid #c4d5e3;
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+.pickTime > span {
+  display: grid;
+  place-items: center;
+  background: #e1f4ef;
+  color: #096254;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+}
+.pickTime small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.timePanel .pickTime:hover {
+  border-color: var(--teal);
+}
