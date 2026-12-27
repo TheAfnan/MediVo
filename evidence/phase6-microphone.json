@@ -1,0 +1,21 @@
+{
+  "source": "Selected synthetic recordings through Chromium virtual microphone after fresh sign-in. No caption editing.",
+  "measurements": [
+    {
+      "language": "hi",
+      "clip": "repeat-hi-full",
+      "caption": "मेरी मुलाकाद डॉपहर, सवा बाराबजे है",
+      "flagged": false,
+      "stage": "correct",
+      "spoken_seconds": 6.9
+    },
+    {
+      "language": "mix",
+      "clip": "repeat-mix-matched",
+      "caption": "मेरी आपौइंटमेंट सुभा, पुने गारा बजे है",
+      "flagged": false,
+      "stage": "matched",
+      "spoken_seconds": 6.4
+    }
+  ]
+}

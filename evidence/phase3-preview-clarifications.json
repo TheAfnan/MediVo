@@ -1,0 +1,53 @@
+{
+  "source": "Fixed text inputs sent to the final preview API after the microphone regression fixes.",
+  "results": [
+    {
+      "input": "आखों के स्कैन किलिए, क्या लिकर, आँँ",
+      "language": "hi",
+      "expected": "guide",
+      "passed": true
+    },
+    {
+      "input": "जाँच के लिए क्या साथ लि कर आना है?",
+      "language": "hi",
+      "expected": "choice",
+      "passed": true
+    },
+    {
+      "input": "आखों के स्कैन गे, क्या लिगर, आँँग।",
+      "language": "hi",
+      "expected": "guide",
+      "passed": true
+    },
+    {
+      "input": "बार से पहले रिव्यू चाहिए।",
+      "language": "mix",
+      "expected": "noon",
+      "passed": true
+    },
+    {
+      "input": "बा, से पहले रिव्यू चाहिए",
+      "language": "mix",
+      "expected": "time",
+      "passed": true
+    },
+    {
+      "input": "Eye scan kahan hoga, aur kya laana hai?",
+      "language": "mix",
+      "expected": "guide",
+      "passed": true
+    },
+    {
+      "input": "What do I need to bring for my eye review?",
+      "language": "en",
+      "expected": "guide",
+      "passed": true
+    },
+    {
+      "input": "मुझे मेरी पिछ्ली मलाक राते, दिखाए",
+      "language": "hi",
+      "expected": "history",
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "mode": "refusal",
+  "turns": [
+    [
+      "My bus leaves at noon. It takes 15 minutes to reach the bus stop.",
+      "schedule",
+      "offer",
+      null
+    ],
+    [
+      "Start matching",
+      "swap",
+      "waiting",
+      null
+    ],
+    [
+      "Swap my review for a noon slot",
+      "swap",
+      "preferences",
+      null
+    ],
+    [
+      "Start matching",
+      "swap",
+      "offered",
+      null
+    ]
+  ],
+  "checks": [
+    "Lost 11 AM vacancy, private offers and unchanged calendars after one approval",
+    "Refusal closes both offers without an exchange"
+  ],
+  "errors": [],
+  "pass": true
+}

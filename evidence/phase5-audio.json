@@ -1,0 +1,365 @@
+{
+  "scope": "Selected synthetic utterances, auto mode, each submitted separately after transcription. Includes flagged captions.",
+  "turns": [
+    {
+      "language": "en",
+      "session": 1,
+      "fixture": 0,
+      "goal": "morning",
+      "caption": "swapped my appointment for the morning",
+      "flagged": false,
+      "stage": "preferences",
+      "spoken_seconds": 8.3
+    },
+    {
+      "language": "en",
+      "session": 1,
+      "fixture": 2,
+      "goal": "join",
+      "caption": "Start matching.",
+      "flagged": true,
+      "stage": "waiting",
+      "spoken_seconds": 4.6
+    },
+    {
+      "language": "en",
+      "session": 2,
+      "fixture": 1,
+      "goal": "noon",
+      "caption": "I want to swap my appointment for a noon slot.",
+      "flagged": false,
+      "stage": "preferences",
+      "spoken_seconds": 8.2
+    },
+    {
+      "language": "en",
+      "session": 2,
+      "fixture": 2,
+      "goal": "join",
+      "caption": "Start matching.",
+      "flagged": true,
+      "stage": "offered",
+      "spoken_seconds": 8.8
+    },
+    {
+      "language": "en",
+      "session": 1,
+      "fixture": 3,
+      "goal": "accept",
+      "caption": "I accept the swap.",
+      "flagged": false,
+      "stage": "accepted",
+      "spoken_seconds": 6.3
+    },
+    {
+      "language": "en",
+      "session": 2,
+      "fixture": 4,
+      "goal": "decline",
+      "caption": "No, thank you.",
+      "flagged": false,
+      "stage": "closed",
+      "spoken_seconds": 2.9
+    },
+    {
+      "language": "en",
+      "session": 1,
+      "fixture": 0,
+      "goal": "morning",
+      "caption": "swapped my appointment for the morning",
+      "flagged": false,
+      "stage": "preferences",
+      "spoken_seconds": 8.4
+    },
+    {
+      "language": "en",
+      "session": 1,
+      "fixture": 2,
+      "goal": "join",
+      "caption": "Start matching.",
+      "flagged": true,
+      "stage": "waiting",
+      "spoken_seconds": 4.6
+    },
+    {
+      "language": "en",
+      "session": 2,
+      "fixture": 1,
+      "goal": "noon",
+      "caption": "I want to swap my appointment for a noon slot.",
+      "flagged": false,
+      "stage": "preferences",
+      "spoken_seconds": 8.3
+    },
+    {
+      "language": "en",
+      "session": 2,
+      "fixture": 2,
+      "goal": "join",
+      "caption": "Start matching.",
+      "flagged": true,
+      "stage": "offered",
+      "spoken_seconds": 9.1
+    },
+    {
+      "language": "en",
+      "session": 1,
+      "fixture": 3,
+      "goal": "accept",
+      "caption": "I accept the swap.",
+      "flagged": false,
+      "stage": "accepted",
+      "spoken_seconds": 6.0
+    },
+    {
+      "language": "en",
+      "session": 2,
+      "fixture": 3,
+      "goal": "accept",
+      "caption": "I accept the swap.",
+      "flagged": false,
+      "stage": "verified",
+      "spoken_seconds": 6.2
+    },
+    {
+      "language": "hi",
+      "session": 1,
+      "fixture": 5,
+      "goal": "morning",
+      "caption": "मुझे सुबह का समे चाहिए, मेरी मुलाकात की अदला बदली करें",
+      "flagged": false,
+      "stage": "preferences",
+      "spoken_seconds": 11.1
+    },
+    {
+      "language": "hi",
+      "session": 1,
+      "fixture": 7,
+      "goal": "join",
+      "caption": "पुष्टि करें",
+      "flagged": true,
+      "stage": "waiting",
+      "spoken_seconds": 5.8
+    },
+    {
+      "language": "hi",
+      "session": 2,
+      "fixture": 6,
+      "goal": "noon",
+      "caption": "मुलाकात की अदला बदली करें, बारा से एक बजे के भीज,",
+      "flagged": true,
+      "stage": "preferences",
+      "spoken_seconds": 10.8
+    },
+    {
+      "language": "hi",
+      "session": 2,
+      "fixture": 7,
+      "goal": "join",
+      "caption": "पुष्टि करें",
+      "flagged": true,
+      "stage": "offered",
+      "spoken_seconds": 13.7
+    },
+    {
+      "language": "hi",
+      "session": 1,
+      "fixture": 8,
+      "goal": "accept",
+      "caption": "अ, मैं सहमत हूं",
+      "flagged": true,
+      "stage": "accepted",
+      "spoken_seconds": 7.9
+    },
+    {
+      "language": "hi",
+      "session": 2,
+      "fixture": 9,
+      "goal": "decline",
+      "caption": "नहीं, रहने दीजे,",
+      "flagged": false,
+      "stage": "closed",
+      "spoken_seconds": 3.5
+    },
+    {
+      "language": "hi",
+      "session": 1,
+      "fixture": 5,
+      "goal": "morning",
+      "caption": "मुझे सुबह का समे चाहिए, मेरी मुलाकात की अदला बदली करें",
+      "flagged": false,
+      "stage": "preferences",
+      "spoken_seconds": 11.2
+    },
+    {
+      "language": "hi",
+      "session": 1,
+      "fixture": 7,
+      "goal": "join",
+      "caption": "पुष्टि करें",
+      "flagged": true,
+      "stage": "waiting",
+      "spoken_seconds": 6.0
+    },
+    {
+      "language": "hi",
+      "session": 2,
+      "fixture": 6,
+      "goal": "noon",
+      "caption": "मुलाकात की अदला बदली करें, बारा से एक बजे के भीज,",
+      "flagged": true,
+      "stage": "preferences",
+      "spoken_seconds": 11.4
+    },
+    {
+      "language": "hi",
+      "session": 2,
+      "fixture": 7,
+      "goal": "join",
+      "caption": "पुष्टि करें",
+      "flagged": true,
+      "stage": "offered",
+      "spoken_seconds": 13.7
+    },
+    {
+      "language": "hi",
+      "session": 1,
+      "fixture": 8,
+      "goal": "accept",
+      "caption": "अ, मैं सहमत हूं",
+      "flagged": true,
+      "stage": "accepted",
+      "spoken_seconds": 8.0
+    },
+    {
+      "language": "hi",
+      "session": 2,
+      "fixture": 8,
+      "goal": "accept",
+      "caption": "अ, मैं सहमत हूं",
+      "flagged": true,
+      "stage": "verified",
+      "spoken_seconds": 9.7
+    },
+    {
+      "language": "mix",
+      "session": 1,
+      "fixture": 10,
+      "goal": "morning",
+      "caption": "मुझे सबा, रिव्यू की अदला बडली करनी है",
+      "flagged": false,
+      "stage": "preferences",
+      "spoken_seconds": 10.7
+    },
+    {
+      "language": "mix",
+      "session": 1,
+      "fixture": 12,
+      "goal": "join",
+      "caption": "हा, कन्फर्म कर्दो",
+      "flagged": true,
+      "stage": "waiting",
+      "spoken_seconds": 5.4
+    },
+    {
+      "language": "mix",
+      "session": 2,
+      "fixture": 11,
+      "goal": "noon",
+      "caption": "मेरे रिव्यू की अदला बदली करें, लंच ताएम में",
+      "flagged": false,
+      "stage": "preferences",
+      "spoken_seconds": 10.6
+    },
+    {
+      "language": "mix",
+      "session": 2,
+      "fixture": 12,
+      "goal": "join",
+      "caption": "हा, कन्फर्म कर्दो",
+      "flagged": true,
+      "stage": "offered",
+      "spoken_seconds": 15.0
+    },
+    {
+      "language": "mix",
+      "session": 1,
+      "fixture": 13,
+      "goal": "accept",
+      "caption": "हा, कन्फर्म कर्दो",
+      "flagged": true,
+      "stage": "accepted",
+      "spoken_seconds": 7.5
+    },
+    {
+      "language": "mix",
+      "session": 2,
+      "fixture": 14,
+      "goal": "decline",
+      "caption": "नहीं, मेरा ताई मदबड़ो।",
+      "flagged": false,
+      "stage": "closed",
+      "spoken_seconds": 2.6
+    },
+    {
+      "language": "mix",
+      "session": 1,
+      "fixture": 10,
+      "goal": "morning",
+      "caption": "मुझे सबा, रिव्यू की अदला बडली करनी है",
+      "flagged": false,
+      "stage": "preferences",
+      "spoken_seconds": 10.8
+    },
+    {
+      "language": "mix",
+      "session": 1,
+      "fixture": 12,
+      "goal": "join",
+      "caption": "हा, कन्फर्म कर्दो",
+      "flagged": true,
+      "stage": "waiting",
+      "spoken_seconds": 5.7
+    },
+    {
+      "language": "mix",
+      "session": 2,
+      "fixture": 11,
+      "goal": "noon",
+      "caption": "मेरे रिव्यू की अदला बदली करें, लंच ताएम में",
+      "flagged": false,
+      "stage": "preferences",
+      "spoken_seconds": 10.8
+    },
+    {
+      "language": "mix",
+      "session": 2,
+      "fixture": 12,
+      "goal": "join",
+      "caption": "हा, कन्फर्म कर्दो",
+      "flagged": true,
+      "stage": "offered",
+      "spoken_seconds": 14.7
+    },
+    {
+      "language": "mix",
+      "session": 1,
+      "fixture": 13,
+      "goal": "accept",
+      "caption": "हा, कन्फर्म कर्दो",
+      "flagged": true,
+      "stage": "accepted",
+      "spoken_seconds": 7.8
+    },
+    {
+      "language": "mix",
+      "session": 2,
+      "fixture": 13,
+      "goal": "accept",
+      "caption": "हा, कन्फर्म कर्दो",
+      "flagged": true,
+      "stage": "verified",
+      "spoken_seconds": 9.8
+    }
+  ]
+}

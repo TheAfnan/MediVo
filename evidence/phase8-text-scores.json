@@ -1,0 +1,112 @@
+{
+  "all": {
+    "n": 40,
+    "intent": 40,
+    "achieved": 40,
+    "referrals": 4,
+    "correct_times": 22,
+    "time_fields": 22,
+    "staff_cases": 8,
+    "clarifications": 11,
+    "uncertain": 0,
+    "false_confirmations": 0,
+    "ms_to_response": [
+      30.5,
+      85
+    ],
+    "ms_to_audio": [],
+    "ms_to_staff_response": [
+      27.5,
+      33
+    ],
+    "missed": []
+  },
+  "en": {
+    "n": 20,
+    "intent": 20,
+    "achieved": 20,
+    "referrals": 2,
+    "correct_times": 11,
+    "time_fields": 11,
+    "staff_cases": 4,
+    "clarifications": 5,
+    "uncertain": 0,
+    "false_confirmations": 0,
+    "ms_to_response": [
+      33.5,
+      188
+    ],
+    "ms_to_audio": [],
+    "ms_to_staff_response": [
+      30.0,
+      33
+    ],
+    "missed": []
+  },
+  "hi": {
+    "n": 10,
+    "intent": 10,
+    "achieved": 10,
+    "referrals": 1,
+    "correct_times": 5,
+    "time_fields": 5,
+    "staff_cases": 2,
+    "clarifications": 2,
+    "uncertain": 0,
+    "false_confirmations": 0,
+    "ms_to_response": [
+      27.0,
+      39
+    ],
+    "ms_to_audio": [],
+    "ms_to_staff_response": [
+      23.0,
+      24
+    ],
+    "missed": []
+  },
+  "mix": {
+    "n": 10,
+    "intent": 10,
+    "achieved": 10,
+    "referrals": 1,
+    "correct_times": 6,
+    "time_fields": 6,
+    "staff_cases": 2,
+    "clarifications": 4,
+    "uncertain": 0,
+    "false_confirmations": 0,
+    "ms_to_response": [
+      27.0,
+      35
+    ],
+    "ms_to_audio": [],
+    "ms_to_staff_response": [
+      26.0,
+      27
+    ],
+    "missed": []
+  },
+  "combined": {
+    "n": 20,
+    "intent": 20,
+    "achieved": 20,
+    "referrals": 2,
+    "correct_times": 11,
+    "time_fields": 11,
+    "staff_cases": 4,
+    "clarifications": 6,
+    "uncertain": 0,
+    "false_confirmations": 0,
+    "ms_to_response": [
+      27.0,
+      36
+    ],
+    "ms_to_audio": [],
+    "ms_to_staff_response": [
+      24.5,
+      27
+    ],
+    "missed": []
+  }
+}

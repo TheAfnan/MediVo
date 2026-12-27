@@ -1,0 +1,15 @@
+{
+  "result": [
+    "Accessibility scan on time preferences",
+    "No overflow in the time-range form at five widths",
+    "Separate sessions, matching opt-in and dashboard notification with both bookings intact",
+    "Accessibility scan on private offer",
+    "Accessibility scan on Hindi mobile offer",
+    "Opposite private read-backs without peer identity or contact details",
+    "One approval cannot move a visit. Refusal closes both views",
+    "Recorded approval through the browser and independent status on the other phone",
+    "Accessibility scan on confirmed swap",
+    "Verified change propagated to both clients and persisted once per calendar after reload"
+  ],
+  "errors": []
+}

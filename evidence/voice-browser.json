@@ -1,0 +1,12 @@
+{
+  "result": [
+    "en virtual microphone, editable transcript, correct intent and nonempty spoken reply",
+    "Stop playback, mute, reset and cancel recording",
+    "Microphone denial, typed continuation, noon clarification and date edit",
+    "Clinical stop, staff acknowledgement, patient update and staff lock",
+    "hi virtual microphone, editable transcript, correct intent and nonempty spoken reply",
+    "mix virtual microphone, editable transcript, correct intent and nonempty spoken reply",
+    "Audio upload, caption editing and Hindi override"
+  ],
+  "errors": []
+}

@@ -1,0 +1,23 @@
+{
+  "scenario": "repeat",
+  "source": "Reopened isolated PostgreSQL cluster, after browser shutdown",
+  "review_times": [
+    [
+      "09:30",
+      "10:45"
+    ],
+    [
+      "12:15"
+    ]
+  ],
+  "verified_pairs": 1,
+  "swapped_history": 2,
+  "single_view": 1,
+  "delivered": 1,
+  "receipts": 2,
+  "matched_after_one_miss": 1,
+  "staff_reasons": [
+    "travel"
+  ],
+  "approval_owners": 2
+}

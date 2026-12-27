@@ -1,0 +1,35 @@
+Medivo 0.8.0 · Linux x86-64 · offline models and web build
+Python 3.12.14
+v24.22.3
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+vite v7.3.8 building client environment for production...
+✓ built in 3.31s
+Verified en_US-lessac-medium.onnx
+Verified en_US-lessac-medium.onnx.json
+Verified hi_IN-priyamvada-medium.onnx
+Verified hi_IN-priyamvada-medium.onnx.json
+Verified whisper/config.json
+Verified whisper/model.bin
+Verified whisper/tokenizer.json
+Verified whisper/vocabulary.txt
+923c65661531ab0ff013fa6ed7b0e3e9c141ae1d7a6762587f1b062d6ea275bf  dist/assets/dm-sans-extra-wght-normal-C8QhzAqN.woff2
+641ba948b9f80ce8e1ba88c3ef3b82c88cfb495f83ef8b0823a6468086c4247d  dist/assets/dm-sans-latin-ext-wght-normal-B9sJhHgp.woff2
+b5f52e5eba8007b16858c9ef7768bbc3aa6a63e8a516ff2a940fe7b0d29ef82b  dist/assets/dm-sans-latin-wght-normal-DZLx6dj7.woff2
+7d093112c7ddb42d1f94bec17b9b7538d7c76e37b82b0970534be3712f1ea99e  dist/assets/index-BJxqBAhp.css
+533d8bc3bdfdb7b6588a1dd5126dc9c4159f3b1a122f38eee2109c27850686a1  dist/assets/index-BcVLursu.js
+8021eedd4ce3c5e285871651842e0bced255681d89efb492abab8a751f1276c3  dist/assets/noto-sans-devanagari-devanagari-wght-normal-DLJbwLm2.woff2
+d9f93f594890130d3767f90ceb2b32053aeaa1de83a6b5c7f40da9fce90b588f  dist/assets/noto-sans-devanagari-latin-ext-wght-normal-DUw1tOqY.woff2
+f60cc6059a9817377df727f5b426b18987ffa21ac02c6f1149f61b8bb4d94f41  dist/assets/noto-sans-devanagari-latin-wght-normal-Bp75gsB-.woff2
+b39567024ed553df0f327c78c89bf8a837fd3b13aacd063bf4d2285989f409db  dist/assets/source-serif-4-cyrillic-ext-wght-normal-ByzZT_QY.woff2
+2010b5395525da1c363aefcb0aa0acd649926584bda5daf97720f81ac3e609a8  dist/assets/source-serif-4-cyrillic-wght-normal-Dj-qJqs4.woff2
+1eef1a6ac3882723fa17f80921e47d527569cc95dc25fe444e4aae61fff3d4e5  dist/assets/source-serif-4-extra-wght-normal-BGTf_ads.woff2
+7da7c61f66721916981fa989cd32b05aea8d72983a0c8a12de3889187921ce7e  dist/assets/source-serif-4-greek-wght-normal-gSOnaAGF.woff2
+d5586f60e42b916d379af4e1082338616fd07b901b6e2368254ccacbbb42ecda  dist/assets/source-serif-4-latin-ext-wght-normal-DHlyzmUY.woff2
+7e777246ada9025915f70353ff4dfa6361673503c266795a1ec3aed173b7c1d4  dist/assets/source-serif-4-latin-wght-normal-BZVtb5wv.woff2
+aeb2b2452d3aab28891f72c864be14a2427a5c4cf5ca271fff55fcd68364c5e1  dist/assets/source-serif-4-vietnamese-wght-normal-CZIfE5VU.woff2
+458a4cfc1079974c2d4da9f3fb66199940fea246376e33ff6d76c80ccb03adac  dist/index.html
+2351ba63d41c20da9983f442a6c364a59dc78bd5036e0189617c229a35de2567  dist/jaipur.webp
+e36146f07338709e223450905336e8be9d7cd1d3868b6cc7fa24fa049a769152  dist/medivo.webp
+5589930c7fd0a9783e84b2ad534ddb15065dd99fe1a4ee14e828ce54ea944c83  dist/mic.js
+3ac6fa19402d42e827f6cba0e4252ea46ee24c9b4e9c24909d5c1ed084d479ce  dist/portraits.webp
+eaa8efe815b0e34aea97b059c7221cc2fab05fd1eede1f6888627dada3c08494  dist/skyline.webp

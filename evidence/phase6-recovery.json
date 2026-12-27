@@ -1,0 +1,138 @@
+{
+  "scope": "Fictional two-party exchange followed by fresh authentication",
+  "before": [
+    [
+      "09:30",
+      "12:15"
+    ],
+    [
+      "10:45"
+    ]
+  ],
+  "after": [
+    [
+      "09:30",
+      "10:45"
+    ],
+    [
+      "12:15"
+    ]
+  ],
+  "invalid_code_rejected": true,
+  "calendar_writes": 1,
+  "verified_replacements": 2,
+  "attempts": 2,
+  "errors": 1,
+  "steps": [
+    {
+      "version": 1,
+      "events": [
+        [
+          "intake",
+          "swap"
+        ],
+        [
+          "availability",
+          "checked"
+        ],
+        [
+          "approval",
+          "required"
+        ],
+        [
+          "checkpoint",
+          "preferences"
+        ]
+      ]
+    },
+    {
+      "version": 2,
+      "events": [
+        [
+          "intake",
+          "swap"
+        ],
+        [
+          "availability",
+          "checked"
+        ],
+        [
+          "matching",
+          "joined"
+        ],
+        [
+          "approval",
+          "not_required"
+        ],
+        [
+          "checkpoint",
+          "waiting"
+        ]
+      ]
+    },
+    {
+      "version": 3,
+      "events": [
+        [
+          "intake",
+          "swap"
+        ],
+        [
+          "approval",
+          "accepted"
+        ],
+        [
+          "checkpoint",
+          "pending"
+        ]
+      ]
+    },
+    {
+      "version": 4,
+      "events": [
+        [
+          "identity",
+          "verified"
+        ],
+        [
+          "recovery",
+          "resumed"
+        ],
+        [
+          "verification",
+          "verified"
+        ]
+      ]
+    },
+    {
+      "version": 5,
+      "events": [
+        [
+          "verification",
+          "verified"
+        ],
+        [
+          "repeat",
+          "correct"
+        ]
+      ]
+    },
+    {
+      "version": 6,
+      "events": [
+        [
+          "verification",
+          "verified"
+        ],
+        [
+          "repeat",
+          "matched"
+        ],
+        [
+          "verification",
+          "verified"
+        ]
+      ]
+    }
+  ]
+}

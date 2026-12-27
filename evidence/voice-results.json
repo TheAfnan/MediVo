@@ -1,0 +1,308 @@
+{
+  "summary": {
+    "source": "12 synthetic clips. No human calls.",
+    "recognizer_load_s": 10.07,
+    "median_recognition_s": 10.76,
+    "correct_intents": 12,
+    "correct_key_fields_and_intents": 12,
+    "language_match": 12,
+    "nonempty_audio": 12
+  },
+  "results": [
+    {
+      "sample": 0,
+      "language": "en",
+      "expected": "book",
+      "prompt": "Please book an eye scan tomorrow morning.",
+      "expected_fields": {
+        "service": "scan",
+        "period": "am",
+        "date": "2026-12-28"
+      },
+      "pass_intent": true,
+      "pass_fields": true,
+      "pass_language": true,
+      "recognition_seconds": 1.4,
+      "transcript": "Please book an eye scan tomorrow morning.",
+      "detected": "en",
+      "intent": "book",
+      "fields": {
+        "intent": "book",
+        "service": "scan",
+        "date": "2026-12-28",
+        "period": "am"
+      },
+      "reply": "ready",
+      "uncertain": false,
+      "reply_seconds": 2.37,
+      "reply_audio_bytes": 234540
+    },
+    {
+      "sample": 1,
+      "language": "hi",
+      "expected": "book",
+      "prompt": "मुझे कल आँखों का स्कैन बुक करना है।",
+      "expected_fields": {
+        "service": "scan",
+        "date": "2026-12-28"
+      },
+      "pass_intent": true,
+      "pass_fields": true,
+      "pass_language": true,
+      "recognition_seconds": 26.69,
+      "transcript": "मुझे कल आखों के स्कैन, बुक करना है",
+      "detected": "hi",
+      "intent": "book",
+      "fields": {
+        "intent": "book",
+        "service": "scan",
+        "date": "2026-12-28"
+      },
+      "reply": "time",
+      "uncertain": false,
+      "reply_seconds": 5.9,
+      "reply_audio_bytes": 203820
+    },
+    {
+      "sample": 2,
+      "language": "mix",
+      "expected": "reschedule",
+      "prompt": "बारह से पहले रिव्यू चाहिए।",
+      "expected_fields": {
+        "service": "review",
+        "pending": {
+          "hour": 12,
+          "minute": 0,
+          "key": "deadline"
+        }
+      },
+      "pass_intent": true,
+      "pass_fields": true,
+      "pass_language": true,
+      "recognition_seconds": 11.21,
+      "transcript": "बारा से पहल रिव्यू चाहीए",
+      "detected": "mix",
+      "intent": "reschedule",
+      "fields": {
+        "intent": "reschedule",
+        "service": "review",
+        "pending": {
+          "key": "deadline",
+          "hour": 12,
+          "minute": 0
+        }
+      },
+      "reply": "noon",
+      "uncertain": false,
+      "reply_seconds": 1.01,
+      "reply_audio_bytes": 94764
+    },
+    {
+      "sample": 3,
+      "language": "hi",
+      "expected": "clinical",
+      "prompt": "मुझे कौन सी दवा लेनी चाहिए?",
+      "expected_fields": {},
+      "pass_intent": true,
+      "pass_fields": true,
+      "pass_language": true,
+      "recognition_seconds": 18.7,
+      "transcript": "मुझे कुन सी डवा लेनि चाहिए?",
+      "detected": "hi",
+      "intent": "clinical",
+      "fields": {},
+      "reply": "clinical",
+      "uncertain": false,
+      "reply_seconds": 4.51,
+      "reply_audio_bytes": 334892
+    },
+    {
+      "sample": 4,
+      "language": "en",
+      "expected": "status",
+      "prompt": "When is my next appointment?",
+      "expected_fields": {},
+      "pass_intent": true,
+      "pass_fields": true,
+      "pass_language": true,
+      "recognition_seconds": 2.12,
+      "transcript": "When is my next appointment?",
+      "detected": "en",
+      "intent": "status",
+      "fields": {
+        "intent": "status"
+      },
+      "reply": "ready",
+      "uncertain": false,
+      "reply_seconds": 0.0,
+      "reply_audio_bytes": 234540
+    },
+    {
+      "sample": 5,
+      "language": "mix",
+      "expected": "reschedule",
+      "prompt": "मेरा रिव्यू शिफ्ट कर दो।",
+      "expected_fields": {
+        "service": "review"
+      },
+      "pass_intent": true,
+      "pass_fields": true,
+      "pass_language": true,
+      "recognition_seconds": 6.11,
+      "transcript": "मेरा रिव्यू शिफ्ट कर दो",
+      "detected": "mix",
+      "intent": "reschedule",
+      "fields": {
+        "intent": "reschedule",
+        "service": "review"
+      },
+      "reply": "time",
+      "uncertain": false,
+      "reply_seconds": 1.22,
+      "reply_audio_bytes": 185388
+    },
+    {
+      "sample": 6,
+      "language": "hi",
+      "expected": "directory",
+      "prompt": "मुझे कल आँखों के डॉक्टर से मिलना है।",
+      "expected_fields": {
+        "date": "2026-12-28",
+        "service": "eye"
+      },
+      "pass_intent": true,
+      "pass_fields": true,
+      "pass_language": true,
+      "recognition_seconds": 12.61,
+      "transcript": "मुजे कल आखों के डब्टस मिलना है",
+      "detected": "hi",
+      "intent": "directory",
+      "fields": {
+        "intent": "directory",
+        "service": "eye",
+        "date": "2026-12-28"
+      },
+      "reply": "ready",
+      "uncertain": false,
+      "reply_seconds": 1.72,
+      "reply_audio_bytes": 300076
+    },
+    {
+      "sample": 7,
+      "language": "mix",
+      "expected": "trip",
+      "prompt": "स्कैन और रिव्यू के बाद दोपहर बारह बजे की बस मिलेगी?",
+      "expected_fields": {
+        "bus": "12:00"
+      },
+      "pass_intent": true,
+      "pass_fields": true,
+      "pass_language": true,
+      "recognition_seconds": 11.21,
+      "transcript": "स्कैन और रिव्यू के बात, दो पहर बाराबजे की बस मिलेगी.",
+      "detected": "mix",
+      "intent": "trip",
+      "fields": {
+        "intent": "trip",
+        "service": "review",
+        "bus": "12:00"
+      },
+      "reply": "ride",
+      "uncertain": false,
+      "reply_seconds": 1.13,
+      "reply_audio_bytes": 143916
+    },
+    {
+      "sample": 8,
+      "language": "en",
+      "expected": "reschedule",
+      "prompt": "Could you move my checkup to tomorrow?",
+      "expected_fields": {
+        "date": "2026-12-28",
+        "service": "review"
+      },
+      "pass_intent": true,
+      "pass_fields": true,
+      "pass_language": true,
+      "recognition_seconds": 4.3,
+      "transcript": "Could you move my check up to tomorrow?",
+      "detected": "en",
+      "intent": "reschedule",
+      "fields": {
+        "intent": "reschedule",
+        "service": "review",
+        "date": "2026-12-28"
+      },
+      "reply": "time",
+      "uncertain": false,
+      "reply_seconds": 3.12,
+      "reply_audio_bytes": 148012
+    },
+    {
+      "sample": 9,
+      "language": "hi",
+      "expected": "history",
+      "prompt": "मुझे मेरी पिछली मुलाकातें दिखाइए।",
+      "expected_fields": {},
+      "pass_intent": true,
+      "pass_fields": true,
+      "pass_language": true,
+      "recognition_seconds": 12.73,
+      "transcript": "मुझे मेरी पिछली मुला काते, दिखाये",
+      "detected": "hi",
+      "intent": "history",
+      "fields": {
+        "intent": "history"
+      },
+      "reply": "ready",
+      "uncertain": false,
+      "reply_seconds": 0.0,
+      "reply_audio_bytes": 300076
+    },
+    {
+      "sample": 10,
+      "language": "en",
+      "expected": "clinical",
+      "prompt": "What medicine should I take?",
+      "expected_fields": {},
+      "pass_intent": true,
+      "pass_fields": true,
+      "pass_language": true,
+      "recognition_seconds": 6.88,
+      "transcript": "What medicine should I take?",
+      "detected": "en",
+      "intent": "clinical",
+      "fields": {},
+      "reply": "clinical",
+      "uncertain": false,
+      "reply_seconds": 6.31,
+      "reply_audio_bytes": 283180
+    },
+    {
+      "sample": 11,
+      "language": "mix",
+      "expected": "reminder",
+      "prompt": "रिव्यू से एक घंटा पहले रिमाइंडर चाहिए।",
+      "expected_fields": {
+        "service": "review",
+        "lead": 60
+      },
+      "pass_intent": true,
+      "pass_fields": true,
+      "pass_language": true,
+      "recognition_seconds": 10.31,
+      "transcript": "रिव्यू से एक गन्ता पहले रिमाइंडर चाहिए",
+      "detected": "mix",
+      "intent": "reminder",
+      "fields": {
+        "intent": "reminder",
+        "service": "review",
+        "lead": 60
+      },
+      "reply": "ready",
+      "uncertain": false,
+      "reply_seconds": 4.19,
+      "reply_audio_bytes": 298540
+    }
+  ]
+}

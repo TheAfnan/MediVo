@@ -1,0 +1,5 @@
+Private preview, Phase 7
+New build and HTTP health verified on the configured port.
+Appointment fingerprint unchanged through service upgrade.
+PASS private panel login, original appointments and Phase 7 inbox for demo patient 1
+PASS private panel login, original appointments and Phase 7 inbox for demo patient 2

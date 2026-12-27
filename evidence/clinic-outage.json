@@ -1,0 +1,30 @@
+{
+  "condition": "outage",
+  "events": [
+    [
+      "intake",
+      "directory"
+    ],
+    [
+      "directory",
+      "retry"
+    ],
+    [
+      "directory",
+      "offline"
+    ],
+    [
+      "staff",
+      "waiting"
+    ],
+    [
+      "approval",
+      "not_required"
+    ],
+    [
+      "checkpoint",
+      "staff"
+    ]
+  ],
+  "final_state": "waiting"
+}

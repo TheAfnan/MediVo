@@ -1,0 +1,140 @@
+{
+  "source": "Selected synthetic Piper speech, automatic Whisper transcription, unedited captions submitted as separate turns, Piper reply playback checked as PCM.",
+  "turns": [
+    {
+      "language": "en",
+      "clip": "reminder",
+      "caption": "Remind me one hour before my review.",
+      "uncertain": false,
+      "result": "offer",
+      "reply": "For your visit on 31 December at 10:45 AM, send a test SMS to the number ending in 6 8 5 2 on 31 December at 9:45 AM?",
+      "spoken_seconds": 9.5
+    },
+    {
+      "language": "en",
+      "clip": "yes",
+      "caption": "Yes, confirm. Yes, confirm",
+      "uncertain": false,
+      "result": "scheduled",
+      "reply": "Your test SMS is scheduled for 31 December at 9:45 AM. It hasn’t been delivered yet.",
+      "spoken_seconds": 5.5
+    },
+    {
+      "language": "en",
+      "clip": "pickup",
+      "caption": "Give my helper a one-time pick-up pass.",
+      "uncertain": false,
+      "result": "helper",
+      "reply": "Which verified helper can see the gate and pickup time once? Say Kavya Rao or Dev Singh.",
+      "spoken_seconds": 5.4
+    },
+    {
+      "language": "en",
+      "clip": "helper",
+      "caption": "My helper is Cavia.",
+      "uncertain": false,
+      "result": "offer",
+      "reply": "Let Kavya Rao see Gate 2 and the pickup time, 31 December at 11:15 AM, just once?",
+      "spoken_seconds": 6.7
+    },
+    {
+      "language": "en",
+      "clip": "yes",
+      "caption": "Yes, confirm. Yes, confirm",
+      "uncertain": false,
+      "result": "active",
+      "reply": "The pass is ready for Kavya Rao. It expires on 31 December at 11:45 AM.",
+      "spoken_seconds": 5.2
+    },
+    {
+      "language": "hi",
+      "clip": "reminder",
+      "caption": "मुझे मुलाकाज से एक गन्ता पहले याद दिलाना",
+      "uncertain": false,
+      "result": "offer",
+      "reply": "31 दिसंबर को सुबह 10:45 बजे की मुलाकात के लिए 31 दिसंबर को सुबह 9:45 बजे परीक्षण संदेश भेजूँ? नंबर के आखिरी अंक हैं 6 8 5 2।",
+      "spoken_seconds": 14.3
+    },
+    {
+      "language": "hi",
+      "clip": "yes",
+      "caption": "पुष्टि करें",
+      "uncertain": true,
+      "result": "scheduled",
+      "reply": "31 दिसंबर को सुबह 9:45 बजे का संदेश तय है। अभी भेजा नहीं गया है।",
+      "spoken_seconds": 7.0
+    },
+    {
+      "language": "hi",
+      "clip": "pickup",
+      "caption": "मेरे सहायक को समें दिखाना है",
+      "uncertain": false,
+      "result": "helper",
+      "reply": "दरवाज़ा और लेने का समय एक बार किसे दिखाऊँ? काव्या राव या देव सिंह?",
+      "spoken_seconds": 5.6
+    },
+    {
+      "language": "hi",
+      "clip": "helper",
+      "caption": "काव्यारा",
+      "uncertain": true,
+      "result": "offer",
+      "reply": "क्या काव्या राव को केवल गेट दो और लेने का समय, 31 दिसंबर को सुबह 11:15 बजे, एक बार दिखाऊँ?",
+      "spoken_seconds": 8.6
+    },
+    {
+      "language": "hi",
+      "clip": "yes",
+      "caption": "पुष्टि करें",
+      "uncertain": true,
+      "result": "active",
+      "reply": "काव्या राव का पास बन गया है। यह 31 दिसंबर को सुबह 11:45 बजे तक मान्य है।",
+      "spoken_seconds": 7.7
+    },
+    {
+      "language": "mix",
+      "clip": "reminder",
+      "caption": "रिव्यू से एक गन्ता पहले रिमाइंडर चाहीए",
+      "uncertain": false,
+      "result": "offer",
+      "reply": "31 दिसंबर को सुबह 10:45 बजे की विज़िट के लिए 31 दिसंबर को सुबह 9:45 बजे टेस्ट एस एम एस भेजूँ? नंबर के लास्ट डिजिट हैं 6 8 5 2।",
+      "spoken_seconds": 14.0
+    },
+    {
+      "language": "mix",
+      "clip": "yes",
+      "caption": "हा, कन्फर्म कर्दो",
+      "uncertain": true,
+      "result": "scheduled",
+      "reply": "31 दिसंबर को सुबह 9:45 बजे के लिए रिमाइंडर सेट है। डिलीवरी अभी बाकी है।",
+      "spoken_seconds": 7.1
+    },
+    {
+      "language": "mix",
+      "clip": "pickup",
+      "caption": "मुझे पिका पास बनाना है",
+      "uncertain": false,
+      "result": "helper",
+      "reply": "गेट और पिकअप टाइम एक बार किस हेल्पर को दिखाऊँ? काव्या राव या देव सिंह?",
+      "spoken_seconds": 5.6
+    },
+    {
+      "language": "mix",
+      "clip": "helper",
+      "caption": "काविया को पिका पास भिजना है",
+      "uncertain": false,
+      "result": "offer",
+      "reply": "क्या काव्या राव को सिर्फ़ गेट दो और पिकअप टाइम, 31 दिसंबर को सुबह 11:15 बजे, एक बार दिखाऊँ?",
+      "spoken_seconds": 8.9
+    },
+    {
+      "language": "mix",
+      "clip": "yes",
+      "caption": "हा, कन्फर्म कर्दो",
+      "uncertain": true,
+      "result": "active",
+      "reply": "काव्या राव का पिकअप पास रेडी है। ये 31 दिसंबर को सुबह 11:45 बजे तक वैलिड है।",
+      "spoken_seconds": 7.8
+    }
+  ]
+}

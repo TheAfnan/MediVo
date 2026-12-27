@@ -4,6 +4,9 @@
 set -eu
 export HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 mkdir -p evidence .test-browser .test-p7 .release
+mkdir -p .release
+exec 9>.release/browser.lock
+flock -n 9 || { echo "Another browser test is using the test database"; exit 2; }
 if curl -s --max-time 2 http://127.0.0.1:3101/healthz >/dev/null; then echo "Port 3101 in use"; exit 2;fi
 .venv/bin/python -m server --test-db --port 3101 > .release/browser-server.log 2>&1 &
 pid=$!

@@ -1,0 +1,8 @@
+{
+  "checks": [
+    "Virtual microphone to review reminder, digits, matching spoken offer and caption",
+    "Delivery updates preserve an unsent caption",
+    "WAV uploads for approval, Hindi pickup request, Hinglish selection and fresh approval"
+  ],
+  "errors": []
+}

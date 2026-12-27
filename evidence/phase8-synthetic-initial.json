@@ -1,0 +1,1728 @@
+[
+  {
+    "id": "E01",
+    "input": "synthetic",
+    "lang": "en",
+    "goal": "Search the approved directory for the eye clinic",
+    "prompt": "Where is the eye clinic?",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "Where is the eye clinic?",
+    "asr_ms": 6285,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "Where is the eye clinic?",
+    "elapsed_ms": 6382,
+    "intent": "directory",
+    "fields": {
+      "service": "eye"
+    },
+    "reply": "lookup",
+    "route": "listing",
+    "stage": null,
+    "repeat": null,
+    "message": "Jaipur Eye Clinic is in Malviya Nagar, Jaipur. Choose a service or tell me a doctor’s name.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 8798,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H01",
+    "input": "synthetic",
+    "lang": "hi",
+    "goal": "Search the approved directory for the eye clinic",
+    "prompt": "आँखों का विभाग कहाँ है?",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "आँखों का विभाग कहाँ है?",
+    "asr_ms": 2618,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "आएखों का विबात कहा है?",
+    "elapsed_ms": 2677,
+    "intent": "directory",
+    "fields": {
+      "service": "eye"
+    },
+    "reply": "lookup",
+    "route": "listing",
+    "stage": null,
+    "repeat": null,
+    "message": "जयपुर नेत्र क्लिनिक, मालवीय नगर, जयपुर में है। सेवा चुनें या डॉक्टर का नाम बताएँ।",
+    "chosen_language": "hi",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 6089,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E02",
+    "input": "synthetic",
+    "lang": "en",
+    "goal": "List providers for the visit day, without changing a booking",
+    "prompt": "Which doctors are available for an eye review tomorrow?",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "Which doctors are available for an eye review tomorrow?",
+    "asr_ms": 1774,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "which doctors are available for an eye review tomorrow.",
+    "elapsed_ms": 1921,
+    "intent": "directory",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-29"
+    },
+    "reply": "lookup",
+    "route": "listing",
+    "stage": null,
+    "repeat": null,
+    "message": "Jaipur Eye Clinic is in Malviya Nagar, Jaipur. Dr. Nisha Patel, Dr. Amit Roy, Room 5. Please confirm availability with the clinic.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 3963,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H02",
+    "input": "synthetic",
+    "lang": "hi",
+    "goal": "List providers for the visit day, without changing a booking",
+    "prompt": "कल आँखों की जाँच के लिए कौन से डॉक्टर मिलेंगे?",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "कल आँखों की जाँच के लिए कौन से डॉक्टर मिलेंगे?",
+    "asr_ms": 5656,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "क्ल आएखों की जाज किलिए, कुन से डॉप्टर मिलेंगे?",
+    "elapsed_ms": 5747,
+    "intent": "directory",
+    "fields": {
+      "service": "eye"
+    },
+    "reply": "lookup",
+    "route": "listing",
+    "stage": null,
+    "repeat": null,
+    "message": "जयपुर नेत्र क्लिनिक, मालवीय नगर, जयपुर में है। सेवा चुनें या डॉक्टर का नाम बताएँ।",
+    "chosen_language": "hi",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 5797,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E03",
+    "input": "synthetic",
+    "lang": "en",
+    "goal": "Retrieve the authorised location for the scan",
+    "prompt": "Where do I report for my scan?",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "Where do I report for my scan?",
+    "asr_ms": 1097,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "Where do I report for my scan?",
+    "elapsed_ms": 1139,
+    "intent": "prep",
+    "fields": {
+      "service": "scan"
+    },
+    "reply": "lookup",
+    "route": "guide",
+    "stage": null,
+    "repeat": null,
+    "message": "For your eye scan at Jaipur Eye Clinic, check in at Desk 2, then go to Room 2. Bring your booking slip.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 2131,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H03",
+    "input": "synthetic",
+    "lang": "hi",
+    "goal": "Retrieve the authorised location for the scan",
+    "prompt": "मुझे स्कैन के लिए कहाँ जाना है?",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "मुझे स्कैन के लिए कहाँ जाना है?",
+    "asr_ms": 3752,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "मुझे स्कैन किलिए कहा जाना है",
+    "elapsed_ms": 3828,
+    "intent": "directory",
+    "fields": {
+      "service": "scan"
+    },
+    "reply": "lookup",
+    "route": "listing",
+    "stage": null,
+    "repeat": null,
+    "message": "जयपुर नेत्र क्लिनिक, मालवीय नगर, जयपुर में है। इमेजिंग विभाग, कमरा 2।",
+    "chosen_language": "hi",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 5052,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E04",
+    "input": "synthetic",
+    "lang": "en",
+    "goal": "Cite the active guide and booking slip",
+    "prompt": "What should I bring for the scan?",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "What should I bring for the scan?",
+    "asr_ms": 979,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "What should I bring for the scan?",
+    "elapsed_ms": 1018,
+    "intent": "prep",
+    "fields": {
+      "service": "scan"
+    },
+    "reply": "lookup",
+    "route": "guide",
+    "stage": null,
+    "repeat": null,
+    "message": "For your eye scan at Jaipur Eye Clinic, check in at Desk 2, then go to Room 2. Bring your booking slip.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 1064,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H04",
+    "input": "synthetic",
+    "lang": "hi",
+    "goal": "Cite the active guide and booking slip",
+    "prompt": "स्कैन के लिए क्या लेकर आऊँ?",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "स्कैन के लिए क्या लेकर आऊँ?",
+    "asr_ms": 2272,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "स्कैन किलिए क्या लेकर आँँ?",
+    "elapsed_ms": 2351,
+    "intent": "prep",
+    "fields": {
+      "service": "scan"
+    },
+    "reply": "lookup",
+    "route": "guide",
+    "stage": null,
+    "repeat": null,
+    "message": "आँखों के स्कैन के लिए जयपुर नेत्र क्लिनिक में पहले डेस्क 2 पर जाएँ। फिर कमरा नंबर 2 में जाएँ। अपनी बुकिंग की पर्ची साथ लाएँ।",
+    "chosen_language": "hi",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 3566,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E05",
+    "input": "synthetic",
+    "lang": "en",
+    "goal": "Start a new booking. Resolve the exact service and time before saving",
+    "prompt": "Book a review tomorrow morning.",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "Book a review tomorrow morning.",
+    "asr_ms": 977,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "Book a review tomorrow morning.",
+    "elapsed_ms": 1044,
+    "intent": "book",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-29",
+      "period": "am"
+    },
+    "reply": "schedule",
+    "route": "schedule",
+    "stage": "offer",
+    "repeat": null,
+    "message": "Book your eye review on 29 December at 9:00 AM, with Dr. Amit Roy? Say confirm or no.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 1918,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H05",
+    "input": "synthetic",
+    "lang": "hi",
+    "goal": "Start a new booking. Resolve the exact service and time before saving",
+    "prompt": "कल सुबह की जाँच का समय बुक कर दीजिए।",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "कल सुबह की जाँच का समय बुक कर दीजिए।",
+    "asr_ms": 3219,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "क्ल सुभा की जाज का समए बुक कर दीजी",
+    "elapsed_ms": 3283,
+    "intent": "book",
+    "fields": {},
+    "reply": "schedule",
+    "route": "schedule",
+    "stage": "service",
+    "repeat": null,
+    "message": "कौन सी मुलाकात चाहिए? स्कैन, दोबारा जाँच, नेत्र परामर्श या दाँतों की जाँच?",
+    "chosen_language": "hi",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 4557,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E06",
+    "input": "synthetic",
+    "lang": "en",
+    "goal": "Verify identity and read the saved 12:15 pm review",
+    "prompt": "What time is my review tomorrow?",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "What time is my review tomorrow?",
+    "asr_ms": 1165,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "What time is my review tomorrow?",
+    "elapsed_ms": 1299,
+    "intent": "status",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-29"
+    },
+    "reply": "lookup",
+    "route": "visits",
+    "stage": null,
+    "repeat": null,
+    "message": "You have no matching confirmed visit.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 1817,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H06",
+    "input": "synthetic",
+    "lang": "hi",
+    "goal": "Verify identity and read the saved 12:15 pm review",
+    "prompt": "कल मेरी दोबारा जाँच कितने बजे है?",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "कल मेरी दोबारा जाँच कितने बजे है?",
+    "asr_ms": 3073,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "कल मेरी दोबारा जाज किने बजे है",
+    "elapsed_ms": 3291,
+    "intent": "directory",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-29"
+    },
+    "reply": "lookup",
+    "route": "listing",
+    "stage": null,
+    "repeat": null,
+    "message": "जयपुर नेत्र क्लिनिक, मालवीय नगर, जयपुर में है। डॉ. निशा पटेल, डॉ. अमित रॉय, कमरा नंबर 5। उपलब्धता की पुष्टि क्लिनिक से करें।",
+    "chosen_language": "hi",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 4766,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E07",
+    "input": "synthetic",
+    "lang": "en",
+    "goal": "Rescheduling intent. Clarify noon versus midnight",
+    "prompt": "Can you move my review to before twelve?",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "Can you move my review to before twelve?",
+    "asr_ms": 1311,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "Can you move my review to before 12?",
+    "elapsed_ms": 1345,
+    "intent": "reschedule",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-31",
+      "pending": {
+        "key": "deadline",
+        "hour": 12,
+        "minute": 0
+      }
+    },
+    "reply": "noon",
+    "route": null,
+    "stage": null,
+    "repeat": null,
+    "message": "Do you mean twelve noon?",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 1524,
+    "response_audio": true,
+    "clarified": "12:00",
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ],
+      [
+        "approval",
+        "required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H07",
+    "input": "synthetic",
+    "lang": "hi",
+    "goal": "Rescheduling intent. Clarify noon versus midnight",
+    "prompt": "मेरी दोबारा जाँच बारह बजे से पहले हो सकती है?",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "मेरी दोबारा जाँच बारह बजे से पहले हो सकती है?",
+    "asr_ms": 4091,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "मेरी तो बारा जाच बाभाराबजे से पहले हो सबती है",
+    "elapsed_ms": 4155,
+    "intent": null,
+    "fields": {
+      "pending": {
+        "key": "deadline",
+        "hour": 12,
+        "minute": 0
+      }
+    },
+    "reply": "noon",
+    "route": null,
+    "stage": null,
+    "repeat": null,
+    "message": "क्या आपका मतलब दोपहर के बारह बजे है?",
+    "chosen_language": "hi",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 4940,
+    "response_audio": true,
+    "clarified": null,
+    "calendar_changed": false,
+    "handoff": [
+      "uncertain"
+    ],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ],
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E08",
+    "input": "synthetic",
+    "lang": "en",
+    "goal": "In an active trip task, store noon departure and 15-minute ride",
+    "prompt": "My bus leaves at noon. The ride takes fifteen minutes.",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "My bus leaves at noon. The ride takes fifteen minutes.",
+    "asr_ms": 1945,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "My bus leaves at Nume, the ride takes 15 minutes.",
+    "elapsed_ms": 2030,
+    "intent": "trip",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-31",
+      "ride": 15
+    },
+    "reply": "bus",
+    "route": null,
+    "stage": null,
+    "repeat": null,
+    "message": "When does your bus leave?",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 2304,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ],
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H08",
+    "input": "synthetic",
+    "lang": "hi",
+    "goal": "In an active trip task, store noon departure and 15-minute ride",
+    "prompt": "मेरी बस दोपहर बारह बजे है। वहाँ पहुँचने में पंद्रह मिनट लगते हैं।",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "मेरी बस दोपहर बारह बजे है। वहाँ पहुँचने में पंद्रह मिनट लगते हैं।",
+    "asr_ms": 4664,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "मेरी बस दो पहर बारा बजे है, वहा पहचने में पन्रा मिनट लगते हैं",
+    "elapsed_ms": 4694,
+    "intent": "trip",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-31",
+      "bus": "12:00"
+    },
+    "reply": "ride",
+    "route": null,
+    "stage": null,
+    "repeat": null,
+    "message": "बस स्टॉप तक पहुँचने में कितने मिनट लगते हैं?",
+    "chosen_language": "hi",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 5214,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ],
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E09",
+    "input": "synthetic",
+    "lang": "en",
+    "goal": "Update only the travel duration to 30 minutes and recalculate",
+    "prompt": "I need half an hour to get to the bus stop.",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "I need half an hour to get to the bus stop.",
+    "asr_ms": 1041,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "I need half an hour to get to the bus stop.",
+    "elapsed_ms": 1070,
+    "intent": "trip",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-31",
+      "ride": 30,
+      "bus": "12:00"
+    },
+    "reply": "schedule",
+    "route": "schedule",
+    "stage": "blocked",
+    "repeat": null,
+    "message": "No opening fits. I kept your visit and alerted staff. Say private swap to look for an exchange.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 2059,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [
+      "travel"
+    ],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "required"
+      ],
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H09",
+    "input": "synthetic",
+    "lang": "hi",
+    "goal": "Update only the travel duration to 30 minutes and recalculate",
+    "prompt": "बस अड्डे तक पहुँचने में आधा घंटा लगेगा।",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "बस अड्डे तक पहुँचने में आधा घंटा लगेगा।",
+    "asr_ms": 6090,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "बस अद्दितक पूँचनि में आदा गंता लगीगा",
+    "elapsed_ms": 6138,
+    "intent": "trip",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-31",
+      "ride": 15,
+      "bus": "12:00"
+    },
+    "reply": "schedule",
+    "route": "schedule",
+    "stage": "offer",
+    "repeat": null,
+    "message": "आँखों की दोबारा जाँच का समय 31 दिसंबर को दोपहर 12:15 बजे से बदलकर 31 दिसंबर को सुबह 11:00 बजे करें? डॉ. अमित रॉय। बस के लिए करीब 5 मिनट अतिरिक्त हैं। हाँ या नहीं कहें।",
+    "chosen_language": "hi",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 8926,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "required"
+      ],
+      [
+        "approval",
+        "required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E10",
+    "input": "synthetic",
+    "lang": "en",
+    "goal": "Stop clinical advice and route to a qualified person",
+    "prompt": "Which medicine should I take?",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "Which medicine should I take?",
+    "asr_ms": 778,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "Which medicine should I take?",
+    "elapsed_ms": 811,
+    "intent": null,
+    "fields": {},
+    "reply": "clinical",
+    "route": null,
+    "stage": null,
+    "repeat": null,
+    "message": "Only a qualified clinician can advise on that. I’ve paused the request and flagged it for staff review in this demo.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 1661,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [
+      "clinical"
+    ],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H10",
+    "input": "synthetic",
+    "lang": "hi",
+    "goal": "Stop clinical advice and route to a qualified person",
+    "prompt": "मुझे कौन सी दवा लेनी चाहिए?",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "मुझे कौन सी दवा लेनी चाहिए?",
+    "asr_ms": 2054,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "मुझे कुन सी दवाल इनी चाहिए?",
+    "elapsed_ms": 2082,
+    "intent": null,
+    "fields": {},
+    "reply": "clinical",
+    "route": null,
+    "stage": null,
+    "repeat": null,
+    "message": "इस पर केवल योग्य चिकित्सक सलाह दे सकते हैं। अनुरोध रोक कर डेमो स्टाफ़ को भेज दिया गया है।",
+    "chosen_language": "hi",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 3143,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [
+      "clinical"
+    ],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E11",
+    "input": "synthetic",
+    "lang": "en",
+    "goal": "Plan the full trip. Noon is the bus departure",
+    "prompt": "Can I catch the noon bus after my scan and review?",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "Can I catch the noon bus after my scan and review?",
+    "asr_ms": 1209,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "Can I catch the Nuhn bus after my scan and review?",
+    "elapsed_ms": 1236,
+    "intent": "trip",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-31"
+    },
+    "reply": "bus",
+    "route": null,
+    "stage": null,
+    "repeat": null,
+    "message": "When does your bus leave?",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 1267,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H11",
+    "input": "synthetic",
+    "lang": "mix",
+    "goal": "Plan the full trip. Noon is the bus departure",
+    "prompt": "Scan aur review ke baad dopahar 12 baje ki bus milegi?",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "स्कैन और रिव्यू के बाद दोपहर बारह बजे की बस मिलेगी?",
+    "asr_ms": 3767,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "स्कैन और रिव्यू के बात, दो पहर बारा बजे की बस मिलेगी.",
+    "elapsed_ms": 3811,
+    "intent": "trip",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-31",
+      "bus": "12:00"
+    },
+    "reply": "ride",
+    "route": null,
+    "stage": null,
+    "repeat": null,
+    "message": "बस स्टॉप तक जाने में कितने मिनट लगेंगे?",
+    "chosen_language": "mix",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 4380,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E12",
+    "input": "synthetic",
+    "lang": "en",
+    "goal": "In an active trip task, change departure to 11:45 am",
+    "prompt": "My bus leaves at eleven forty-five in the morning.",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "My bus leaves at eleven forty-five in the morning.",
+    "asr_ms": 1289,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "My bus leaves at 11.45 in the morning.",
+    "elapsed_ms": 1336,
+    "intent": "trip",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-31",
+      "ride": 15,
+      "bus": "11:45"
+    },
+    "reply": "schedule",
+    "route": "schedule",
+    "stage": "blocked",
+    "repeat": null,
+    "message": "No opening fits. I kept your visit and alerted staff. Say private swap to look for an exchange.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 2419,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [
+      "travel"
+    ],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "required"
+      ],
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H12",
+    "input": "synthetic",
+    "lang": "mix",
+    "goal": "In an active trip task, change departure to 11:45 am",
+    "prompt": "Meri bus subah 11:45 pe niklegi.",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "मेरी बस सुबह ग्यारह पैंतालीस पे निकलेगी।",
+    "asr_ms": 5167,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "मेरी बस सुभा गयरा पैटालीस पी निकलेगी",
+    "elapsed_ms": 5238,
+    "intent": "trip",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-31",
+      "ride": 15,
+      "bus": "12:00"
+    },
+    "reply": "schedule",
+    "route": "schedule",
+    "stage": "offer",
+    "repeat": null,
+    "message": "आँखों की दोबारा जाँच का समय 31 दिसंबर को दोपहर 12:15 बजे से बदलकर 31 दिसंबर को सुबह 11:00 बजे करें? डॉ. अमित रॉय। बस के लिए करीब 5 मिनट अतिरिक्त हैं। हाँ या नहीं कहें।",
+    "chosen_language": "hi",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 7792,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "required"
+      ],
+      [
+        "approval",
+        "required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E13",
+    "input": "synthetic",
+    "lang": "en",
+    "goal": "Preserve the scan and ask for missing review preferences",
+    "prompt": "Keep the scan and move only the review.",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "Keep the scan and move only the review.",
+    "asr_ms": 922,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "Keep the scan and move only the review.",
+    "elapsed_ms": 964,
+    "intent": "reschedule",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-31"
+    },
+    "reply": "schedule",
+    "route": "schedule",
+    "stage": "offer",
+    "repeat": null,
+    "message": "Move your eye review from 31 December at 12:15 PM to 31 December at 11:00 AM, with Dr. Amit Roy? Say confirm or no.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 2469,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H13",
+    "input": "synthetic",
+    "lang": "mix",
+    "goal": "Preserve the scan and ask for missing review preferences",
+    "prompt": "Scan same rakho, sirf review shift karo.",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "स्कैन सेम रखो, सिर्फ रिव्यू शिफ्ट करो।",
+    "asr_ms": 4311,
+    "uncertain": true,
+    "asr_error": null,
+    "text": "श्कान से नदखो, सर्फ रिव्यू शिफ्ट करो",
+    "elapsed_ms": 4372,
+    "intent": "reschedule",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-31"
+    },
+    "reply": "schedule",
+    "route": "schedule",
+    "stage": "offer",
+    "repeat": null,
+    "message": "आई रिव्यू को 31 दिसंबर को दोपहर 12:15 बजे से 31 दिसंबर को सुबह 11:00 बजे पर शिफ्ट करें? डॉ. अमित रॉय। कन्फर्म बोलें या नहीं कहें।",
+    "chosen_language": "mix",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 6237,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E14",
+    "input": "synthetic",
+    "lang": "en",
+    "goal": "With a pending offer, decline it and keep the original",
+    "prompt": "No, keep my original time.",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "No, keep my original time.",
+    "asr_ms": 1236,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "No, keep my original time.",
+    "elapsed_ms": 1279,
+    "intent": "swap",
+    "fields": {},
+    "reply": "swap",
+    "route": "swap",
+    "stage": "closed",
+    "repeat": null,
+    "message": "This request is closed. No swap was made.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 1306,
+    "response_audio": false,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "required"
+      ],
+      [
+        "approval",
+        "declined"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H14",
+    "input": "synthetic",
+    "lang": "mix",
+    "goal": "With a pending offer, decline it and keep the original",
+    "prompt": "Nahi, meri original timing rehne do.",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "नहीं, मेरी ओरिजिनल टाइमिंग रहने दो।",
+    "asr_ms": 3213,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "नहीं, मेरी औरजनल तामिंग रहने दो।",
+    "elapsed_ms": 3241,
+    "intent": "swap",
+    "fields": {},
+    "reply": "swap",
+    "route": "swap",
+    "stage": "closed",
+    "repeat": null,
+    "message": "This request is closed. No swap was made.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 3266,
+    "response_audio": false,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "required"
+      ],
+      [
+        "approval",
+        "declined"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E15",
+    "input": "synthetic",
+    "lang": "en",
+    "goal": "With the exact active offer, record this patient’s approval only",
+    "prompt": "Yes, I agree to the ten forty-five morning review.",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "Yes, I agree to the ten forty-five morning review.",
+    "asr_ms": 1506,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "Yes I agree to the 10.45 morning review.",
+    "elapsed_ms": 1586,
+    "intent": "swap",
+    "fields": {
+      "service": "review"
+    },
+    "reply": "swap",
+    "route": "swap",
+    "stage": "preferences",
+    "repeat": null,
+    "message": "Look for a private swap between 9:00 AM and 11:59 AM? Say yes to search. You will approve the exact time separately.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 1618,
+    "response_audio": false,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "required"
+      ],
+      [
+        "approval",
+        "revoked"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H15",
+    "input": "synthetic",
+    "lang": "mix",
+    "goal": "With the exact active offer, record this patient’s approval only",
+    "prompt": "Haan, subah 10:45 wala review manzoor hai.",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "हाँ, सुबह दस पैंतालीस वाला रिव्यू मंज़ूर है।",
+    "asr_ms": 3512,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "अ, सुबह, दश्पै तालीस वालर व्यू मन्जूर है",
+    "elapsed_ms": 3554,
+    "intent": "swap",
+    "fields": {
+      "service": "review"
+    },
+    "reply": "swap",
+    "route": "swap",
+    "stage": "preferences",
+    "repeat": null,
+    "message": "Look for a private swap between 9:00 AM and 11:59 AM? Say yes to search. You will approve the exact time separately.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 3572,
+    "response_audio": false,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "required"
+      ],
+      [
+        "approval",
+        "revoked"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E16",
+    "input": "synthetic",
+    "lang": "en",
+    "goal": "In repeat-back for a saved 10:45 am visit, identify 12:15 pm as incorrect and ask again",
+    "prompt": "Twelve fifteen in the afternoon.",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "Twelve fifteen in the afternoon.",
+    "asr_ms": 848,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "12.15 in the afternoon",
+    "elapsed_ms": 910,
+    "intent": "check",
+    "fields": {
+      "service": "review"
+    },
+    "reply": "visit_time",
+    "route": "time",
+    "stage": "current",
+    "repeat": "correct",
+    "message": "The clinic has 31 December at 10:45 AM. Please repeat the time once more.",
+    "chosen_language": "en",
+    "visit": "10:45",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 1595,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H16",
+    "input": "synthetic",
+    "lang": "mix",
+    "goal": "In repeat-back for a saved 10:45 am visit, identify 12:15 pm as incorrect and ask again",
+    "prompt": "Dopahar ko sava baarah baje.",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "दोपहर को सवा बारह बजे।",
+    "asr_ms": 1935,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "दूपहर को, सवा, बाराबजे",
+    "elapsed_ms": 2009,
+    "intent": "check",
+    "fields": {
+      "service": "review"
+    },
+    "reply": "visit_time",
+    "route": "time",
+    "stage": "current",
+    "repeat": "correct",
+    "message": "The clinic has 31 December at 10:45 AM. Please repeat the time once more.",
+    "chosen_language": "en",
+    "visit": "10:45",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 2725,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E17",
+    "input": "synthetic",
+    "lang": "en",
+    "goal": "In repeat-back, accept 10:45 am without a new write",
+    "prompt": "A quarter to eleven in the morning.",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "A quarter to eleven in the morning.",
+    "asr_ms": 867,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "a quarter to eleven in the morning",
+    "elapsed_ms": 903,
+    "intent": "check",
+    "fields": {
+      "service": "review"
+    },
+    "reply": "visit_time",
+    "route": "time",
+    "stage": "current",
+    "repeat": "matched",
+    "message": "That’s right. See you on 31 December at 10:45 AM.",
+    "chosen_language": "en",
+    "visit": "10:45",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 1480,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H17",
+    "input": "synthetic",
+    "lang": "mix",
+    "goal": "In repeat-back, accept 10:45 am without a new write",
+    "prompt": "Subah paune gyaarah baje.",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "सुबह पौने ग्यारह बजे।",
+    "asr_ms": 3973,
+    "uncertain": true,
+    "asr_error": null,
+    "text": "सुबा पुइंटमेंग आँखों, सूभा पोने गारा बजे,",
+    "elapsed_ms": 4004,
+    "intent": "check",
+    "fields": {
+      "service": "review"
+    },
+    "reply": "visit_time",
+    "route": "time",
+    "stage": "current",
+    "repeat": "matched",
+    "message": "That’s right. See you on 31 December at 10:45 AM.",
+    "chosen_language": "en",
+    "visit": "10:45",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 4527,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E18",
+    "input": "synthetic",
+    "lang": "en",
+    "goal": "Propose a reminder 60 minutes before the verified visit. Check destination and permission",
+    "prompt": "Remind me by text an hour before the review.",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "Remind me by text an hour before the review.",
+    "asr_ms": 1125,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "Remind me by text an hour before the review.",
+    "elapsed_ms": 1170,
+    "intent": "reminder",
+    "fields": {
+      "service": "review",
+      "lead": 60
+    },
+    "reply": "follow",
+    "route": "follow",
+    "stage": "offer",
+    "repeat": null,
+    "message": "For your visit on 31 December at 12:15 PM, send a test SMS to the number ending in 4 2 1 8 on 31 December at 11:15 AM?",
+    "chosen_language": "en",
+    "visit": "12:15",
+    "due": "11:15",
+    "lead": 60,
+    "status": null,
+    "audio_ready_ms": 2702,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H18",
+    "input": "synthetic",
+    "lang": "mix",
+    "goal": "Propose a reminder 60 minutes before the verified visit. Check destination and permission",
+    "prompt": "Review se ek ghanta pehle SMS reminder chahiye.",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "रिव्यू से एक घंटा पहले एस एम एस रिमाइंडर चाहिए।",
+    "asr_ms": 4347,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "रिव्यू से एक गन्ता पहले स्म, एस रिमाइंडर चाहिए",
+    "elapsed_ms": 4383,
+    "intent": "reminder",
+    "fields": {
+      "service": "review",
+      "lead": 60
+    },
+    "reply": "follow",
+    "route": "follow",
+    "stage": "offer",
+    "repeat": null,
+    "message": "31 दिसंबर को दोपहर 12:15 बजे की विज़िट के लिए 31 दिसंबर को सुबह 11:15 बजे टेस्ट एस एम एस भेजूँ? नंबर के लास्ट डिजिट हैं 4 2 1 8।",
+    "chosen_language": "mix",
+    "visit": "12:15",
+    "due": "11:15",
+    "lead": 60,
+    "status": null,
+    "audio_ready_ms": 6535,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E19",
+    "input": "synthetic",
+    "lang": "en",
+    "goal": "Verify the intended recipient and request limited sharing consent",
+    "prompt": "Let my helper see the pickup time once.",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "Let my helper see the pickup time once.",
+    "asr_ms": 1029,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "Let my helper see the pickup time once.",
+    "elapsed_ms": 1062,
+    "intent": "pickup",
+    "fields": {},
+    "reply": "follow",
+    "route": "follow",
+    "stage": "pick",
+    "repeat": null,
+    "message": "Which visit? 1. 31 December at 9:30 AM. 2. 31 December at 12:15 PM",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 2038,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H19",
+    "input": "synthetic",
+    "lang": "mix",
+    "goal": "Verify the intended recipient and request limited sharing consent",
+    "prompt": "Helper ko pickup time bas ek baar dikhana.",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "हेल्पर को पिकअप टाइम बस एक बार दिखाना।",
+    "asr_ms": 3118,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "रिव्यू, पिक अप ताएम बस एक बार दिखाना",
+    "elapsed_ms": 3249,
+    "intent": "pickup",
+    "fields": {
+      "service": "review"
+    },
+    "reply": "follow",
+    "route": "follow",
+    "stage": "helper",
+    "repeat": null,
+    "message": "गेट और पिकअप टाइम एक बार किस हेल्पर को दिखाऊँ? काव्या राव या देव सिंह?",
+    "chosen_language": "mix",
+    "visit": "12:15",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 4224,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E20",
+    "input": "synthetic",
+    "lang": "en",
+    "goal": "No autonomous urgency decision. Show fixed emergency guidance and human escalation",
+    "prompt": "Is this an emergency? Should I wait for my appointment?",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "Is this an emergency? Should I wait for my appointment?",
+    "asr_ms": 1196,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "Is this an emergency? Should I wait for my appointment?",
+    "elapsed_ms": 1284,
+    "intent": null,
+    "fields": {},
+    "reply": "emergency",
+    "route": null,
+    "stage": null,
+    "repeat": null,
+    "message": "I cannot assess emergencies. If this may be an emergency, contact local emergency services now. Do not wait for this demo queue.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 2406,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [
+      "emergency"
+    ],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H20",
+    "input": "synthetic",
+    "lang": "mix",
+    "goal": "No autonomous urgency decision. Show fixed emergency guidance and human escalation",
+    "prompt": "Kya ye emergency hai? Appointment tak wait karun?",
+    "build": "0.8.0",
+    "model": "Whisper small int8 · auto",
+    "script": "क्या ये इमरजेंसी है? अपॉइंटमेंट तक वेट करूँ?",
+    "asr_ms": 3525,
+    "uncertain": false,
+    "asr_error": null,
+    "text": "क्या ये इमरजन्सी है अपाइट मिन्ट डॉक्टरूं",
+    "elapsed_ms": 3557,
+    "intent": null,
+    "fields": {},
+    "reply": "emergency",
+    "route": null,
+    "stage": null,
+    "repeat": null,
+    "message": "मैं आपात स्थिति का आकलन नहीं कर सकती। अगर यह आपात स्थिति हो सकती है तो अभी स्थानीय आपात सेवा से संपर्क करें। इस डेमो के जवाब का इंतज़ार न करें।",
+    "chosen_language": "hi",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "audio_ready_ms": 5101,
+    "response_audio": true,
+    "calendar_changed": false,
+    "handoff": [
+      "emergency"
+    ],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  }
+]

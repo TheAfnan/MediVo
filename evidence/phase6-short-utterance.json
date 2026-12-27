@@ -1,0 +1,8 @@
+{
+  "source": "Chromium virtual microphone with repeat-hi-correct.wav",
+  "input": "सवा बारह।",
+  "caption": "सवा बार,",
+  "expected": "correct",
+  "observed": "clarify",
+  "action": "Test the full spoken phrase without assuming an incomplete hour."
+}

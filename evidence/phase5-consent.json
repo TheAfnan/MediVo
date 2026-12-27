@@ -1,0 +1,43 @@
+{
+  "initial": {
+    "review_starts_IST": [
+      "12:15",
+      "10:45"
+    ],
+    "committed_exchanges": 0
+  },
+  "opted_in": {
+    "review_starts_IST": [
+      "12:15",
+      "10:45"
+    ],
+    "committed_exchanges": 0
+  },
+  "private_readbacks": [
+    "Move your eye review with Dr. Nisha Patel on 31 December from 12:15 PM to 10:45 AM? Both patients must agree. Say confirm or no.",
+    "Move your eye review with Dr. Nisha Patel on 31 December from 10:45 AM to 12:15 PM? Both patients must agree. Say confirm or no."
+  ],
+  "one_approval": {
+    "review_starts_IST": [
+      "12:15",
+      "10:45"
+    ],
+    "committed_exchanges": 0
+  },
+  "both_approved_and_verified": {
+    "review_starts_IST": [
+      "10:45",
+      "12:15"
+    ],
+    "committed_exchanges": 1
+  },
+  "policy_log": [
+    "swap_opted_in",
+    "swap_opted_in",
+    "swap_offered",
+    "swap_approved",
+    "swap_approved",
+    "swap_committed",
+    "swap_verified"
+  ]
+}

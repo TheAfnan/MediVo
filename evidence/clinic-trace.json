@@ -1,0 +1,94 @@
+[
+  {
+    "version": 4,
+    "events": [
+      [
+        "intake",
+        "directory"
+      ],
+      [
+        "directory",
+        "found"
+      ],
+      [
+        "guide",
+        "current"
+      ],
+      [
+        "visits",
+        "verified"
+      ],
+      [
+        "approval",
+        "not_required"
+      ],
+      [
+        "checkpoint",
+        "answered"
+      ]
+    ]
+  },
+  {
+    "version": 3,
+    "events": [
+      [
+        "intake",
+        "directory"
+      ],
+      [
+        "directory",
+        "found"
+      ],
+      [
+        "approval",
+        "not_required"
+      ],
+      [
+        "checkpoint",
+        "answered"
+      ]
+    ]
+  },
+  {
+    "version": 2,
+    "events": [
+      [
+        "intake",
+        "directory"
+      ],
+      [
+        "directory",
+        "choose_doctor"
+      ],
+      [
+        "approval",
+        "not_required"
+      ],
+      [
+        "checkpoint",
+        "clarify"
+      ]
+    ]
+  },
+  {
+    "version": 1,
+    "events": [
+      [
+        "intake",
+        "directory"
+      ],
+      [
+        "directory",
+        "found"
+      ],
+      [
+        "approval",
+        "not_required"
+      ],
+      [
+        "checkpoint",
+        "answered"
+      ]
+    ]
+  }
+]

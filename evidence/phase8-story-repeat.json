@@ -1,0 +1,62 @@
+{
+  "mode": "repeat",
+  "turns": [
+    [
+      "My bus leaves at noon. It takes 15 minutes to reach the bus stop.",
+      "schedule",
+      "offer",
+      null
+    ],
+    [
+      "Start matching",
+      "swap",
+      "waiting",
+      null
+    ],
+    [
+      "Swap my review for a noon slot",
+      "swap",
+      "preferences",
+      null
+    ],
+    [
+      "Start matching",
+      "swap",
+      "offered",
+      null
+    ],
+    [
+      "12:15 PM",
+      "swap",
+      "verified",
+      "correct"
+    ],
+    [
+      "subah paune gyarah",
+      "swap",
+      "verified",
+      "matched"
+    ],
+    [
+      "Give Kavya a pickup pass for my review",
+      "follow",
+      "offer",
+      null
+    ],
+    [
+      "Remind me an hour before my review",
+      "follow",
+      "offer",
+      null
+    ]
+  ],
+  "checks": [
+    "A delayed reply keeps the send control disabled",
+    "Lost 11 AM vacancy, private offers and unchanged calendars after one approval",
+    "Discarded commit response, verified again, corrected time without a second write and read 11:30 estimate",
+    "Only Gate 2 and 11:15 returned once. Second redemption refused",
+    "One scheduled 09:45 test message delivered for 10:45, both histories checked"
+  ],
+  "errors": [],
+  "pass": true
+}

@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Only accepts the intercepted loopback preview fixtures in preview-browser.mjs.
 set -euo pipefail
+mkdir -p .release
+exec 9>.release/browser.lock
+flock -n 9 || { echo "Another browser test is using the test database"; exit 2; }
 if curl -s --max-time 2 http://127.0.0.1:3101/healthz >/dev/null; then echo "Port 3101 in use";exit 2;fi
 mkdir -p .test-browser .release
 .venv/bin/python -m server --test-db --reset-demo

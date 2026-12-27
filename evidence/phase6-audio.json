@@ -1,0 +1,95 @@
+{
+  "source": "Selected synthetic Piper speech. Request text was submitted after local automatic transcription without edits.",
+  "turns": [
+    {
+      "session": "en",
+      "stage": "ask",
+      "response": "Swap verified. Your eye review with Dr. Nisha Patel is on 30 December at 10:45 AM. What time will you come? Please repeat it with AM or PM.",
+      "caption": null,
+      "uncertain": null,
+      "spoken_seconds": 9.2,
+      "attempts": 0,
+      "exchanges": 1
+    },
+    {
+      "session": "en",
+      "stage": "correct",
+      "response": "The clinic has 30 December at 10:45 AM. Please repeat the time once more.",
+      "caption": "My appointment is at a quarter past twelve in the afternoon.",
+      "uncertain": false,
+      "spoken_seconds": 4.7,
+      "attempts": 1,
+      "exchanges": 1
+    },
+    {
+      "session": "en",
+      "stage": "matched",
+      "response": "That’s right. See you on 30 December at 10:45 AM.",
+      "caption": "My appointment is at 10.45 in the morning.",
+      "uncertain": false,
+      "spoken_seconds": 3.4,
+      "attempts": 2,
+      "exchanges": 1
+    },
+    {
+      "session": "hi",
+      "stage": "ask",
+      "response": "अदला-बदली की पुष्टि हुई। डॉ. निशा पटेल के साथ आँखों की दोबारा जाँच अब 30 दिसंबर को सुबह 10:45 बजे है। आप कितने बजे आएँगे? सुबह या दोपहर बताकर समय दोहराएँ।",
+      "caption": null,
+      "uncertain": null,
+      "spoken_seconds": 14.4,
+      "attempts": 0,
+      "exchanges": 1
+    },
+    {
+      "session": "hi",
+      "stage": "correct",
+      "response": "सही समय 30 दिसंबर को सुबह 10:45 बजे है। एक बार और समय दोहराएँ।",
+      "caption": "सवा बारा",
+      "uncertain": true,
+      "spoken_seconds": 6.5,
+      "attempts": 1,
+      "exchanges": 1
+    },
+    {
+      "session": "hi",
+      "stage": "matched",
+      "response": "सही है। आपकी मुलाकात 30 दिसंबर को सुबह 10:45 बजे है।",
+      "caption": "पुने ग्यार",
+      "uncertain": true,
+      "spoken_seconds": 5.7,
+      "attempts": 2,
+      "exchanges": 1
+    },
+    {
+      "session": "mix",
+      "stage": "ask",
+      "response": "स्वैप वेरिफ़ाई हो गया। डॉ. निशा पटेल के साथ आँखों की दोबारा जाँच अब 30 दिसंबर को सुबह 10:45 बजे है। अपॉइंटमेंट का टाइम ए एम या पी एम के साथ दोहराएँ।",
+      "caption": null,
+      "uncertain": null,
+      "spoken_seconds": 14.4,
+      "attempts": 0,
+      "exchanges": 1
+    },
+    {
+      "session": "mix",
+      "stage": "correct",
+      "response": "बुकिंग 30 दिसंबर को सुबह 10:45 बजे है। एक बार फिर टाइम बोलें।",
+      "caption": "मेरा रिव्यू दो पहर सवा बारा बजे है",
+      "uncertain": false,
+      "spoken_seconds": 5.8,
+      "attempts": 1,
+      "exchanges": 1
+    },
+    {
+      "session": "mix",
+      "stage": "matched",
+      "response": "सही टाइम है। आपकी अपॉइंटमेंट 30 दिसंबर को सुबह 10:45 बजे है।",
+      "caption": "मेरी आपौइंटमेंट सुभा, पुने गारा बजे है.",
+      "uncertain": false,
+      "spoken_seconds": 6.2,
+      "attempts": 2,
+      "exchanges": 1
+    }
+  ]
+}

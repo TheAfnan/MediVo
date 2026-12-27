@@ -1,0 +1,104 @@
+{
+  "source": "synthetic speech through authenticated API",
+  "results": [
+    {
+      "sample": 0,
+      "language": "en",
+      "caption": "Where is the eye clinic? Where is the Eye Clinic?",
+      "reply": "Jaipur Eye Clinic is in Malviya Nagar, Jaipur. Choose a service or tell me a doctor’s name.",
+      "goal": "directory",
+      "pass": true,
+      "asr_s": 14.56,
+      "reply_s": 15.0,
+      "spoken_duration_s": 5.35
+    },
+    {
+      "sample": 1,
+      "language": "hi",
+      "caption": "आएखों का विबाग कहा है?",
+      "reply": "जयपुर नेत्र क्लिनिक, मालवीय नगर, जयपुर में है। सेवा चुनें या डॉक्टर का नाम बताएँ।",
+      "goal": "directory",
+      "pass": true,
+      "asr_s": 8.23,
+      "reply_s": 13.39,
+      "spoken_duration_s": 6.18
+    },
+    {
+      "sample": 2,
+      "language": "mix",
+      "caption": "आइट लिनिक कहा है",
+      "reply": "जयपुर नेत्र क्लिनिक की लोकेशन मालवीय नगर, जयपुर है। सर्विस चुनें या डॉक्टर का नाम बताएं।",
+      "goal": "directory",
+      "pass": true,
+      "asr_s": 36.64,
+      "reply_s": 9.16,
+      "spoken_duration_s": 6.99
+    },
+    {
+      "sample": 3,
+      "language": "en",
+      "caption": "What should I bring for my eye scan?",
+      "reply": "For your eye scan at Jaipur Eye Clinic, check in at Desk 2, then go to Room 2. Bring your booking slip.",
+      "goal": "prep",
+      "pass": true,
+      "asr_s": 3.39,
+      "reply_s": 2.54,
+      "spoken_duration_s": 6.16
+    },
+    {
+      "sample": 4,
+      "language": "hi",
+      "caption": "आएखों के स्कैन किलिए क्या लेकर आँँ?",
+      "reply": "आँखों का स्कैन के लिए जयपुर नेत्र क्लिनिक में पहले डेस्क 2 पर जाएँ, फिर कमरा 2 में। अपनी बुकिंग की पर्ची साथ लाएँ।",
+      "goal": "prep",
+      "pass": true,
+      "asr_s": 7.63,
+      "reply_s": 2.54,
+      "spoken_duration_s": 8.7
+    },
+    {
+      "sample": 5,
+      "language": "mix",
+      "caption": "आइ स्कैन कहा होगा और क्या लाना है",
+      "reply": "आँखों का स्कैन के लिए जयपुर नेत्र क्लिनिक में डेस्क 2 पर चेक इन करें, फिर रूम 2 में जाएँ। अपनी बुकिंग स्लिप साथ लाएँ।",
+      "goal": "prep",
+      "pass": true,
+      "asr_s": 15.53,
+      "reply_s": 2.46,
+      "spoken_duration_s": 9.08
+    },
+    {
+      "sample": 6,
+      "language": "en",
+      "caption": "Which doctors can I see for an eye review?",
+      "reply": "Jaipur Eye Clinic is in Malviya Nagar, Jaipur. Dr. Nisha Patel, Dr. Amit Roy, Room 5.",
+      "goal": "directory",
+      "pass": true,
+      "asr_s": 1.34,
+      "reply_s": 1.33,
+      "spoken_duration_s": 7.0
+    },
+    {
+      "sample": 7,
+      "language": "hi",
+      "caption": "मेरी अगली मुलकात कव है",
+      "reply": "आँखों का स्कैन के लिए आपकी मुलाकात 30 दिसंबर को सुबह 9:30 बजे, कमरा 2 में तय है।",
+      "goal": "status",
+      "pass": true,
+      "asr_s": 2.43,
+      "reply_s": 1.38,
+      "spoken_duration_s": 7.05
+    },
+    {
+      "sample": 8,
+      "language": "mix",
+      "caption": "रिव्यू के लिए क्या लाना है",
+      "reply": "आँखों की दोबारा जाँच के लिए जयपुर नेत्र क्लिनिक में डेस्क 2 पर चेक इन करें, फिर रूम 5 में जाएँ। अपनी बुकिंग स्लिप साथ लाएँ।",
+      "goal": "prep",
+      "pass": true,
+      "asr_s": 2.72,
+      "reply_s": 2.28,
+      "spoken_duration_s": 9.68
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "condition": "expired",
+  "events": [
+    [
+      "intake",
+      "directory"
+    ],
+    [
+      "directory",
+      "found"
+    ],
+    [
+      "guide",
+      "expired"
+    ],
+    [
+      "staff",
+      "waiting"
+    ],
+    [
+      "approval",
+      "not_required"
+    ],
+    [
+      "checkpoint",
+      "staff"
+    ]
+  ],
+  "final_state": "waiting"
+}

@@ -1,0 +1,380 @@
+{
+  "backup": [
+    {
+      "step": "Before",
+      "offer_version_or_result": null,
+      "status": null,
+      "calendar": [
+        {
+          "service": "scan",
+          "department_or_clinician": "scan",
+          "start_IST": "09:30",
+          "duration": 30
+        },
+        {
+          "service": "review",
+          "department_or_clinician": "A",
+          "start_IST": "12:15",
+          "duration": 30
+        }
+      ],
+      "proposed_or_verified": null,
+      "travel": null,
+      "minutes_to_spare": null,
+      "events": []
+    },
+    {
+      "step": "Proposed visit",
+      "offer_version_or_result": 1,
+      "status": "offer",
+      "calendar": [
+        {
+          "service": "scan",
+          "department_or_clinician": "scan",
+          "start_IST": "09:30",
+          "duration": 30
+        },
+        {
+          "service": "review",
+          "department_or_clinician": "A",
+          "start_IST": "12:15",
+          "duration": 30
+        }
+      ],
+      "proposed_or_verified": {
+        "service": "review",
+        "department_or_clinician": "B",
+        "start_IST": "11:00",
+        "duration": 30
+      },
+      "travel": {
+        "earliest": "10:15",
+        "latest": "11:05",
+        "leave": "11:35",
+        "bus": "12:00",
+        "ride": 15,
+        "boarding": 10,
+        "delay": 0
+      },
+      "minutes_to_spare": 5,
+      "events": [
+        [
+          "intake",
+          "scheduling"
+        ],
+        [
+          "visits",
+          "verified"
+        ],
+        [
+          "directory",
+          "found"
+        ],
+        [
+          "availability",
+          "checked"
+        ],
+        [
+          "travel",
+          "checked"
+        ],
+        [
+          "approval",
+          "required"
+        ],
+        [
+          "checkpoint",
+          "offer"
+        ]
+      ]
+    },
+    {
+      "step": "First approval revoked after availability changed",
+      "offer_version_or_result": 2,
+      "status": "offer",
+      "calendar": [
+        {
+          "service": "scan",
+          "department_or_clinician": "scan",
+          "start_IST": "09:30",
+          "duration": 30
+        },
+        {
+          "service": "review",
+          "department_or_clinician": "A",
+          "start_IST": "12:15",
+          "duration": 30
+        }
+      ],
+      "proposed_or_verified": {
+        "service": "review",
+        "department_or_clinician": "B",
+        "start_IST": "10:30",
+        "duration": 30
+      },
+      "travel": {
+        "earliest": "10:15",
+        "latest": "11:05",
+        "leave": "11:35",
+        "bus": "12:00",
+        "ride": 15,
+        "boarding": 10,
+        "delay": 0
+      },
+      "minutes_to_spare": 35,
+      "events": [
+        [
+          "intake",
+          "scheduling"
+        ],
+        [
+          "availability",
+          "conflict"
+        ],
+        [
+          "approval",
+          "revoked"
+        ],
+        [
+          "visits",
+          "verified"
+        ],
+        [
+          "directory",
+          "found"
+        ],
+        [
+          "availability",
+          "checked"
+        ],
+        [
+          "travel",
+          "checked"
+        ],
+        [
+          "checkpoint",
+          "offer"
+        ]
+      ]
+    },
+    {
+      "step": "New approval and independently verified move",
+      "offer_version_or_result": 3,
+      "status": "saved",
+      "calendar": [
+        {
+          "service": "scan",
+          "department_or_clinician": "scan",
+          "start_IST": "09:30",
+          "duration": 30
+        },
+        {
+          "service": "review",
+          "department_or_clinician": "B",
+          "start_IST": "10:30",
+          "duration": 30
+        }
+      ],
+      "proposed_or_verified": {
+        "service": "review",
+        "department_or_clinician": "B",
+        "start_IST": "10:30",
+        "duration": 30
+      },
+      "travel": {
+        "earliest": "10:15",
+        "latest": "11:05",
+        "leave": "11:35",
+        "bus": "12:00",
+        "ride": 15,
+        "boarding": 10,
+        "delay": 0
+      },
+      "minutes_to_spare": 35,
+      "events": [
+        [
+          "intake",
+          "scheduling"
+        ],
+        [
+          "approval",
+          "accepted"
+        ],
+        [
+          "availability",
+          "checked"
+        ],
+        [
+          "calendar",
+          "rescheduled"
+        ],
+        [
+          "checkpoint",
+          "pending"
+        ],
+        [
+          "verification",
+          "verified"
+        ]
+      ]
+    }
+  ],
+  "delay": [
+    {
+      "step": "Before",
+      "offer_version_or_result": null,
+      "status": null,
+      "calendar": [
+        {
+          "service": "scan",
+          "department_or_clinician": "scan",
+          "start_IST": "09:30",
+          "duration": 30
+        },
+        {
+          "service": "review",
+          "department_or_clinician": "A",
+          "start_IST": "12:15",
+          "duration": 30
+        }
+      ],
+      "proposed_or_verified": null,
+      "travel": null,
+      "minutes_to_spare": null,
+      "events": []
+    },
+    {
+      "step": "Proposed visit",
+      "offer_version_or_result": 1,
+      "status": "offer",
+      "calendar": [
+        {
+          "service": "scan",
+          "department_or_clinician": "scan",
+          "start_IST": "09:30",
+          "duration": 30
+        },
+        {
+          "service": "review",
+          "department_or_clinician": "A",
+          "start_IST": "12:15",
+          "duration": 30
+        }
+      ],
+      "proposed_or_verified": {
+        "service": "review",
+        "department_or_clinician": "B",
+        "start_IST": "11:00",
+        "duration": 30
+      },
+      "travel": {
+        "earliest": "10:15",
+        "latest": "11:05",
+        "leave": "11:35",
+        "bus": "12:00",
+        "ride": 15,
+        "boarding": 10,
+        "delay": 0
+      },
+      "minutes_to_spare": 5,
+      "events": [
+        [
+          "intake",
+          "scheduling"
+        ],
+        [
+          "visits",
+          "verified"
+        ],
+        [
+          "directory",
+          "found"
+        ],
+        [
+          "availability",
+          "checked"
+        ],
+        [
+          "travel",
+          "checked"
+        ],
+        [
+          "approval",
+          "required"
+        ],
+        [
+          "checkpoint",
+          "offer"
+        ]
+      ]
+    },
+    {
+      "step": "First approval revoked after availability changed",
+      "offer_version_or_result": 2,
+      "status": "blocked",
+      "calendar": [
+        {
+          "service": "scan",
+          "department_or_clinician": "scan",
+          "start_IST": "09:30",
+          "duration": 30
+        },
+        {
+          "service": "review",
+          "department_or_clinician": "A",
+          "start_IST": "12:15",
+          "duration": 30
+        }
+      ],
+      "proposed_or_verified": null,
+      "travel": {
+        "earliest": "10:15",
+        "latest": "10:35",
+        "leave": "11:35",
+        "bus": "12:00",
+        "ride": 15,
+        "boarding": 10,
+        "delay": 30
+      },
+      "minutes_to_spare": null,
+      "events": [
+        [
+          "intake",
+          "scheduling"
+        ],
+        [
+          "availability",
+          "conflict"
+        ],
+        [
+          "approval",
+          "revoked"
+        ],
+        [
+          "visits",
+          "verified"
+        ],
+        [
+          "directory",
+          "found"
+        ],
+        [
+          "availability",
+          "checked"
+        ],
+        [
+          "travel",
+          "checked"
+        ],
+        [
+          "staff",
+          "waiting"
+        ],
+        [
+          "checkpoint",
+          "blocked"
+        ]
+      ]
+    }
+  ]
+}

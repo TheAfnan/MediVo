@@ -1,0 +1,12 @@
+tests/test_exchange.py::test_swap[en-Swap my review for the morning-Swap my appointment for a noon slot-Start matching-I accept the swap] PASSED [  9%]
+tests/test_exchange.py::test_swap[hi-\u0938\u0941\u092c\u0939 \u0915\u0947 \u0932\u093f\u090f \u092e\u0941\u0932\u093e\u0915\u093e\u0924 \u0915\u0940 \u0905\u0926\u0932\u093e \u092c\u0926\u0932\u0940 \u0915\u0930\u0947\u0902-\u092e\u0941\u0932\u093e\u0915\u093e\u0924 \u0915\u0940 \u0905\u0926\u0932\u093e \u092c\u0926\u0932\u0940 \u0915\u0930\u0947\u0902 \u0926\u094b\u092a\u0939\u0930 \u092c\u093e\u0930\u0939 \u092c\u091c\u0947-\u0939\u093e\u0901-\u0939\u093e\u0901, \u092e\u0948\u0902 \u0938\u0939\u092e\u0924 \u0939\u0942\u0901] PASSED [ 18%]
+tests/test_exchange.py::test_swap[mix-Mera review subah swap kar do-Mera review lunch time pe swap kar do-haan-haan swap confirm kar do] PASSED [ 27%]
+tests/test_exchange.py::test_s1_private_offer_and_actor PASSED           [ 36%]
+tests/test_exchange.py::test_s1_no_offer_token_or_ambiguous_consent PASSED [ 45%]
+tests/test_exchange.py::test_r01_lost_vacancy_then_private_swap PASSED   [ 54%]
+tests/test_exchange.py::test_clinic_rechecks_receipts_instead_of_repeating_swap PASSED [ 63%]
+tests/test_exchange.py::test_auto_mode_switches_after_remote_or_local_refusal PASSED [ 72%]
+tests/test_exchange.py::test_repeat_swap_after_refusal_with_recognized_captions[en] PASSED [ 81%]
+tests/test_exchange.py::test_repeat_swap_after_refusal_with_recognized_captions[hi] PASSED [ 90%]
+tests/test_exchange.py::test_repeat_swap_after_refusal_with_recognized_captions[mix] PASSED [100%]
+================ 11 passed, 37 deselected in 224.26s (0:03:44) =================

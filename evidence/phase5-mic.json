@@ -1,0 +1,41 @@
+{
+  "scope": "Chromium virtual microphone with synthetic recordings on two isolated test sessions. Requests and search opt-ins via API. Decisions recorded in browser.",
+  "measurements": [
+    {
+      "language": "hi",
+      "fixture": 9,
+      "caption": "नहीं, रहने दीजे ए",
+      "flagged": false,
+      "stage": "closed",
+      "spoken_seconds": 3.3,
+      "review_starts": [
+        "12:15",
+        "10:45"
+      ]
+    },
+    {
+      "language": "en",
+      "fixture": 3,
+      "caption": "I accept the swap.",
+      "flagged": false,
+      "stage": "accepted",
+      "spoken_seconds": 5.8,
+      "review_starts": [
+        "12:15",
+        "10:45"
+      ]
+    },
+    {
+      "language": "mix",
+      "fixture": 13,
+      "caption": "हा, कन्फर्म कर्दो",
+      "flagged": true,
+      "stage": "verified",
+      "spoken_seconds": 14.3,
+      "review_starts": [
+        "10:45",
+        "12:15"
+      ]
+    }
+  ]
+}

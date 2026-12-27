@@ -1,0 +1,51 @@
+Medivo 0.8.0 · Chromium on Linux
+
+Completed suites including reruns
+PASS browser
+PASS clinic-browser
+PASS exchange-browser
+PASS exchange-mic
+PASS follow-browser
+PASS follow-mic
+PASS recovery-browser
+PASS recovery-mic
+PASS schedule-browser
+PASS voice-browser
+
+Preview fixture
+PASS Open, sign out and reopen as Meera without a code
+PASS Entering MV-1042 manually opens the dashboard without a code
+PASS Same-panel PIN-protected code and patient verification without an extra tab
+PASS Meera profile button, no code, no new tab
+PASS Direct Meera demo in a simulated ChatGPT frame with secure, partitioned cookie
+PASS Session retained after refresh
+PASS Open, sign out and reopen as Meera without a code
+PASS Standalone sign-in is separate
+PASS Direct Arjun sign-in in a standalone tab and automatic removal of the demo query
+PASS Another site cannot embed the patient dashboard
+PASS Embedded and direct /meera entry with all app cookies blocked
+
+Demo dashboard smoke checks
+PASS Embedded new session Meera dashboard with no code
+PASS Embedded reload Meera dashboard with no code
+PASS Standalone new session Meera dashboard with no code
+PASS Standalone reload Meera dashboard with no code
+
+Isolated judge walkthrough
+PASS Synthetic Hinglish microphone turn and spoken follow-up
+PASS Lost 11 AM vacancy, private offers and unchanged calendars after one approval
+PASS Discarded commit response, verified again, corrected time without a second write and read 11:30 estimate
+PASS Only Gate 2 and 11:15 returned once. Second redemption refused
+PASS One scheduled 09:45 test message delivered for 10:45, both histories checked
+PASS success database read-back
+PASS Lost 11 AM vacancy, private offers and unchanged calendars after one approval
+PASS Refusal closes both offers without an exchange
+PASS refusal database read-back
+PASS 30 minute delay blocked the trip. Staff see travel reason and both original calendars remain
+PASS delay database read-back
+PASS A delayed reply keeps the send control disabled
+PASS Lost 11 AM vacancy, private offers and unchanged calendars after one approval
+PASS Discarded commit response, verified again, corrected time without a second write and read 11:30 estimate
+PASS Only Gate 2 and 11:15 returned once. Second redemption refused
+PASS One scheduled 09:45 test message delivered for 10:45, both histories checked
+PASS repeat database read-back

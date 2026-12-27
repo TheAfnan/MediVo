@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Medivo · Phase 8 results</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #fcfaf5;
+      color: #092b51;
+      font:
+        16px/1.55 system-ui,
+        sans-serif;
+    }
+    main,
+    header {
+      width: min(1130px, 91%);
+      margin: auto;
+    }
+    header,
+    nav,
+    .brand,
+    .row,
+    .tools {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      flex-wrap: wrap;
+    }
+    header,
+    .row {
+      justify-content: space-between;
+    }
+    header {
+      padding: 22px 0;
+      border-bottom: 1px solid #c8d6d6;
+    }
+    .brand {
+      font-size: 26px;
+      font-weight: 750;
+      letter-spacing: -1px;
+    }
+    .brand img {
+      width: 43px;
+    }
+    nav a {
+      color: #174678;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+    }
+    h1,
+    h2 {
+      font-family: Georgia, serif;
+      font-weight: 500;
+      letter-spacing: -0.042em;
+      line-height: 1.08;
+      margin: 12px 0 22px;
+    }
+    h1 {
+      font-size: clamp(42px, 6vw, 78px);
+    }
+    h2 {
+      font-size: clamp(34px, 4vw, 48px);
+    }
+    section {
+      padding: 42px 0;
+      border-bottom: 1px solid #c8d6d6;
+    }
+    p {
+      max-width: 78ch;
+      margin: 10px 0 18px;
+      color: #3d5672;
+    }
+    .cap {
+      font-weight: 750;
+      color: #006c5d;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .image {
+      width: 100%;
+      border-radius: 14px;
+      box-shadow: 0 9px 30px #153b6021;
+    }
+    button,
+    select {
+      background: white;
+      border-radius: 8px;
+      border: 1px solid #acc6cc;
+      padding: 10px 14px;
+      color: #103d65;
+      font: 600 14px system-ui;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] {
+      color: white;
+      background: #0c416c;
+      border-color: #0c416c;
+    }
+    .tools {
+      gap: 8px;
+      margin: 20px 0;
+    }
+    .chart {
+      background: white;
+      padding: 24px 26px;
+      border-radius: 16px;
+      border: 1px solid #d8e1e1;
+    }
+    .track {
+      background: #edf1f3;
+      height: 20px;
+      margin: 6px 0 19px;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .fill {
+      height: 100%;
+      background: #5886ba;
+    }
+    .green {
+      background: #00816f;
+    }
+    .note,
+    footer {
+      font-size: 14px;
+      color: #415973;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+    }
+    th,
+    td {
+      padding: 11px 7px;
+      text-align: left;
+      border-bottom: 1px solid #d6e4e5;
+    }
+    thead {
+      color: #02665c;
+    }
+    tbody tr:hover {
+      background: #edf5f3;
+    }
+    summary {
+      cursor: pointer;
+      padding: 13px 0;
+      font-weight: 600;
+    }
+    summary span {
+      padding-left: 10px;
+    }
+    details {
+      border-top: 1px solid #d1dcdc;
+    }
+    details p {
+      padding-left: 12px;
+    }
+    audio {
+      max-width: 98%;
+      margin: 0 0 0 5px;
+    }
+    #calls {
+      max-height: 525px;
+      overflow: auto;
+      padding-right: 8px;
+    }
+    .warning {
+      color: #963d14;
+    }
+    .ok {
+      color: #006c5e;
+    }
+    footer {
+      padding: 26px 0 45px;
+    }
+    :focus-visible {
+      outline: 3px solid #bc6300;
+      outline-offset: 2px;
+    }
+    @media (max-width: 750px) {
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      header {
+        padding-top: 14px;
+      }
+      section {
+        padding: 29px 0;
+      }
+      table {
+        font-size: 13px;
+      }
+      th,
+      td {
+        padding: 9px 3px;
+      }
+      nav {
+        gap: 18px;
+      }
+      button {
+        padding: 9px 11px;
+      }
+      .chart {
+        padding: 18px;
+      }
+    }
+  </style>
+  <header>
+    <div class="brand"><img alt="" src="LOGO_SRC" />Medivo</div>
+    <nav>
+      <a href="#story">Demo</a><a href="#bus">Travel</a
+      ><a href="#voice">Voice</a><a href="#checks">Checks</a>
+    </nav>
+  </header>
+  <main>
+    <section id="story" class="grid">
+      <div>
+        <div class="cap">Code Crude · PS 03 · Phase 8</div>
+        <h1>Two visits.<br />One last bus.</h1>
+        <p>
+          Meera’s 12:15 pm review starts after her bus leaves. The 11 am opening
+          disappears. Can she see her doctor without giving up her scan?
+        </p>
+        <div class="tools" id="journey"></div>
+        <p aria-live="polite" id="caption"></p>
+      </div>
+      <div>
+        <img
+          class="image"
+          alt="Dashboard with the final Gate 2 journey estimate"
+          src="SCREEN_arrival"
+        /><img
+          hidden
+          class="image"
+          alt="First travel proposal"
+          src="SCREEN_bus"
+        /><img
+          hidden
+          class="image"
+          alt="Delay blocked the trip"
+          src="SCREEN_delay"
+        />
+      </div>
+    </section>
+    <section id="bus">
+      <div class="cap">01 / 72 paired schedules</div>
+      <h2>What if the clinic runs late?</h2>
+      <div class="grid">
+        <div>
+          <p>
+            Each delay uses the same 24 combinations of departure time, ride
+            duration, vacancy and willingness to swap. Ten minutes are reserved
+            for boarding.
+          </p>
+          <div class="tools" id="delay"></div>
+          <p class="note">
+            These fictional schedules assume on-time travel and acceptance of
+            eligible offers. They measure possible trips.
+          </p>
+        </div>
+        <div id="bars" class="chart" aria-live="polite"></div>
+      </div>
+    </section>
+    <section id="voice">
+      <div class="cap">02 / Voice evaluation</div>
+      <h2>What the assistant heard</h2>
+      <p>
+        Forty synthesised calls and forty separate typed requests. Each goal is
+        the expected next step, including a safe referral where needed. Human
+        microphone trials remain open.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Input</th>
+            <th>Intent</th>
+            <th>Time fields</th>
+            <th>Goal met</th>
+          </tr>
+        </thead>
+        <tbody>
+          SCORE_ROWS
+        </tbody>
+      </table>
+      <p>VOICE_STATS</p>
+      <div class="row">
+        <h3>Listen to the test calls</h3>
+        <div>
+          <label for="filter">View </label
+          ><select id="filter">
+            <option value="warning">Missed goals</option>
+            <option value="all">All cases</option>
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+            <option value="mix">Hinglish</option>
+          </select>
+        </div>
+      </div>
+      <div id="calls">SAMPLES</div>
+    </section>
+    <section id="checks">
+      <div class="cap">03 / Saved records</div>
+      <h2>One approval leaves both visits intact.</h2>
+      <p>
+        After each browser run, the test stopped the service, reopened its
+        database and checked the visits, swap history, permissions and
+        deliveries. A second attempt to redeem the same pass failed.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Run</th>
+            <th>Meera</th>
+            <th>Arjun</th>
+            <th>Swaps</th>
+            <th>Views</th>
+            <th>SMS</th>
+          </tr>
+        </thead>
+        <tbody>
+          LEDGER_ROWS
+        </tbody>
+      </table>
+      <p class="note">
+        All times are IST. Each reminder goes to a test inbox. The pickup pass
+        reveals only the gate and pickup time.
+      </p>
+    </section>
+    <footer>
+      Medivo · Medicine meets voice &nbsp; / &nbsp; Fictional clinic · For
+      demonstration only
+    </footer>
+  </main>
+  <script>
+    const get = (id) => document.getElementById(id);
+    function buttons(id, labels, choose) {
+      const box = get(id);
+      labels.forEach((text, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = text;
+        btn.onclick = () => {
+          for (const b of box.children)
+            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+          choose(i);
+        };
+        box.append(btn);
+      });
+      box.children[0].click();
+    }
+    buttons("journey", ["Arrival", "Initial plan", "Delay"], (i) => {
+      get("caption").textContent = [
+        "After two approvals the 10:45 review ends at 11:15. Meera should reach the stop by 11:30 with 20 minutes beyond the boarding allowance.",
+        "The original review puts her at the stop at 1 pm. An 11 am opening leaves five minutes to spare, then disappears before confirmation.",
+        "A 30-minute clinic delay rules out the earlier options. Both patients keep their original appointments and staff receive a travel case.",
+      ][i];
+      document
+        .querySelectorAll(".image")
+        .forEach((el, n) => (el.hidden = n !== i));
+    });
+    const groups = CHART_DATA;
+    buttons("delay", ["No delay", "15 minutes", "30 minutes"], (i) => {
+      const pair = groups[i];
+      get("bars").innerHTML =
+        pair
+          .map(
+            (n, k) =>
+              '<div class="row"><b>' +
+              ["Vacancies only", "With private swaps"][k] +
+              "</b><span>" +
+              n +
+              ' / 24</span></div><div class="track"><div class="fill ' +
+              (k ? "green" : "") +
+              '" style="width:' +
+              (n * 100) / 24 +
+              '%"></div></div>',
+          )
+          .join("") +
+        "<b>" +
+        (pair[1] - pair[0]) +
+        " additional trips fit</b>";
+    });
+    get("filter").onchange = () => {
+      const f = get("filter").value;
+      document.querySelectorAll("#calls details").forEach((d) => {
+        d.hidden = !(
+          f === "all" ||
+          f === d.dataset.lang ||
+          f === d.dataset.state
+        );
+        if (d.hidden) d.querySelector("audio").pause();
+      });
+    };
+    get("filter").onchange();
+  </script>
+</html>

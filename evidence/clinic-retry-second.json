@@ -1,0 +1,12 @@
+{
+  "result": [
+    "en virtual microphone, automatic routing, displayed answer and spoken playback",
+    "Disambiguation, provider choice, correct guide revision and patient visit",
+    "Redacted step viewer and resuming an independent request after refresh",
+    "Staff claim and resolution reach the patient without refresh",
+    "mix virtual microphone, automatic routing, displayed answer and spoken playback"
+  ],
+  "errors": [
+    "hi Expected values to be strictly equal:\n\n'listing' !== 'guide'\n"
+  ]
+}

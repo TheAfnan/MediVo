@@ -1,0 +1,77 @@
+{
+  "source": "Synthetic clips over loopback to the preview server with its configured HTTPS origin and secure cookies. Durations in seconds.",
+  "results": [
+    {
+      "fixture": 0,
+      "language": "en",
+      "goal": "directory",
+      "asr": 3.37,
+      "reply": 1.99,
+      "repeat": 0.02
+    },
+    {
+      "fixture": 1,
+      "language": "hi",
+      "goal": "directory",
+      "asr": 6.32,
+      "reply": 4.86,
+      "repeat": null
+    },
+    {
+      "fixture": 2,
+      "language": "mix",
+      "goal": "directory",
+      "asr": 8.18,
+      "reply": 7.92,
+      "repeat": null
+    },
+    {
+      "fixture": 3,
+      "language": "en",
+      "goal": "prep",
+      "asr": 2.21,
+      "reply": 5.15,
+      "repeat": null
+    },
+    {
+      "fixture": 4,
+      "language": "hi",
+      "goal": "prep",
+      "asr": 14.39,
+      "reply": 9.19,
+      "repeat": 0.29
+    },
+    {
+      "fixture": 5,
+      "language": "mix",
+      "goal": "prep",
+      "asr": 15.11,
+      "reply": 10.9,
+      "repeat": 0.22
+    },
+    {
+      "fixture": 6,
+      "language": "en",
+      "goal": "directory",
+      "asr": 3.23,
+      "reply": 5.56,
+      "repeat": null
+    },
+    {
+      "fixture": 7,
+      "language": "hi",
+      "goal": "status",
+      "asr": 6.29,
+      "reply": 6.71,
+      "repeat": null
+    },
+    {
+      "fixture": 8,
+      "language": "mix",
+      "goal": "prep",
+      "asr": 6.33,
+      "reply": 2.88,
+      "repeat": null
+    }
+  ]
+}

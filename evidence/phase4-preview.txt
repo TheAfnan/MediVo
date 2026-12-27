@@ -1,0 +1,19 @@
+pass staff/unlock
+pass staff
+pass staff/lock
+pass inbox/unlock
+pass inbox
+pass code
+pass inbox
+pass verify
+pass inbox/lock
+pass me
+pass voice
+pass voice/transcribe?mode=auto
+pass voice/turn
+pass voice/speak
+pass voice/turn
+Verified Hinglish + proposal + spoken reply + refusal
+pass voice/turn
+pass me
+pass logout

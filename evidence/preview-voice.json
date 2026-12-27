@@ -1,0 +1,31 @@
+{
+  "origin": "private preview server via loopback",
+  "source": "Three synthetic WAVs supplied separately. One user, warm models.",
+  "checks": [
+    "Secure patient and staff cookies",
+    "Authenticated transcription, draft, synthesized reply",
+    "Hinglish noon clarification followed by haan",
+    "Hindi noisy transcript replay",
+    "Draft reset and visits unchanged"
+  ],
+  "timings": [
+    {
+      "input": "en",
+      "intent": "book",
+      "recognition_seconds": 2.85,
+      "send_to_wav_seconds": 2.67
+    },
+    {
+      "input": "hi",
+      "intent": "history",
+      "recognition_seconds": 7.0,
+      "send_to_wav_seconds": 2.6
+    },
+    {
+      "input": "mix",
+      "intent": "reschedule",
+      "recognition_seconds": 5.81,
+      "send_to_wav_seconds": 2.08
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "checks": [
+    "Automated accessibility scan, reminder approval",
+    "Hinglish reminder approval and separate scheduled status",
+    "Background worker delivered a single test SMS after an isolated time advance",
+    "Hindi request, verified helper choice, explicit refusal",
+    "Automated accessibility scan, one-use pass",
+    "Wrong authenticated recipient refused in the same panel, no new tab",
+    "Automated accessibility scan, private helper sign-in",
+    "No patient requests on helper page, deliberate reveal only, exact response fields and denied replay",
+    "Signed-in inbox, per-visit actions, Hindi mobile, second recipient and revocation",
+    "No horizontal spill at 320, 360, 390, 768, 1024 and 1366 px"
+  ],
+  "errors": []
+}

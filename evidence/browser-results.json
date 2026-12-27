@@ -1,0 +1,17 @@
+{
+  "browser": "156.0.8078.79",
+  "results": [
+    "Automated WCAG A/AA scan on Sign in",
+    "Keyboard focus, help and Escape",
+    "Automated WCAG A/AA scan on Verification",
+    "Bad ID, incorrect code, protected code inbox and keyboard login",
+    "Automated WCAG A/AA scan on Dashboard",
+    "Automated WCAG A/AA scan on Details",
+    "Appointment details, past visits, history and refresh",
+    "Automated WCAG A/AA scan on Hindi dashboard",
+    "Two isolated patients, cross-account denial, restricted operator route and empty history",
+    "English and Hindi dashboard viewport sweep from 320 to 1440 px",
+    "Offline screen hides private visits and recovers after retry",
+    "Inbox lock and sign-out preserve the other patient session"
+  ]
+}

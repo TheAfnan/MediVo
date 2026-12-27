@@ -1,0 +1,69 @@
+{
+  "mode": "success",
+  "turns": [
+    [
+      "mic",
+      "ride",
+      null,
+      null
+    ],
+    [
+      "15 minutes",
+      "schedule",
+      "offer",
+      null
+    ],
+    [
+      "Start matching",
+      "swap",
+      "waiting",
+      null
+    ],
+    [
+      "Swap my review for a noon slot",
+      "swap",
+      "preferences",
+      null
+    ],
+    [
+      "Start matching",
+      "swap",
+      "offered",
+      null
+    ],
+    [
+      "12:15 PM",
+      "swap",
+      "verified",
+      "correct"
+    ],
+    [
+      "subah paune gyarah",
+      "swap",
+      "verified",
+      "matched"
+    ],
+    [
+      "Give Kavya a pickup pass for my review",
+      "follow",
+      "offer",
+      null
+    ],
+    [
+      "Remind me an hour before my review",
+      "follow",
+      "offer",
+      null
+    ]
+  ],
+  "checks": [
+    "Synthetic Hinglish microphone turn and spoken follow-up",
+    "Lost 11 AM vacancy, private offers and unchanged calendars after one approval",
+    "Discarded commit response, verified again, corrected time without a second write and read 11:30 estimate",
+    "Only Gate 2 and 11:15 returned once. Second redemption refused",
+    "One scheduled 09:45 test message delivered for 10:45, both histories checked"
+  ],
+  "errors": [],
+  "caption": "स्कैन और रिव्यू के बात, दोपहर, बाराबजे की बस मिलेगी",
+  "pass": true
+}

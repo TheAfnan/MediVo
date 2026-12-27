@@ -1,0 +1,32 @@
+{
+  "source": "Synthetic follow-up after two independent swap approvals and a verified repeat-back. Local test clock advanced for one job only.",
+  "appointment": "2026-12-31T10:45:00+05:30",
+  "reminders_after_pass_consent": 0,
+  "wrong_helper_http": 403,
+  "authorized_helper_response": {
+    "gate": "Gate 2",
+    "time": "2026-12-31T11:15:00+05:30"
+  },
+  "second_attempt_http": 403,
+  "second_attempt_response": {
+    "error": "unavailable"
+  },
+  "scheduling_receipt": {
+    "stage": "scheduled",
+    "receipt": "9809068A",
+    "channel": "SMS",
+    "target": "•••• 4218",
+    "due": "2026-12-31T09:45:00+05:30",
+    "lead": 60
+  },
+  "delivery_receipt": {
+    "stage": "delivered",
+    "receipt": "9809068A",
+    "simulated": true,
+    "delivered_at": "2026-12-28T00:44:26.636663+05:30",
+    "sms": "Medivo · Your appointment is on 31/12 at 10:45 AM IST. Sign in for directions.",
+    "attempts": 1
+  },
+  "messages_after_second_worker_tick": 1,
+  "other_patient_followups": 0
+}

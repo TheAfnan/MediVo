@@ -1,0 +1,19 @@
+{
+  "result": [
+    "Accessibility scan on interrupted call",
+    "Incorrect return code reveals no schedule and starts no speech",
+    "Dropped response after commit, signed back in, verified exactly one exchange and heard the current visit",
+    "Accessibility scan on recovered appointment",
+    "Time card and recording controls fit six screen widths",
+    "Old Hindi time corrected without editing either appointment",
+    "Confirmed time card has a compact return button",
+    "Virtual microphone captured the correct time, editable caption submitted and saved",
+    "Network loss stopped the live mic, hid patient data and resumed the right visit after reauthentication",
+    "Accessibility scan on Hindi mobile time check",
+    "Two mismatches routed the call to staff with both appointments intact",
+    "Pause call and fresh sign-in restored the pending review without another booking",
+    "Staff saw one 9:30 case and resolved it independently of the confirmed 10:45 visit",
+    "No transcript, appointment, patient name or ID stored in browser storage"
+  ],
+  "errors": []
+}

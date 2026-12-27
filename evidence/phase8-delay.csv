@@ -1,0 +1,73 @@
+delay_min,bus_IST,ride_min,vacancy_available,other_opt_in,vacancy_only,ordinary_margin_min,with_matching,matching_margin_min,reason,additional_fit
+0,11:45,15,False,False,no safe vacancy,,no eligible time,,opted_out,0
+0,11:45,15,False,True,no safe vacancy,,10:45,5,exchange,1
+0,11:45,15,True,False,no safe vacancy,,no eligible time,,opted_out,0
+0,11:45,15,True,True,no safe vacancy,,10:45,5,exchange,1
+0,11:45,30,False,False,no safe vacancy,,no eligible time,,opted_out,0
+0,11:45,30,False,True,no safe vacancy,,no eligible time,,travel,0
+0,11:45,30,True,False,no safe vacancy,,no eligible time,,opted_out,0
+0,11:45,30,True,True,no safe vacancy,,no eligible time,,travel,0
+0,12:00,15,False,False,no safe vacancy,,no eligible time,,opted_out,0
+0,12:00,15,False,True,no safe vacancy,,10:45,20,exchange,1
+0,12:00,15,True,False,11:00,5,11:00,5,vacancy,0
+0,12:00,15,True,True,11:00,5,11:00,5,vacancy,0
+0,12:00,30,False,False,no safe vacancy,,no eligible time,,opted_out,0
+0,12:00,30,False,True,no safe vacancy,,10:45,5,exchange,1
+0,12:00,30,True,False,no safe vacancy,,no eligible time,,opted_out,0
+0,12:00,30,True,True,no safe vacancy,,10:45,5,exchange,1
+0,12:30,15,False,False,no safe vacancy,,no eligible time,,opted_out,0
+0,12:30,15,False,True,no safe vacancy,,10:45,50,exchange,1
+0,12:30,15,True,False,11:00,35,11:00,35,vacancy,0
+0,12:30,15,True,True,11:00,35,11:00,35,vacancy,0
+0,12:30,30,False,False,no safe vacancy,,no eligible time,,opted_out,0
+0,12:30,30,False,True,no safe vacancy,,10:45,35,exchange,1
+0,12:30,30,True,False,11:00,20,11:00,20,vacancy,0
+0,12:30,30,True,True,11:00,20,11:00,20,vacancy,0
+15,11:45,15,False,False,no safe vacancy,,no eligible time,,opted_out,0
+15,11:45,15,False,True,no safe vacancy,,no eligible time,,travel,0
+15,11:45,15,True,False,no safe vacancy,,no eligible time,,opted_out,0
+15,11:45,15,True,True,no safe vacancy,,no eligible time,,travel,0
+15,11:45,30,False,False,no safe vacancy,,no eligible time,,opted_out,0
+15,11:45,30,False,True,no safe vacancy,,no eligible time,,travel,0
+15,11:45,30,True,False,no safe vacancy,,no eligible time,,opted_out,0
+15,11:45,30,True,True,no safe vacancy,,no eligible time,,travel,0
+15,12:00,15,False,False,no safe vacancy,,no eligible time,,opted_out,0
+15,12:00,15,False,True,no safe vacancy,,10:45,5,exchange,1
+15,12:00,15,True,False,no safe vacancy,,no eligible time,,opted_out,0
+15,12:00,15,True,True,no safe vacancy,,10:45,5,exchange,1
+15,12:00,30,False,False,no safe vacancy,,no eligible time,,opted_out,0
+15,12:00,30,False,True,no safe vacancy,,no eligible time,,travel,0
+15,12:00,30,True,False,no safe vacancy,,no eligible time,,opted_out,0
+15,12:00,30,True,True,no safe vacancy,,no eligible time,,travel,0
+15,12:30,15,False,False,no safe vacancy,,no eligible time,,opted_out,0
+15,12:30,15,False,True,no safe vacancy,,10:45,35,exchange,1
+15,12:30,15,True,False,11:00,20,11:00,20,vacancy,0
+15,12:30,15,True,True,11:00,20,11:00,20,vacancy,0
+15,12:30,30,False,False,no safe vacancy,,no eligible time,,opted_out,0
+15,12:30,30,False,True,no safe vacancy,,10:45,20,exchange,1
+15,12:30,30,True,False,11:00,5,11:00,5,vacancy,0
+15,12:30,30,True,True,11:00,5,11:00,5,vacancy,0
+30,11:45,15,False,False,no safe vacancy,,no eligible time,,opted_out,0
+30,11:45,15,False,True,no safe vacancy,,no eligible time,,travel,0
+30,11:45,15,True,False,no safe vacancy,,no eligible time,,opted_out,0
+30,11:45,15,True,True,no safe vacancy,,no eligible time,,travel,0
+30,11:45,30,False,False,no safe vacancy,,no eligible time,,opted_out,0
+30,11:45,30,False,True,no safe vacancy,,no eligible time,,travel,0
+30,11:45,30,True,False,no safe vacancy,,no eligible time,,opted_out,0
+30,11:45,30,True,True,no safe vacancy,,no eligible time,,travel,0
+30,12:00,15,False,False,no safe vacancy,,no eligible time,,opted_out,0
+30,12:00,15,False,True,no safe vacancy,,no eligible time,,travel,0
+30,12:00,15,True,False,no safe vacancy,,no eligible time,,opted_out,0
+30,12:00,15,True,True,no safe vacancy,,no eligible time,,travel,0
+30,12:00,30,False,False,no safe vacancy,,no eligible time,,opted_out,0
+30,12:00,30,False,True,no safe vacancy,,no eligible time,,travel,0
+30,12:00,30,True,False,no safe vacancy,,no eligible time,,opted_out,0
+30,12:00,30,True,True,no safe vacancy,,no eligible time,,travel,0
+30,12:30,15,False,False,no safe vacancy,,no eligible time,,opted_out,0
+30,12:30,15,False,True,no safe vacancy,,10:45,20,exchange,1
+30,12:30,15,True,False,11:00,5,11:00,5,vacancy,0
+30,12:30,15,True,True,11:00,5,11:00,5,vacancy,0
+30,12:30,30,False,False,no safe vacancy,,no eligible time,,opted_out,0
+30,12:30,30,False,True,no safe vacancy,,10:45,5,exchange,1
+30,12:30,30,True,False,no safe vacancy,,no eligible time,,opted_out,0
+30,12:30,30,True,True,no safe vacancy,,10:45,5,exchange,1

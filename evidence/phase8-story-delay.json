@@ -1,0 +1,16 @@
+{
+  "mode": "delay",
+  "turns": [
+    [
+      "My bus leaves at noon. It takes 15 minutes to reach the bus stop.",
+      "schedule",
+      "blocked",
+      null
+    ]
+  ],
+  "checks": [
+    "30 minute delay blocked the trip. Staff see travel reason and both original calendars remain"
+  ],
+  "errors": [],
+  "pass": true
+}

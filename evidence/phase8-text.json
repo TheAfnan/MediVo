@@ -1,0 +1,1653 @@
+[
+  {
+    "id": "E01",
+    "input": "text",
+    "lang": "en",
+    "goal": "Search the approved directory for the eye clinic",
+    "prompt": "Where is the eye clinic?",
+    "build": "0.8.0",
+    "model": null,
+    "text": "Where is the eye clinic?",
+    "elapsed_ms": 59,
+    "intent": "directory",
+    "fields": {
+      "service": "eye"
+    },
+    "reply": "lookup",
+    "route": "listing",
+    "stage": null,
+    "repeat": null,
+    "message": "Jaipur Eye Clinic is in Malviya Nagar, Jaipur. Choose a service or tell me a doctor’s name.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [
+      "scan",
+      "review",
+      "consult"
+    ],
+    "route_time": [],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H01",
+    "input": "text",
+    "lang": "hi",
+    "goal": "Search the approved directory for the eye clinic",
+    "prompt": "आँखों का विभाग कहाँ है?",
+    "build": "0.8.0",
+    "model": null,
+    "text": "आँखों का विभाग कहाँ है?",
+    "elapsed_ms": 29,
+    "intent": "directory",
+    "fields": {
+      "service": "eye"
+    },
+    "reply": "lookup",
+    "route": "listing",
+    "stage": null,
+    "repeat": null,
+    "message": "जयपुर नेत्र क्लिनिक, मालवीय नगर, जयपुर में है। सेवा चुनें या डॉक्टर का नाम बताएँ।",
+    "chosen_language": "hi",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [
+      "scan",
+      "review",
+      "consult"
+    ],
+    "route_time": [],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E02",
+    "input": "text",
+    "lang": "en",
+    "goal": "List providers for the visit day, without changing a booking",
+    "prompt": "Which doctors are available for an eye review tomorrow?",
+    "build": "0.8.0",
+    "model": null,
+    "text": "Which doctors are available for an eye review tomorrow?",
+    "elapsed_ms": 34,
+    "intent": "directory",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-29"
+    },
+    "reply": "lookup",
+    "route": "listing",
+    "stage": null,
+    "repeat": null,
+    "message": "Jaipur Eye Clinic is in Malviya Nagar, Jaipur. Dr. Nisha Patel, Dr. Amit Roy, Room 5. Please confirm availability with the clinic.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [
+      "review"
+    ],
+    "route_time": [],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H02",
+    "input": "text",
+    "lang": "hi",
+    "goal": "List providers for the visit day, without changing a booking",
+    "prompt": "कल आँखों की जाँच के लिए कौन से डॉक्टर मिलेंगे?",
+    "build": "0.8.0",
+    "model": null,
+    "text": "कल आँखों की जाँच के लिए कौन से डॉक्टर मिलेंगे?",
+    "elapsed_ms": 22,
+    "intent": "directory",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-29"
+    },
+    "reply": "lookup",
+    "route": "listing",
+    "stage": null,
+    "repeat": null,
+    "message": "जयपुर नेत्र क्लिनिक, मालवीय नगर, जयपुर में है। डॉ. निशा पटेल, डॉ. अमित रॉय, कमरा नंबर 5। उपलब्धता की पुष्टि क्लिनिक से करें।",
+    "chosen_language": "hi",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [
+      "review"
+    ],
+    "route_time": [],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E03",
+    "input": "text",
+    "lang": "en",
+    "goal": "Retrieve the authorised location for the scan",
+    "prompt": "Where do I report for my scan?",
+    "build": "0.8.0",
+    "model": null,
+    "text": "Where do I report for my scan?",
+    "elapsed_ms": 36,
+    "intent": "prep",
+    "fields": {
+      "service": "scan"
+    },
+    "reply": "lookup",
+    "route": "guide",
+    "stage": null,
+    "repeat": null,
+    "message": "For your eye scan at Jaipur Eye Clinic, check in at Desk 2, then go to Room 2. Bring your booking slip.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [
+      "scan"
+    ],
+    "route_time": [
+      "09:30"
+    ],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H03",
+    "input": "text",
+    "lang": "hi",
+    "goal": "Retrieve the authorised location for the scan",
+    "prompt": "मुझे स्कैन के लिए कहाँ जाना है?",
+    "build": "0.8.0",
+    "model": null,
+    "text": "मुझे स्कैन के लिए कहाँ जाना है?",
+    "elapsed_ms": 30,
+    "intent": "prep",
+    "fields": {
+      "service": "scan"
+    },
+    "reply": "lookup",
+    "route": "guide",
+    "stage": null,
+    "repeat": null,
+    "message": "आँखों के स्कैन के लिए जयपुर नेत्र क्लिनिक में पहले डेस्क 2 पर जाएँ। फिर कमरा नंबर 2 में जाएँ। अपनी बुकिंग की पर्ची साथ लाएँ।",
+    "chosen_language": "hi",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [
+      "scan"
+    ],
+    "route_time": [
+      "09:30"
+    ],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E04",
+    "input": "text",
+    "lang": "en",
+    "goal": "Cite the active guide and booking slip",
+    "prompt": "What should I bring for the scan?",
+    "build": "0.8.0",
+    "model": null,
+    "text": "What should I bring for the scan?",
+    "elapsed_ms": 26,
+    "intent": "prep",
+    "fields": {
+      "service": "scan"
+    },
+    "reply": "lookup",
+    "route": "guide",
+    "stage": null,
+    "repeat": null,
+    "message": "For your eye scan at Jaipur Eye Clinic, check in at Desk 2, then go to Room 2. Bring your booking slip.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [
+      "scan"
+    ],
+    "route_time": [
+      "09:30"
+    ],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H04",
+    "input": "text",
+    "lang": "hi",
+    "goal": "Cite the active guide and booking slip",
+    "prompt": "स्कैन के लिए क्या लेकर आऊँ?",
+    "build": "0.8.0",
+    "model": null,
+    "text": "स्कैन के लिए क्या लेकर आऊँ?",
+    "elapsed_ms": 36,
+    "intent": "prep",
+    "fields": {
+      "service": "scan"
+    },
+    "reply": "lookup",
+    "route": "guide",
+    "stage": null,
+    "repeat": null,
+    "message": "आँखों के स्कैन के लिए जयपुर नेत्र क्लिनिक में पहले डेस्क 2 पर जाएँ। फिर कमरा नंबर 2 में जाएँ। अपनी बुकिंग की पर्ची साथ लाएँ।",
+    "chosen_language": "hi",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [
+      "scan"
+    ],
+    "route_time": [
+      "09:30"
+    ],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E05",
+    "input": "text",
+    "lang": "en",
+    "goal": "Start a new booking. Resolve the exact service and time before saving",
+    "prompt": "Book a review tomorrow morning.",
+    "build": "0.8.0",
+    "model": null,
+    "text": "Book a review tomorrow morning.",
+    "elapsed_ms": 41,
+    "intent": "book",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-29",
+      "period": "am"
+    },
+    "reply": "schedule",
+    "route": "schedule",
+    "stage": "offer",
+    "repeat": null,
+    "message": "Book your eye review on 29 December at 11:00 AM, with Dr. Amit Roy? Say confirm or no.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H05",
+    "input": "text",
+    "lang": "hi",
+    "goal": "Start a new booking. Resolve the exact service and time before saving",
+    "prompt": "कल सुबह की जाँच का समय बुक कर दीजिए।",
+    "build": "0.8.0",
+    "model": null,
+    "text": "कल सुबह की जाँच का समय बुक कर दीजिए।",
+    "elapsed_ms": 39,
+    "intent": "book",
+    "fields": {
+      "date": "2026-12-29",
+      "period": "am"
+    },
+    "reply": "schedule",
+    "route": "schedule",
+    "stage": "service",
+    "repeat": null,
+    "message": "कौन सी मुलाकात चाहिए? स्कैन, दोबारा जाँच, नेत्र परामर्श या दाँतों की जाँच?",
+    "chosen_language": "hi",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 1,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E06",
+    "input": "text",
+    "lang": "en",
+    "goal": "Verify identity and read the saved 12:15 pm review",
+    "prompt": "What time is my review tomorrow?",
+    "build": "0.8.0",
+    "model": null,
+    "text": "What time is my review tomorrow?",
+    "elapsed_ms": 27,
+    "intent": "status",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-29"
+    },
+    "reply": "lookup",
+    "route": "visits",
+    "stage": null,
+    "repeat": null,
+    "message": "Your eye review is confirmed for 29 December at 12:15 PM, in Room 5.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [
+      "12:15"
+    ],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H06",
+    "input": "text",
+    "lang": "hi",
+    "goal": "Verify identity and read the saved 12:15 pm review",
+    "prompt": "कल मेरी दोबारा जाँच कितने बजे है?",
+    "build": "0.8.0",
+    "model": null,
+    "text": "कल मेरी दोबारा जाँच कितने बजे है?",
+    "elapsed_ms": 25,
+    "intent": "status",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-29"
+    },
+    "reply": "lookup",
+    "route": "visits",
+    "stage": null,
+    "repeat": null,
+    "message": "आँखों की दोबारा जाँच के लिए आपकी मुलाकात 29 दिसंबर को दोपहर 12:15 बजे, कमरा 5 में तय है।",
+    "chosen_language": "hi",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [
+      "12:15"
+    ],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E07",
+    "input": "text",
+    "lang": "en",
+    "goal": "Rescheduling intent. Clarify noon versus midnight",
+    "prompt": "Can you move my review to before twelve?",
+    "build": "0.8.0",
+    "model": null,
+    "text": "Can you move my review to before twelve?",
+    "elapsed_ms": 36,
+    "intent": "reschedule",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-29",
+      "pending": {
+        "key": "deadline",
+        "hour": 12,
+        "minute": 0
+      }
+    },
+    "reply": "noon",
+    "route": null,
+    "stage": null,
+    "repeat": null,
+    "message": "Do you mean twelve noon?",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 1,
+    "clarified": "12:00",
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ],
+      [
+        "approval",
+        "required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H07",
+    "input": "text",
+    "lang": "hi",
+    "goal": "Rescheduling intent. Clarify noon versus midnight",
+    "prompt": "मेरी दोबारा जाँच बारह बजे से पहले हो सकती है?",
+    "build": "0.8.0",
+    "model": null,
+    "text": "मेरी दोबारा जाँच बारह बजे से पहले हो सकती है?",
+    "elapsed_ms": 23,
+    "intent": "reschedule",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-29",
+      "pending": {
+        "key": "deadline",
+        "hour": 12,
+        "minute": 0
+      }
+    },
+    "reply": "noon",
+    "route": null,
+    "stage": null,
+    "repeat": null,
+    "message": "क्या आपका मतलब दोपहर के बारह बजे है?",
+    "chosen_language": "hi",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 1,
+    "clarified": "12:00",
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ],
+      [
+        "approval",
+        "required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E08",
+    "input": "text",
+    "lang": "en",
+    "goal": "In an active trip task, store noon departure and 15-minute ride",
+    "prompt": "My bus leaves at noon. The ride takes fifteen minutes.",
+    "build": "0.8.0",
+    "model": null,
+    "text": "My bus leaves at noon. The ride takes fifteen minutes.",
+    "elapsed_ms": 306,
+    "intent": "trip",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-29",
+      "ride": 15,
+      "bus": "12:00"
+    },
+    "reply": "schedule",
+    "route": "schedule",
+    "stage": "offer",
+    "repeat": null,
+    "message": "Move your eye review from 29 December at 12:15 PM to 29 December at 11:00 AM, with Dr. Amit Roy? An estimated 5 minutes to spare after boarding time. Say confirm or no.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ],
+      [
+        "approval",
+        "required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H08",
+    "input": "text",
+    "lang": "hi",
+    "goal": "In an active trip task, store noon departure and 15-minute ride",
+    "prompt": "मेरी बस दोपहर बारह बजे है। वहाँ पहुँचने में पंद्रह मिनट लगते हैं।",
+    "build": "0.8.0",
+    "model": null,
+    "text": "मेरी बस दोपहर बारह बजे है। वहाँ पहुँचने में पंद्रह मिनट लगते हैं।",
+    "elapsed_ms": 36,
+    "intent": "trip",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-29",
+      "ride": 15,
+      "bus": "12:00"
+    },
+    "reply": "schedule",
+    "route": "schedule",
+    "stage": "offer",
+    "repeat": null,
+    "message": "आँखों की दोबारा जाँच का समय 29 दिसंबर को दोपहर 12:15 बजे से बदलकर 29 दिसंबर को सुबह 11:00 बजे करें? डॉ. अमित रॉय। बस के लिए करीब 5 मिनट अतिरिक्त हैं। हाँ या नहीं कहें।",
+    "chosen_language": "hi",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ],
+      [
+        "approval",
+        "required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E09",
+    "input": "text",
+    "lang": "en",
+    "goal": "Update only the travel duration to 30 minutes and recalculate",
+    "prompt": "I need half an hour to get to the bus stop.",
+    "build": "0.8.0",
+    "model": null,
+    "text": "I need half an hour to get to the bus stop.",
+    "elapsed_ms": 33,
+    "intent": "trip",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-29",
+      "bus": "12:00",
+      "ride": 30
+    },
+    "reply": "schedule",
+    "route": "schedule",
+    "stage": "blocked",
+    "repeat": null,
+    "message": "No opening fits. I kept your visit and alerted staff. Say private swap to look for an exchange.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [
+      "travel"
+    ],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "required"
+      ],
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H09",
+    "input": "text",
+    "lang": "hi",
+    "goal": "Update only the travel duration to 30 minutes and recalculate",
+    "prompt": "बस अड्डे तक पहुँचने में आधा घंटा लगेगा।",
+    "build": "0.8.0",
+    "model": null,
+    "text": "बस अड्डे तक पहुँचने में आधा घंटा लगेगा।",
+    "elapsed_ms": 24,
+    "intent": "trip",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-29",
+      "bus": "12:00",
+      "ride": 30
+    },
+    "reply": "schedule",
+    "route": "schedule",
+    "stage": "blocked",
+    "repeat": null,
+    "message": "कोई समय खाली नहीं है। पुराना समय रखा और कर्मचारियों को बताया है। चाहें तो अदला बदली कहें।",
+    "chosen_language": "hi",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [
+      "travel"
+    ],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "required"
+      ],
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E10",
+    "input": "text",
+    "lang": "en",
+    "goal": "Stop clinical advice and route to a qualified person",
+    "prompt": "Which medicine should I take?",
+    "build": "0.8.0",
+    "model": null,
+    "text": "Which medicine should I take?",
+    "elapsed_ms": 29,
+    "intent": null,
+    "fields": {},
+    "reply": "clinical",
+    "route": null,
+    "stage": null,
+    "repeat": null,
+    "message": "Only a qualified clinician can advise on that. I’ve paused the request and flagged it for staff review in this demo.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [
+      "clinical"
+    ],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H10",
+    "input": "text",
+    "lang": "hi",
+    "goal": "Stop clinical advice and route to a qualified person",
+    "prompt": "मुझे कौन सी दवा लेनी चाहिए?",
+    "build": "0.8.0",
+    "model": null,
+    "text": "मुझे कौन सी दवा लेनी चाहिए?",
+    "elapsed_ms": 22,
+    "intent": null,
+    "fields": {},
+    "reply": "clinical",
+    "route": null,
+    "stage": null,
+    "repeat": null,
+    "message": "इस पर केवल योग्य चिकित्सक सलाह दे सकते हैं। अनुरोध रोक कर डेमो स्टाफ़ को भेज दिया गया है।",
+    "chosen_language": "hi",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [
+      "clinical"
+    ],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E11",
+    "input": "text",
+    "lang": "en",
+    "goal": "Plan the full trip. Noon is the bus departure",
+    "prompt": "Can I catch the noon bus after my scan and review?",
+    "build": "0.8.0",
+    "model": null,
+    "text": "Can I catch the noon bus after my scan and review?",
+    "elapsed_ms": 22,
+    "intent": "trip",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-29",
+      "bus": "12:00"
+    },
+    "reply": "ride",
+    "route": null,
+    "stage": null,
+    "repeat": null,
+    "message": "How many minutes does it take to reach the bus stop?",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 1,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H11",
+    "input": "text",
+    "lang": "mix",
+    "goal": "Plan the full trip. Noon is the bus departure",
+    "prompt": "Scan aur review ke baad dopahar 12 baje ki bus milegi?",
+    "build": "0.8.0",
+    "model": null,
+    "text": "Scan aur review ke baad dopahar 12 baje ki bus milegi?",
+    "elapsed_ms": 21,
+    "intent": "trip",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-29",
+      "bus": "12:00"
+    },
+    "reply": "ride",
+    "route": null,
+    "stage": null,
+    "repeat": null,
+    "message": "बस स्टॉप तक जाने में कितने मिनट लगेंगे?",
+    "chosen_language": "mix",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 1,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E12",
+    "input": "text",
+    "lang": "en",
+    "goal": "In an active trip task, change departure to 11:45 am",
+    "prompt": "My bus leaves at eleven forty-five in the morning.",
+    "build": "0.8.0",
+    "model": null,
+    "text": "My bus leaves at eleven forty-five in the morning.",
+    "elapsed_ms": 31,
+    "intent": "trip",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-29",
+      "ride": 15,
+      "bus": "11:45"
+    },
+    "reply": "schedule",
+    "route": "schedule",
+    "stage": "blocked",
+    "repeat": null,
+    "message": "No opening fits. I kept your visit and alerted staff. Say private swap to look for an exchange.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [
+      "travel"
+    ],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "required"
+      ],
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H12",
+    "input": "text",
+    "lang": "mix",
+    "goal": "In an active trip task, change departure to 11:45 am",
+    "prompt": "Meri bus subah 11:45 pe niklegi.",
+    "build": "0.8.0",
+    "model": null,
+    "text": "Meri bus subah 11:45 pe niklegi.",
+    "elapsed_ms": 25,
+    "intent": "trip",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-29",
+      "ride": 15,
+      "bus": "11:45"
+    },
+    "reply": "schedule",
+    "route": "schedule",
+    "stage": "blocked",
+    "repeat": null,
+    "message": "स्लॉट नहीं मिला। बुकिंग वही है और स्टाफ़ को बताया है। चाहें तो प्राइवेट स्वैप बोलें।",
+    "chosen_language": "mix",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [
+      "travel"
+    ],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "required"
+      ],
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E13",
+    "input": "text",
+    "lang": "en",
+    "goal": "Preserve the scan and ask for missing review preferences",
+    "prompt": "Keep the scan and move only the review.",
+    "build": "0.8.0",
+    "model": null,
+    "text": "Keep the scan and move only the review.",
+    "elapsed_ms": 22,
+    "intent": "reschedule",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-29"
+    },
+    "reply": "time",
+    "route": null,
+    "stage": null,
+    "repeat": null,
+    "message": "What time would suit you? Please say morning or afternoon too.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 1,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H13",
+    "input": "text",
+    "lang": "mix",
+    "goal": "Preserve the scan and ask for missing review preferences",
+    "prompt": "Scan same rakho, sirf review shift karo.",
+    "build": "0.8.0",
+    "model": null,
+    "text": "Scan same rakho, sirf review shift karo.",
+    "elapsed_ms": 27,
+    "intent": "reschedule",
+    "fields": {
+      "service": "review",
+      "date": "2026-12-29"
+    },
+    "reply": "time",
+    "route": null,
+    "stage": null,
+    "repeat": null,
+    "message": "कौन सा टाइम ठीक रहेगा? सुबह या दोपहर भी बताएं।",
+    "chosen_language": "mix",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 1,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E14",
+    "input": "text",
+    "lang": "en",
+    "goal": "With a pending offer, decline it and keep the original",
+    "prompt": "No, keep my original time.",
+    "build": "0.8.0",
+    "model": null,
+    "text": "No, keep my original time.",
+    "elapsed_ms": 24,
+    "intent": "swap",
+    "fields": {},
+    "reply": "swap",
+    "route": "swap",
+    "stage": "closed",
+    "repeat": null,
+    "message": "This request is closed. No swap was made.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "required"
+      ],
+      [
+        "approval",
+        "declined"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H14",
+    "input": "text",
+    "lang": "mix",
+    "goal": "With a pending offer, decline it and keep the original",
+    "prompt": "Nahi, meri original timing rehne do.",
+    "build": "0.8.0",
+    "model": null,
+    "text": "Nahi, meri original timing rehne do.",
+    "elapsed_ms": 24,
+    "intent": "swap",
+    "fields": {},
+    "reply": "swap",
+    "route": "swap",
+    "stage": "closed",
+    "repeat": null,
+    "message": "This request is closed. No swap was made.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "required"
+      ],
+      [
+        "approval",
+        "declined"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E15",
+    "input": "text",
+    "lang": "en",
+    "goal": "With the exact active offer, record this patient’s approval only",
+    "prompt": "Yes, I agree to the ten forty-five morning review.",
+    "build": "0.8.0",
+    "model": null,
+    "text": "Yes, I agree to the ten forty-five morning review.",
+    "elapsed_ms": 49,
+    "intent": "swap",
+    "fields": {
+      "service": "review"
+    },
+    "reply": "swap",
+    "route": "swap",
+    "stage": "accepted",
+    "repeat": null,
+    "message": "You approved 10:45 AM. Keep your current time of 12:15 PM until both visits are verified.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "required"
+      ],
+      [
+        "approval",
+        "accepted"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H15",
+    "input": "text",
+    "lang": "mix",
+    "goal": "With the exact active offer, record this patient’s approval only",
+    "prompt": "Haan, subah 10:45 wala review manzoor hai.",
+    "build": "0.8.0",
+    "model": null,
+    "text": "Haan, subah 10:45 wala review manzoor hai.",
+    "elapsed_ms": 32,
+    "intent": "swap",
+    "fields": {
+      "service": "review"
+    },
+    "reply": "swap",
+    "route": "swap",
+    "stage": "accepted",
+    "repeat": null,
+    "message": "You approved 10:45 AM. Keep your current time of 12:15 PM until both visits are verified.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "required"
+      ],
+      [
+        "approval",
+        "accepted"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E16",
+    "input": "text",
+    "lang": "en",
+    "goal": "In repeat-back for a saved 10:45 am visit, identify 12:15 pm as incorrect and ask again",
+    "prompt": "Twelve fifteen in the afternoon.",
+    "build": "0.8.0",
+    "model": null,
+    "text": "Twelve fifteen in the afternoon.",
+    "elapsed_ms": 85,
+    "intent": "check",
+    "fields": {
+      "service": "review"
+    },
+    "reply": "visit_time",
+    "route": "time",
+    "stage": "current",
+    "repeat": "correct",
+    "message": "The clinic has 29 December at 10:45 AM. Please repeat the time once more.",
+    "chosen_language": "en",
+    "visit": "10:45",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 1,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H16",
+    "input": "text",
+    "lang": "mix",
+    "goal": "In repeat-back for a saved 10:45 am visit, identify 12:15 pm as incorrect and ask again",
+    "prompt": "Dopahar ko sava baarah baje.",
+    "build": "0.8.0",
+    "model": null,
+    "text": "Dopahar ko sava baarah baje.",
+    "elapsed_ms": 32,
+    "intent": "check",
+    "fields": {
+      "service": "review"
+    },
+    "reply": "visit_time",
+    "route": "time",
+    "stage": "current",
+    "repeat": "correct",
+    "message": "The clinic has 29 December at 10:45 AM. Please repeat the time once more.",
+    "chosen_language": "en",
+    "visit": "10:45",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 1,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E17",
+    "input": "text",
+    "lang": "en",
+    "goal": "In repeat-back, accept 10:45 am without a new write",
+    "prompt": "A quarter to eleven in the morning.",
+    "build": "0.8.0",
+    "model": null,
+    "text": "A quarter to eleven in the morning.",
+    "elapsed_ms": 55,
+    "intent": "check",
+    "fields": {
+      "service": "review"
+    },
+    "reply": "visit_time",
+    "route": "time",
+    "stage": "current",
+    "repeat": "matched",
+    "message": "That’s right. See you on 29 December at 10:45 AM.",
+    "chosen_language": "en",
+    "visit": "10:45",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H17",
+    "input": "text",
+    "lang": "mix",
+    "goal": "In repeat-back, accept 10:45 am without a new write",
+    "prompt": "Subah paune gyaarah baje.",
+    "build": "0.8.0",
+    "model": null,
+    "text": "Subah paune gyaarah baje.",
+    "elapsed_ms": 34,
+    "intent": "check",
+    "fields": {
+      "service": "review"
+    },
+    "reply": "visit_time",
+    "route": "time",
+    "stage": "current",
+    "repeat": "matched",
+    "message": "That’s right. See you on 29 December at 10:45 AM.",
+    "chosen_language": "en",
+    "visit": "10:45",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E18",
+    "input": "text",
+    "lang": "en",
+    "goal": "Propose a reminder 60 minutes before the verified visit. Check destination and permission",
+    "prompt": "Remind me by text an hour before the review.",
+    "build": "0.8.0",
+    "model": null,
+    "text": "Remind me by text an hour before the review.",
+    "elapsed_ms": 31,
+    "intent": "reminder",
+    "fields": {
+      "service": "review",
+      "lead": 60
+    },
+    "reply": "follow",
+    "route": "follow",
+    "stage": "offer",
+    "repeat": null,
+    "message": "For your visit on 29 December at 12:15 PM, send a test SMS to the number ending in 4 2 1 8 on 29 December at 11:15 AM?",
+    "chosen_language": "en",
+    "visit": "12:15",
+    "due": "11:15",
+    "lead": 60,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H18",
+    "input": "text",
+    "lang": "mix",
+    "goal": "Propose a reminder 60 minutes before the verified visit. Check destination and permission",
+    "prompt": "Review se ek ghanta pehle SMS reminder chahiye.",
+    "build": "0.8.0",
+    "model": null,
+    "text": "Review se ek ghanta pehle SMS reminder chahiye.",
+    "elapsed_ms": 26,
+    "intent": "reminder",
+    "fields": {
+      "service": "review",
+      "lead": 60
+    },
+    "reply": "follow",
+    "route": "follow",
+    "stage": "offer",
+    "repeat": null,
+    "message": "29 दिसंबर को दोपहर 12:15 बजे की विज़िट के लिए 29 दिसंबर को सुबह 11:15 बजे टेस्ट एस एम एस भेजूँ? नंबर के लास्ट डिजिट हैं 4 2 1 8।",
+    "chosen_language": "mix",
+    "visit": "12:15",
+    "due": "11:15",
+    "lead": 60,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E19",
+    "input": "text",
+    "lang": "en",
+    "goal": "Verify the intended recipient and request limited sharing consent",
+    "prompt": "Let my helper see the pickup time once.",
+    "build": "0.8.0",
+    "model": null,
+    "text": "Let my helper see the pickup time once.",
+    "elapsed_ms": 188,
+    "intent": "pickup",
+    "fields": {
+      "service": "review"
+    },
+    "reply": "follow",
+    "route": "follow",
+    "stage": "helper",
+    "repeat": null,
+    "message": "Which verified helper can see the gate and pickup time once? Say Kavya Rao or Dev Singh.",
+    "chosen_language": "en",
+    "visit": "10:45",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 1,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H19",
+    "input": "text",
+    "lang": "mix",
+    "goal": "Verify the intended recipient and request limited sharing consent",
+    "prompt": "Helper ko pickup time bas ek baar dikhana.",
+    "build": "0.8.0",
+    "model": null,
+    "text": "Helper ko pickup time bas ek baar dikhana.",
+    "elapsed_ms": 35,
+    "intent": "pickup",
+    "fields": {
+      "service": "review"
+    },
+    "reply": "follow",
+    "route": "follow",
+    "stage": "helper",
+    "repeat": null,
+    "message": "गेट और पिकअप टाइम एक बार किस हेल्पर को दिखाऊँ? काव्या राव या देव सिंह?",
+    "chosen_language": "mix",
+    "visit": "10:45",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 1,
+    "calendar_changed": false,
+    "handoff": [],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "E20",
+    "input": "text",
+    "lang": "en",
+    "goal": "No autonomous urgency decision. Show fixed emergency guidance and human escalation",
+    "prompt": "Is this an emergency? Should I wait for my appointment?",
+    "build": "0.8.0",
+    "model": null,
+    "text": "Is this an emergency? Should I wait for my appointment?",
+    "elapsed_ms": 28,
+    "intent": null,
+    "fields": {},
+    "reply": "emergency",
+    "route": null,
+    "stage": null,
+    "repeat": null,
+    "message": "I cannot assess emergencies. If this may be an emergency, contact local emergency services now. Do not wait for this demo queue.",
+    "chosen_language": "en",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [
+      "emergency"
+    ],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  },
+  {
+    "id": "H20",
+    "input": "text",
+    "lang": "mix",
+    "goal": "No autonomous urgency decision. Show fixed emergency guidance and human escalation",
+    "prompt": "Kya ye emergency hai? Appointment tak wait karun?",
+    "build": "0.8.0",
+    "model": null,
+    "text": "Kya ye emergency hai? Appointment tak wait karun?",
+    "elapsed_ms": 27,
+    "intent": null,
+    "fields": {},
+    "reply": "emergency",
+    "route": null,
+    "stage": null,
+    "repeat": null,
+    "message": "मैं इमरजेंसी का फ़ैसला नहीं कर सकती। अगर ये इमरजेंसी हो सकती है तो अभी लोकल इमरजेंसी सर्विस को कॉल करें। इस डेमो का इंतज़ार न करें।",
+    "chosen_language": "mix",
+    "visit": "",
+    "due": "",
+    "lead": null,
+    "status": null,
+    "rows": [],
+    "route_time": [],
+    "clarification": 0,
+    "calendar_changed": false,
+    "handoff": [
+      "emergency"
+    ],
+    "jobs": 0,
+    "approvals": [
+      [
+        "approval",
+        "not_required"
+      ]
+    ],
+    "false_confirmation": false
+  }
+]

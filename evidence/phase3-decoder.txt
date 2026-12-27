@@ -1,0 +1,7 @@
+tests/test_decoder.py::test_repeated_caption[Where is the clinic? Where is the clinic?-False] PASSED [ 16%]
+tests/test_decoder.py::test_repeated_caption[Can I see Dr. Patel for an eye review?-False] PASSED [ 33%]
+tests/test_decoder.py::test_repeated_caption[Where is the iconic iconic iconic iconic?-True] PASSED [ 50%]
+tests/test_decoder.py::test_repeated_caption[\u0938\u094d\u0915\u0948\u0928 \u0915\u0939\u093e\u0901? \u0938\u094d\u0915\u0948\u0928 \u0915\u0939\u093e\u0901? \u0938\u094d\u0915\u0948\u0928 \u0915\u0939\u093e\u0901?-True] PASSED [ 66%]
+tests/test_decoder.py::test_caption_retry_is_bounded_and_flagged[True] PASSED [ 83%]
+tests/test_decoder.py::test_caption_retry_is_bounded_and_flagged[False] PASSED [100%]
+============================== 6 passed in 0.05s ===============================

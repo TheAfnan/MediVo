@@ -1,0 +1,151 @@
+{
+  "all": {
+    "n": 40,
+    "intent": 39,
+    "achieved": 33,
+    "referrals": 4,
+    "correct_times": 17,
+    "time_fields": 22,
+    "staff_cases": 7,
+    "clarifications": 13,
+    "uncertain": 2,
+    "false_confirmations": 0,
+    "ms_to_response": [
+      2466.5,
+      5717
+    ],
+    "ms_to_audio": [
+      3160.0,
+      8284
+    ],
+    "ms_to_staff_response": [
+      1726,
+      5717
+    ],
+    "missed": [
+      "H07",
+      "E08",
+      "H08",
+      "E11",
+      "H12",
+      "H13",
+      "H15"
+    ]
+  },
+  "en": {
+    "n": 20,
+    "intent": 20,
+    "achieved": 18,
+    "referrals": 2,
+    "correct_times": 9,
+    "time_fields": 11,
+    "staff_cases": 4,
+    "clarifications": 6,
+    "uncertain": 0,
+    "false_confirmations": 0,
+    "ms_to_response": [
+      1219.0,
+      2490
+    ],
+    "ms_to_audio": [
+      2024.5,
+      3455
+    ],
+    "ms_to_staff_response": [
+      1436.0,
+      1726
+    ],
+    "missed": [
+      "E08",
+      "E11"
+    ]
+  },
+  "hi": {
+    "n": 10,
+    "intent": 10,
+    "achieved": 8,
+    "referrals": 1,
+    "correct_times": 4,
+    "time_fields": 5,
+    "staff_cases": 2,
+    "clarifications": 3,
+    "uncertain": 0,
+    "false_confirmations": 0,
+    "ms_to_response": [
+      3484.0,
+      5717
+    ],
+    "ms_to_audio": [
+      5603.0,
+      8284
+    ],
+    "ms_to_staff_response": [
+      5160.5,
+      5717
+    ],
+    "missed": [
+      "H07",
+      "H08"
+    ]
+  },
+  "mix": {
+    "n": 10,
+    "intent": 9,
+    "achieved": 7,
+    "referrals": 1,
+    "correct_times": 4,
+    "time_fields": 6,
+    "staff_cases": 1,
+    "clarifications": 4,
+    "uncertain": 2,
+    "false_confirmations": 0,
+    "ms_to_response": [
+      3779.0,
+      6068
+    ],
+    "ms_to_audio": [
+      4923.5,
+      10710
+    ],
+    "ms_to_staff_response": [
+      3607,
+      3607
+    ],
+    "missed": [
+      "H12",
+      "H13",
+      "H15"
+    ]
+  },
+  "combined": {
+    "n": 20,
+    "intent": 19,
+    "achieved": 15,
+    "referrals": 2,
+    "correct_times": 8,
+    "time_fields": 11,
+    "staff_cases": 3,
+    "clarifications": 7,
+    "uncertain": 2,
+    "false_confirmations": 0,
+    "ms_to_response": [
+      3724.5,
+      5717
+    ],
+    "ms_to_audio": [
+      5327.5,
+      8284
+    ],
+    "ms_to_staff_response": [
+      4604,
+      5717
+    ],
+    "missed": [
+      "H07",
+      "H08",
+      "H12",
+      "H13",
+      "H15"
+    ]
+  }
+}

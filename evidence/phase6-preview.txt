@@ -1,0 +1,52 @@
+pass staff/unlock
+pass staff/lock
+pass inbox/unlock
+pass inbox
+pass code
+pass inbox
+pass verify
+pass inbox/lock
+pass me
+Review starts ['12:15']
+pass voice/exchange
+pass voice
+pass voice/turn
+pass voice/turn
+Personal preferences preferences 09:00 11:59
+pass voice/disconnect
+pass inbox/unlock
+pass code
+pass inbox
+pass verify
+pass inbox/lock
+pass voice/recover
+PASS returned to the same unapproved preference after fresh login
+pass voice/turn
+pass me
+pass logout
+pass inbox/unlock
+pass inbox
+pass code
+pass inbox
+pass verify
+pass inbox/lock
+pass me
+Review starts ['10:45']
+pass voice/exchange
+pass voice
+pass voice/turn
+pass voice/turn
+Personal preferences preferences 12:00 12:59
+pass voice/disconnect
+pass inbox/unlock
+pass code
+pass inbox
+pass verify
+pass inbox/lock
+pass voice/recover
+PASS returned to the same unapproved preference after fresh login
+pass voice/turn
+pass me
+pass logout
+PASS existing schedules preserved
+PASS after final pronunciation update, production assets and health returned 200, unauthenticated recovery returned 401.
