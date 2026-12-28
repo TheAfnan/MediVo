@@ -26,7 +26,7 @@ If the call drops after confirmation, dial again and check upcoming visits befor
 
 ## Rehearse in the browser
 
-Open **Try an incoming call** from the dashboard or open `/line`. On a local [rehearsal installation](../../README.md), use [Meera’s line](http://127.0.0.1:3118/line?demo=meera). Press the green key or select a language. For private services, use the ID and practice PIN shown on the practice card. The browser can only rehearse its signed-in patient. Practice PINs are temporary and separate from clinic-issued PINs. Calendar changes affect that installation’s demo records.
+On a local [rehearsal installation](../../README.md), use [Meera’s line](http://127.0.0.1:3118/line?demo=meera). Press the green key or select a language. For private services, use the ID and practice PIN shown on the practice card. The browser can only rehearse its signed-in patient. Practice PINs are temporary and separate from clinic-issued PINs. Calendar changes affect that installation’s demo records.
 
 ## Activate a dedicated demo line
 

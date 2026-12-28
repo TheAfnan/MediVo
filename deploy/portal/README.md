@@ -4,8 +4,7 @@ Use this directory's Dockerfile with build context at the repository root, a **F
 
 Open `/` to start as Meera. Use the account menu to switch to Arjun (swap partner) or Riya (empty calendar). Each browser's demo has its own temporary Postgres schema, limited to 48 active demos per instance. Only use fictional details. All data resets on process restart or free-service sleep. An idle browser clinic expires after two hours. No operator console or live SMS delivery is exposed. The owner can simulate a due reminder, and share a pickup URL and separate helper PIN once.
 
-- `/phone` uses the patient's calendar for the keypad simulation.
-- `/line` rehearses inbound verification with demo credentials.
+- Old `/phone` and `/line` links return to the dashboard. The patient site excludes the simulator and its API. The separate [incoming call service](../../docs/phases/09b-india.md) handles real keypad calls once a phone number is connected.
 - `/pickup` reads a pass ID from the URL fragment. The PIN is sent separately.
 
 ## Speech on the free instance

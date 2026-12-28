@@ -482,21 +482,6 @@
 .phNote svg {
   flex-shrink: 0;
 }
-.lineLink,
-.phoneLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--blue);
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 15px;
-  min-height: 42px;
-}
-.lineLink:hover,
-.phoneLink:hover {
-  text-decoration: underline;
-}
 @media (max-width: 960px) {
   .phoneScene {
     gap: 5%;
@@ -595,10 +580,6 @@
   }
   .phDivider {
     display: none;
-  }
-  .lineLink,
-  .phoneLink {
-    font-size: 14px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

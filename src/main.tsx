@@ -1,5 +1,12 @@
 import { HelperPage } from "./Follow";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { createRoot } from "react-dom/client";
 import { CallLocked } from "./TimeCheck";
 import { WifiOff } from "lucide-react";
@@ -11,7 +18,6 @@ import { portalStorage } from "./preview";
 import { Login, TestInbox } from "./Login";
 import { Staff } from "./Staff";
 import { Dashboard } from "./Dashboard";
-import { PhoneSimulator } from "./PhoneSimulator";
 import {
   api,
   Busy,
@@ -24,6 +30,14 @@ import {
   type Account,
 } from "./shared";
 
+// Only a direct local rehearsal link loads the simulator and its styles.
+const RehearsalPhone =
+  import.meta.env.MODE !== "portal" &&
+  ["/phone", "/line"].includes(location.pathname)
+    ? lazy(() =>
+        import("./PhoneSimulator").then((m) => ({ default: m.PhoneSimulator })),
+      )
+    : null;
 const staff = window.location.pathname === "/staff";
 const inbox = window.location.pathname === "/inbox";
 async function endSessions() {
@@ -285,7 +299,7 @@ function App() {
         ? t("Staff review", "स्टाफ़ समीक्षा")
         : inbox
           ? t("Test inbox", "टेस्ट इनबॉक्स")
-          : ["/phone", "/line"].includes(location.pathname)
+          : RehearsalPhone
             ? t("Keypad simulator", "कीपैड सिम्युलेटर")
             : t("Patient portal", "मरीज़ पोर्टल"));
   }, [lang]);
@@ -314,12 +328,12 @@ function App() {
       </main>
     );
   if (stage === "inbox") return staff ? <Staff /> : <TestInbox />;
-  if (
-    stage === "account" &&
-    account &&
-    ["/phone", "/line"].includes(location.pathname)
-  )
-    return <PhoneSimulator patient={account.patient} expire={expire} />;
+  if (stage === "account" && account && RehearsalPhone)
+    return (
+      <Suspense fallback={<Busy />}>
+        <RehearsalPhone patient={account.patient} expire={expire} />
+      </Suspense>
+    );
   if (stage === "account" && account)
     return (
       <Dashboard

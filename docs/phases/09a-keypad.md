@@ -12,7 +12,7 @@ The Codespaces setup only fetches the voices used to read keypad prompts. To ena
 
 ## Try it
 
-1. Follow the [private rehearsal setup](../../README.md). With the rehearsal running on port 3118, open [Meera’s phone](http://127.0.0.1:3118/phone?demo=meera) or choose **Try the keypad phone** on the dashboard.
+1. Follow the [private rehearsal setup](../../README.md). With the rehearsal running on port 3118, open [Meera’s phone](http://127.0.0.1:3118/phone?demo=meera).
 2. Press the green handset. The English greeting starts with a Hindi language tip. Use the on-screen keys, numbered captions or keyboard.
 3. Press **2** then **1** to hear the first confirmed visit, the clinic, desk, room and what to bring. Use **\*** twice for the main menu.
 4. Press **1** then **4** for a dental visit. Select a day and time. Check the readback. **#** submits the displayed change, **1** declines it. Return to the dashboard to check the calendar.

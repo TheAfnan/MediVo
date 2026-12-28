@@ -262,3 +262,14 @@ def test_quick_voice_stream(monkeypatch, lang, expected):
     assert wav == raw
     with wave.open(io.BytesIO(wav)) as stream:
         assert stream.getnframes() == (len(raw) - 44) // 2
+
+
+@pytest.mark.parametrize("legacy", ["/phone", "/line"])
+def test_old_simulator_links_return_to_dashboard(site, legacy):
+    p = visitor(site)
+    r = p.get(legacy + "?demo=meera", follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/"
+    assert not any(route.path.startswith("/api/phone/") for route in site.routes)
+    enter(p)
+    assert p.post("/api/phone/dial", json={"lang": "en"}).status_code == 404
+    assert p.get("/api/voice").json() is None

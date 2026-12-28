@@ -48,7 +48,17 @@ class Playback(BaseModel):
 
 
 def install(
-    app: FastAPI, db, patient, key, client, cookie, fail, Unlock, *, rehearsal=False
+    app: FastAPI,
+    db,
+    patient,
+    key,
+    client,
+    cookie,
+    fail,
+    Unlock,
+    *,
+    rehearsal=False,
+    simulator=True,
 ):
     staff_pin = secret_file(
         db.folder / "staff-pin.txt", lambda: f"{secrets.randbelow(10**8):08}".encode()
@@ -511,9 +521,10 @@ def install(
                     return fail(401, "signed_out")
             return output(c, uid, False)
 
-    from . import phone
+    if simulator:
+        from . import phone
 
-    phone.install(app, db, patient, key, fail, run_turn, Turn)
+        phone.install(app, db, patient, key, fail, run_turn, Turn)
 
     @app.post("/api/voice/transcribe")
     async def listen(r: Request, mode: Locale = "auto"):

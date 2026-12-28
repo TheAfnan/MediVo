@@ -2,15 +2,11 @@
 
 **Code Crude · GENISYS ’27 · PS 03 CareNavigator**
 
-**Phase 9B · 0.9.1** · [Incoming calls and deployment](docs/phases/09b-incoming-calls.md) · [Keypad simulator](docs/phases/09a-keypad.md) · [Judge walkthrough](docs/judge-walkthrough.md) · [Install and run](RUN.md) · [Phase 8 results](docs/phase-8-review.md) · [Architecture](docs/architecture.md)
+**Phase 9B · 0.9.1** · [Incoming calls and deployment](docs/phases/09b-incoming-calls.md) · [Judge walkthrough](docs/judge-walkthrough.md) · [Install and run](RUN.md) · [Phase 8 results](docs/phase-8-review.md) · [Architecture](docs/architecture.md)
 
 Medivo helps a patient find a clinic, plan around a bus departure and manage appointments in English, Hindi or Hinglish. The demonstration uses synthetic patients, a local calendar and a test SMS inbox. Human voice testing remains open.
 
 The two previously missed clips now pass on the original audio. [Listen to the comparison](evidence/phase8-report.html) by downloading the report and opening it in a browser.
-
-[Launch a private keypad preview in GitHub Codespaces](https://codespaces.new/TheAfnan/MediVo?quickstart=1) · [Launch guide](docs/phases/09a-keypad.md) · [Mobile view in Hindi](evidence/phase9a-mobile-hi.png)
-
-![Desktop keypad simulator with a full-size spoken menu](evidence/phase9a-desktop.png)
 
 ![Medivo dashboard showing the verified review and estimated journey](evidence/phase8-arrival.png)
 
@@ -20,7 +16,7 @@ The two previously missed clips now pass on the original audio. [Listen to the c
 
 Check that your Exotel trial provides an incoming App URL before deployment. The dedicated demo uses synthetic data and self-contained, temporary storage.
 
-Open **Try an incoming call** or use [Meera’s practice line](http://127.0.0.1:3118/line?demo=meera) after starting the rehearsal. Use 1 for Hindi, 2 for English or 3 for Hinglish. Listen to directions with 5, or choose 1 and use the practice card to manage visits.
+For local testing, open [Meera’s practice line](http://127.0.0.1:3118/line?demo=meera) after starting the rehearsal. Use 1 for Hindi, 2 for English or 3 for Hinglish. Listen to directions with 5, or choose 1 and use the practice card to manage visits.
 
 The [deployment guide](docs/phases/09b-incoming-calls.md) covers the separate Twilio gateway, clinic-issued phone PINs, Docker deployment and a real handset checklist. A working number and a public HTTPS host must be provisioned separately.
 
@@ -39,7 +35,7 @@ python3.12 -m venv .venv
 
 Open [Meera’s account](http://127.0.0.1:3118/?demo=meera) and use **Talk to Medivo**. The demo runs locally after setup. Choose **New request** after a staff handoff. See [voice model licences](licenses/README.md) before redistribution.
 
-For the keypad demo, open [Meera’s phone](http://127.0.0.1:3118/phone?demo=meera) or select **Try the keypad phone**. Press the green key and choose **2** to hear upcoming visits. The simulator uses the same clinic records.
+The patient dashboard has no keypad simulation. The [local rehearsal](docs/phases/09a-keypad.md) remains available for testing the phone menus.
 
 To try recovery, choose **Check appointment time** on a confirmed visit. Select **Pause call**, sign back in with a fresh code, then say the time in Hindi, English or Hinglish. The assistant checks the clinic’s saved time. Even two incorrect answers leave the booking intact.
 

@@ -7,7 +7,7 @@ from uuid import UUID
 import psycopg
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -496,10 +496,26 @@ def make_app(db: Store, port=3000, *, rehearsal=False, public_demo=False):
     follow.install(app, db, patient, client, fail)
     from .voice_api import install
 
-    install(app, db, patient, key, client, cookie, fail, Unlock, rehearsal=rehearsal)
+    install(
+        app,
+        db,
+        patient,
+        key,
+        client,
+        cookie,
+        fail,
+        Unlock,
+        rehearsal=rehearsal,
+        simulator=not public_demo,
+    )
 
     @app.get("/line")
     @app.get("/phone")
+    def practice_phone():
+        if public_demo:
+            return RedirectResponse("/", status_code=303)
+        return index()
+
     @app.get("/pickup")
     @app.get("/staff")
     @app.get("/inbox")
@@ -509,8 +525,6 @@ def make_app(db: Store, port=3000, *, rehearsal=False, public_demo=False):
     @app.get("/")
     def start(r: Request):
         if phone_demo and r.query_params.get("dashboard") != "1":
-            from fastapi.responses import RedirectResponse
-
             return RedirectResponse("/phone")
         return index()
 
