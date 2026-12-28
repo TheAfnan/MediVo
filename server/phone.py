@@ -13,7 +13,8 @@ from fastapi import Request
 from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import calendar_service as cal, catalog, speech
+from . import calendar_service as cal
+from . import catalog, speech
 from .answers import MONTHS
 
 SERVICES = ("scan", "review", "consult", "dental")
@@ -52,6 +53,7 @@ def menu_audio(text, lang):
 
 class Dial(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    channel: Literal["simulator", "line"] = "simulator"
     lang: Literal["en", "hi", "mix"] = "en"
 
 
@@ -65,6 +67,10 @@ class Press(Step):
     digit: str = Field(pattern=r"^[0-9*#]$")
 
 
+class Entry(Step):
+    digits: str = Field(pattern=r"^(?:[0-9]{4}|[0-9]{6})$")
+
+
 class Interrupted(Exception):
     def __init__(self, response):
         self.response = response
@@ -72,7 +78,7 @@ class Interrupted(Exception):
 
 @dataclass
 class Call:
-    owner: UUID
+    owner: UUID | None
     session: str
     lang: str
     id: UUID = field(default_factory=uuid4)
@@ -135,15 +141,15 @@ class Call:
         self.show(stage, title, detail, choices)
 
     def render(self):
-        return dict(
-            call=str(self.id),
-            sequence=self.sequence,
-            lang=self.lang,
-            stage=self.stage,
-            title=self.title,
-            detail=self.detail,
-            options=self.options,
-        )
+        return {
+            "call": str(self.id),
+            "sequence": self.sequence,
+            "lang": self.lang,
+            "stage": self.stage,
+            "title": self.title,
+            "detail": self.detail,
+            "options": self.options,
+        }
 
     def spoken(self):
         # The client can request only the current, server-generated prompt.
@@ -438,7 +444,7 @@ class Call:
                 self.changed()
 
 
-def install(app, db, patient, key, fail, converse, Turn):
+def install(app, db, patient, key, fail, run_turn, Turn):
     # Single-process simulator only. No telephone numbers or PINs are stored.
     calls = {}
     guard = Lock()
@@ -473,8 +479,14 @@ def install(app, db, patient, key, fail, converse, Turn):
             uid, session = identity(r, "phone_dials", 20)
         except Interrupted as exc:
             return exc.response
-        call = Call(uid, session, body.lang)
-        call.home()
+        if body.channel == "line":
+            from .line import Incoming
+
+            call = Incoming(uid, session, body.lang)
+            call.start(rehearsal=True)
+        else:
+            call = Call(uid, session, body.lang)
+            call.home()
         with guard:
             for k in list(calls):
                 if calls[k].until < monotonic():
@@ -484,7 +496,7 @@ def install(app, db, patient, key, fail, converse, Turn):
             calls[call.id] = call
         return call.render()
 
-    def abandon(call, r):
+    def abandon(call, resolve):
         # Clear only this call's pending offer. A concurrent web turn owns a
         # different task or version and is protected by the existing checks.
         ref = call.draft
@@ -494,16 +506,67 @@ def install(app, db, patient, key, fail, converse, Turn):
             "empty",
         ):
             return
-        converse(
+        run_turn(
             Turn(
                 action="new",
                 task_id=ref["task_id"],
                 version=ref["version"],
                 request_id=uuid4(),
             ),
-            r,
+            resolve,
         )
         call.draft = None
+
+    def advance(call, digit, resolve):
+        def send(action, text, visit_id=None):
+            # Route through the same version, permission and post-write
+            # receipt checks as the voice assistant. Never accept client
+            # supplied task IDs, confirmations, visit IDs or prompt text.
+            ref = call.draft if action == "send" else None
+            result = run_turn(
+                Turn(
+                    action=action,
+                    text=text,
+                    mode=call.lang,
+                    visit_id=visit_id,
+                    task_id=ref["task_id"] if ref else None,
+                    version=ref["version"] if ref else None,
+                    request_id=uuid4(),
+                ),
+                resolve,
+            )
+            if isinstance(result, Response):
+                raise Interrupted(result)
+            call.draft = result
+
+        if digit in ("*", "0") or (call.stage == "confirm" and digit == "1"):
+            abandon(call, resolve)
+        call.sequence += 1
+        call.key(digit, db, send)
+
+    # The optional carrier process uses these same operations. Its credential
+    # resolver is never accepted from an HTTP request.
+    app.state.advance_call = advance
+    app.state.end_call = abandon
+
+    @app.post("/api/phone/entry")
+    def enter(body: Entry, r: Request):
+        from .line import Incoming
+
+        try:
+            call = find(r, body)
+            with call.lock:
+                if (
+                    not isinstance(call, Incoming)
+                    or call.sequence != body.sequence
+                    or call.until < monotonic()
+                    or call.width != len(body.digits)
+                ):
+                    return fail(409, "changed")
+                advance(call, body.digits, lambda c: patient(c, r))
+                return call.render()
+        except Interrupted as exc:
+            return exc.response
 
     @app.post("/api/phone/key")
     def press(body: Press, r: Request):
@@ -513,33 +576,7 @@ def install(app, db, patient, key, fail, converse, Turn):
                 if call.sequence != body.sequence or call.until < monotonic():
                     return fail(409, "changed")
 
-                def send(action, text, visit_id=None):
-                    # Route through the same version, permission and post-write
-                    # receipt checks as the voice assistant. Never accept client
-                    # supplied task IDs, confirmations, visit IDs or prompt text.
-                    ref = call.draft if action == "send" else None
-                    result = converse(
-                        Turn(
-                            action=action,
-                            text=text,
-                            mode=call.lang,
-                            visit_id=visit_id,
-                            task_id=ref["task_id"] if ref else None,
-                            version=ref["version"] if ref else None,
-                            request_id=uuid4(),
-                        ),
-                        r,
-                    )
-                    if isinstance(result, Response):
-                        raise Interrupted(result)
-                    call.draft = result
-
-                if body.digit in ("*", "0") or (
-                    call.stage == "confirm" and body.digit == "1"
-                ):
-                    abandon(call, r)
-                call.sequence += 1
-                call.key(body.digit, db, send)
+                advance(call, body.digit, lambda c: patient(c, r))
                 return call.render()
         except Interrupted as exc:
             return exc.response
@@ -554,7 +591,7 @@ def install(app, db, patient, key, fail, converse, Turn):
             call.until = 0
             with guard:
                 calls.pop(call.id, None)
-            abandon(call, r)
+            abandon(call, lambda c: patient(c, r))
         return {"ended": True}
 
     @app.post("/api/phone/speak")
@@ -566,7 +603,8 @@ def install(app, db, patient, key, fail, converse, Turn):
         with call.lock:
             if call.sequence != body.sequence or call.until < monotonic():
                 return fail(409, "changed")
-            text, lang = call.spoken(), call.lang
+            text = call.spoken()
+            lang = "hi" if call.stage == "language" else call.lang
             public = call.stage == "menu"
         try:
             synth = menu_audio if public else speech.speak_answer

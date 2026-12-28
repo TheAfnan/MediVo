@@ -202,15 +202,19 @@ def install(
 
     @app.post("/api/voice/turn")
     def converse(body: Turn, r: Request):
+        return run_turn(body, lambda c: patient(c, r))
+
+    def run_turn(body, resolve):
+        """Both entry points must recheck their own credential under the patient lock."""
         with db.connect() as c:
-            p = patient(c, r)
+            p = resolve(c)
             if not p:
                 return fail(401, "signed_out")
             if db.throttled(c, p["lookup"], "intake_turn", 60, "1 minute"):
                 return fail(429, "slow")
             uid = p["id"]
             recovery.lock(c, uid)
-            if not patient(c, r):
+            if not resolve(c):
                 return fail(401, "signed_out")
             c.execute("DELETE FROM intake WHERE updated<=now()-interval '30 minutes'")
             c.execute(
@@ -489,13 +493,13 @@ def install(
                 # Persist the ledger and checkpoint atomically. Verify through a
                 # separate read transaction, including on a retried request.
                 c.commit()
-                if not patient(c, r):
+                if not resolve(c):
                     return fail(401, "signed_out")
             return output(c, uid, False)
 
     from . import phone
 
-    phone.install(app, db, patient, key, fail, converse, Turn)
+    phone.install(app, db, patient, key, fail, run_turn, Turn)
 
     @app.post("/api/voice/transcribe")
     async def listen(r: Request, mode: Locale = "auto"):

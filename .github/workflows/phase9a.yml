@@ -1,7 +1,7 @@
-name: Medivo keypad integration
+name: Medivo keypad and incoming calls
 on:
   push:
-    branches: [phase-9a]
+    branches: [phase-9a, phase-9b]
   workflow_dispatch: {}
 permissions:
   contents: read
@@ -35,7 +35,7 @@ jobs:
       - name: Test all backend workflows
         run: .venv/bin/python -m pytest -q tests
       - name: Test keypad in Chromium
-        run: bash tests/release_browser.sh phone-browser
+        run: bash tests/release_browser.sh phone-browser line-browser
       - name: Test private preview entry and origin boundaries
         env:
           CODESPACES: "true"
@@ -47,13 +47,15 @@ jobs:
         run: |
           .venv/bin/python -m server.download_models --prompts-only
           .venv/bin/python -m server.download_models --prompts-only --verify
-          PHONE_AUDIO=1 bash tests/release_browser.sh phone-browser
+          PHONE_AUDIO=1 bash tests/release_browser.sh phone-browser line-browser
       - name: Collect synthetic keypad screenshots
         if: always()
         uses: actions/upload-artifact@v6
         with:
           name: Medivo-keypad-screens
-          path: .release/phone-*.png
+          path: |
+            .release/phone-*.png
+            .release/line-*.png
           include-hidden-files: true
           retention-days: 7
       - name: Package source and built client
@@ -66,7 +68,7 @@ jobs:
           test ! -e .runtime && test ! -e .venv && test ! -e .models
       - uses: actions/upload-artifact@v6
         with:
-          name: Medivo-Phase-9A
+          name: Medivo-Phase-9B
           path: ${{ runner.temp }}/package/
           include-hidden-files: true
           retention-days: 14

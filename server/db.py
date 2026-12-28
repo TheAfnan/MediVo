@@ -87,7 +87,7 @@ class Store:
                     c.execute("INSERT INTO migration VALUES(%s)", (p.name,))
             if reset:
                 c.execute(
-                    "TRUNCATE reminder_inbox,follow_receipts,followups,call_returns,time_checks,swap_requests,swap_pairs,appointment_changes,clinic_days,clinic_calendar,task_steps,clinic_sources,demo_conditions,intake,review_cases,staff_sessions,history,visits,sessions,challenges,audit,people RESTART IDENTITY"
+                    "TRUNCATE line_access,reminder_inbox,follow_receipts,followups,call_returns,time_checks,swap_requests,swap_pairs,appointment_changes,clinic_days,clinic_calendar,task_steps,clinic_sources,demo_conditions,intake,review_cases,staff_sessions,history,visits,sessions,challenges,audit,people RESTART IDENTITY"
                 )
                 from .catalog import seed_catalog
 

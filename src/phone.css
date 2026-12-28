@@ -482,6 +482,7 @@
 .phNote svg {
   flex-shrink: 0;
 }
+.lineLink,
 .phoneLink {
   display: inline-flex;
   align-items: center;
@@ -492,6 +493,7 @@
   font-size: 15px;
   min-height: 42px;
 }
+.lineLink:hover,
 .phoneLink:hover {
   text-decoration: underline;
 }
@@ -594,6 +596,7 @@
   .phDivider {
     display: none;
   }
+  .lineLink,
   .phoneLink {
     font-size: 14px;
   }
@@ -601,5 +604,84 @@
 @media (prefers-reduced-motion: reduce) {
   .handset button {
     transition: none;
+  }
+}
+.lineEntry {
+  margin: 20px 0;
+}
+.lineHint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  color: #145a55;
+  background: #dff2ed;
+  font-size: 15px;
+}
+.lineHint b {
+  margin-left: 8px;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+.lineDigits {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 28px auto;
+}
+.lineDigits span {
+  background: white;
+  color: var(--navy);
+  border: 1px solid #b9cede;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  width: min(12vw, 54px);
+  height: 60px;
+  font-size: 24px;
+  font-weight: 650;
+}
+.lineDigits .lineNext {
+  border: 2px solid #147365;
+  box-shadow: 0 0 0 3px #def2ec;
+}
+.linePad {
+  display: none;
+}
+@media (max-width: 760px) {
+  .lineHint {
+    padding: 10px;
+    font-size: 13px;
+  }
+  .lineHint b {
+    margin-left: 4px;
+    font-size: 16px;
+  }
+  .lineDigits {
+    gap: 6px;
+    margin: 16px auto;
+  }
+  .lineDigits span {
+    height: 46px;
+    font-size: 20px;
+  }
+  .linePad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .linePad button {
+    background: white;
+    border: 1px solid #c7d5e2;
+    border-radius: 10px;
+    height: 45px;
+    font-size: 20px;
+    font-weight: 650;
+  }
+  .linePad button:disabled {
+    visibility: hidden;
   }
 }

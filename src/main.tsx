@@ -275,7 +275,7 @@ function App() {
         ? t("Staff review", "स्टाफ़ समीक्षा")
         : inbox
           ? t("Test inbox", "टेस्ट इनबॉक्स")
-          : location.pathname === "/phone"
+          : ["/phone", "/line"].includes(location.pathname)
             ? t("Keypad simulator", "कीपैड सिम्युलेटर")
             : t("Patient portal", "मरीज़ पोर्टल"));
   }, [lang]);
@@ -304,7 +304,11 @@ function App() {
       </main>
     );
   if (stage === "inbox") return staff ? <Staff /> : <TestInbox />;
-  if (stage === "account" && account && location.pathname === "/phone")
+  if (
+    stage === "account" &&
+    account &&
+    ["/phone", "/line"].includes(location.pathname)
+  )
     return <PhoneSimulator patient={account.patient} expire={expire} />;
   if (stage === "account" && account)
     return (

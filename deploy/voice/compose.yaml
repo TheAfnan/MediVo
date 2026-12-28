@@ -1,0 +1,35 @@
+name: medivo-voice
+services:
+  gateway:
+    build:
+      context: ../..
+      dockerfile: deploy/voice/Dockerfile
+    environment:
+      MEDIVO_VOICE_ORIGIN: https://${MEDIVO_VOICE_DOMAIN:?Set a DNS hostname}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:?Set account SID}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:?Set provider auth token}
+      MEDIVO_VOICE_NUMBER: ${MEDIVO_VOICE_NUMBER:?Set incoming number}
+    volumes:
+      - calendar:/app/.runtime
+    restart: unless-stopped
+    stop_grace_period: 45s
+    init: true
+  tls:
+    image: caddy:2-alpine
+    environment:
+      MEDIVO_VOICE_DOMAIN: ${MEDIVO_VOICE_DOMAIN:?Set a DNS hostname}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - config:/config
+    depends_on:
+      gateway:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  calendar:
+  certificates:
+  config:

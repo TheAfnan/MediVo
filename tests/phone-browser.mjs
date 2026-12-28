@@ -1,40 +1,8 @@
 // Uses disposable test database only, started by tests/release_browser.sh.
-import fs from "node:fs";
-import { chromium, request } from "playwright";
+import { login, root } from "./phone-fixture.mjs";
+import { chromium } from "playwright";
 import assert from "node:assert/strict";
-const root = "http://127.0.0.1:3101";
-const headers = { origin: root, "x-medivo": "1" };
 const errors = [];
-const readPin = (name) =>
-  fs.readFileSync(".test-browser/" + name + "-pin.txt", "utf8").trim();
-const login = async (code) => {
-  const operator = await request.newContext({
-    baseURL: root,
-    extraHTTPHeaders: headers,
-  });
-  const patient = await request.newContext({
-    baseURL: root,
-    extraHTTPHeaders: headers,
-  });
-  assert.ok(
-    (
-      await operator.post("/api/inbox/unlock", {
-        data: { pin: readPin("inbox") },
-      })
-    ).ok(),
-  );
-  assert.ok(
-    (await patient.post("/api/code", { data: { patient: code } })).ok(),
-  );
-  const row = (await (await operator.get("/api/inbox")).json()).find(
-    (v) => v.patient === code,
-  );
-  assert.ok(
-    (await patient.post("/api/verify", { data: { code: row.code } })).ok(),
-  );
-  await operator.post("/api/inbox/lock", { data: {} });
-  return patient;
-};
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
 });

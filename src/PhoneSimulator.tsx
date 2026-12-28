@@ -32,6 +32,8 @@ type Screen = {
   title: string;
   detail: string;
   options: Record<string, string>;
+  verified?: boolean;
+  practice?: string;
 };
 const keys = "123456789*0#";
 const letters = [
@@ -101,15 +103,27 @@ export function PhoneSimulator({
   const soundEnabled = useRef(true);
   const flash = useRef(0);
   const pressRef = useRef<(k: string) => void>(() => {});
+  const line = location.pathname === "/line";
+  const [entered, setEntered] = useState("");
+  const width =
+    screen?.stage === "member" ? 4 : screen?.stage === "pin" ? 6 : 0;
   const active = !!screen;
   const atMenu = !screen || screen.stage === "menu";
-  const menu = screen?.options ?? {
-    "1": t("Book an appointment", "मुलाकात बुक करें"),
-    "2": t("Check appointments", "अपनी मुलाकातें सुनें"),
-    "3": t("Reschedule a visit", "समय बदलें"),
-    "4": t("Cancel a visit", "मुलाकात रद्द करें"),
-    "5": t("Clinic & directions", "क्लिनिक का पता और निर्देश"),
-  };
+  const menu =
+    screen?.options ??
+    (line
+      ? {
+          "1": "हिन्दी",
+          "2": "English",
+          "3": "Hinglish",
+        }
+      : {
+          "1": t("Book an appointment", "मुलाकात बुक करें"),
+          "2": t("Check appointments", "अपनी मुलाकातें सुनें"),
+          "3": t("Reschedule a visit", "समय बदलें"),
+          "4": t("Cancel a visit", "मुलाकात रद्द करें"),
+          "5": t("Clinic & directions", "क्लिनिक का पता और निर्देश"),
+        });
   function unlock() {
     if (!soundEnabled.current) return;
     try {
@@ -184,6 +198,7 @@ export function PhoneSimulator({
     stop();
     current.current = null;
     if (s) release(s);
+    setEntered("");
     setScreen(null);
     setNotice("");
     setEnded(true);
@@ -214,19 +229,38 @@ export function PhoneSimulator({
       return;
     }
     unlock();
+    if (k === "repeat" && screen) {
+      if (!soundEnabled.current) toggle();
+      else void speak(screen);
+      return;
+    }
     if (keys.includes(k)) {
       setLast(k);
       window.clearTimeout(flash.current);
       flash.current = window.setTimeout(() => setLast(""), 190);
       if (context.current && soundEnabled.current) tone(context.current, k);
     }
-    if (k === "8" && !active) {
+    let digits = "";
+    if (width && /^[0-9]$/.test(k)) {
+      digits = entered + k;
+      stop();
+      setNotice("");
+      if (digits.length < width) {
+        setEntered(digits);
+        return;
+      }
+      setEntered("");
+    } else if (width && k === "*" && entered) {
+      setEntered(entered.slice(0, -1));
+      return;
+    }
+    if (k === "8" && !active && !line) {
       const l = phoneLang === "en" ? "hi" : phoneLang === "hi" ? "mix" : "en";
       setPhoneLang(l);
       setLang(l === "en" ? "en" : "hi");
       return;
     }
-    if (k === "9" && screen) {
+    if (k === "9" && screen && !width) {
       setNotice("");
       if (!soundEnabled.current) toggle();
       else void speak(screen);
@@ -234,9 +268,10 @@ export function PhoneSimulator({
     }
     if (k === "call" && screen) return;
     if (
+      !digits &&
       !Object.hasOwn(menu, k) &&
-      k !== "0" &&
-      !(atMenu && k === "8") &&
+      !(k === "0" && (!line || screen?.verified)) &&
+      !(atMenu && (!line || active) && k === "8") &&
       !(active && k === "*") &&
       !(k === "call" || (!active && k === "9"))
     ) {
@@ -251,7 +286,10 @@ export function PhoneSimulator({
     try {
       let next = current.current;
       if (!next) {
-        next = await api<Screen>("phone/dial", { lang: phoneLang });
+        next = await api<Screen>("phone/dial", {
+          lang: phoneLang,
+          channel: line ? "line" : "simulator",
+        });
         if (serial.current !== n) {
           release(next);
           return;
@@ -260,7 +298,9 @@ export function PhoneSimulator({
         setSeconds(0);
         setEnded(false);
       }
-      if (k !== "call" && k !== "9") {
+      if (digits) {
+        next = await api<Screen>("phone/entry", { ...refFor(next), digits });
+      } else if (k !== "call" && k !== "9") {
         next = await api<Screen>("phone/key", { ...refFor(next), digit: k });
       }
       if (serial.current !== n) return;
@@ -276,6 +316,7 @@ export function PhoneSimulator({
       const error = (e as Error).message;
       if (current.current) release(current.current);
       current.current = null;
+      setEntered("");
       setScreen(null);
       setEnded(true);
       if (error === "signed_out") {
@@ -364,10 +405,15 @@ export function PhoneSimulator({
       : t("Call Medivo", "मेडिवो को कॉल करें"));
   const detail =
     screen?.detail ??
-    t(
-      "Press the green call key or choose a number to begin.",
-      "हरा कॉल बटन दबाएँ या नीचे कोई विकल्प चुनें।",
-    );
+    (line
+      ? t(
+          "Try the phone menu. Choose a language to start.",
+          "फ़ोन मेनू आज़माएँ। शुरू करने के लिए भाषा चुनें।",
+        )
+      : t(
+          "Press the green call key or choose a number to begin.",
+          "हरा कॉल बटन दबाएँ या नीचे कोई विकल्प चुनें।",
+        ));
   const voiceStatus =
     audio === "failed"
       ? t("Audio unavailable · press 9 to retry", "आवाज़ उपलब्ध नहीं · 9 दबाएँ")
@@ -445,7 +491,7 @@ export function PhoneSimulator({
                 aria-label={t("Repeat prompt", "फिर से सुनें")}
                 title={t("Repeat", "दोहराएँ")}
                 disabled={busy}
-                onClick={() => press("9")}
+                onClick={() => press(width ? "repeat" : "9")}
               >
                 <RotateCcw size={17} />
               </button>
@@ -489,7 +535,9 @@ export function PhoneSimulator({
               <span className={active ? "phLamp lit" : "phLamp"} />
               {active
                 ? t("Connected", "कनेक्टेड")
-                : t("Keypad simulator", "कीपैड सिम्युलेटर")}
+                : line
+                  ? t("Phone line preview", "फ़ोन लाइन का डेमो")
+                  : t("Keypad simulator", "कीपैड सिम्युलेटर")}
               {phoneLang === "mix" ? " · Hinglish" : ""}
             </span>
             <button
@@ -516,16 +564,62 @@ export function PhoneSimulator({
               </p>
             )}
           </div>
-          {active && !Object.keys(menu).length && (
-            <button
-              disabled={busy}
-              className="phReturn"
-              onClick={() => press("*")}
-            >
-              <ArrowLeft size={17} />
-              {t("Back", "पीछे जाएँ")}
-            </button>
+          {width > 0 && (
+            <div className="lineEntry">
+              <div className="lineHint">
+                <span>{t("Practice card", "डेमो कार्ड")}</span>
+                <span>
+                  {width === 4
+                    ? t("Patient ID", "मरीज़ आईडी")
+                    : t("Demo PIN", "डेमो पिन")}{" "}
+                  <b data-practice="true">
+                    {width === 4 ? patient.code.slice(-4) : screen?.practice}
+                  </b>
+                </span>
+              </div>
+              <div
+                className="lineDigits"
+                role="status"
+                aria-label={t(
+                  entered.length + " digits entered",
+                  entered.length + " अंक डाले गए",
+                )}
+              >
+                {Array.from({ length: width }, (_, i) => (
+                  <span
+                    className={i === entered.length ? "lineNext" : ""}
+                    key={i}
+                  >
+                    {entered[i] ? (width === 6 ? "●" : entered[i]) : " "}
+                  </span>
+                ))}
+              </div>
+              <div className="linePad">
+                {Array.from(keys, (k) => (
+                  <button
+                    key={k}
+                    disabled={busy || k === "#"}
+                    onClick={() => press(k)}
+                  >
+                    {k === "*" ? "⌫" : k}
+                  </button>
+                ))}
+              </div>
+            </div>
           )}
+          {active &&
+            !width &&
+            !Object.keys(menu).length &&
+            screen.stage !== "closed" && (
+              <button
+                disabled={busy}
+                className="phReturn"
+                onClick={() => press("*")}
+              >
+                <ArrowLeft size={17} />
+                {t("Back", "पीछे जाएँ")}
+              </button>
+            )}
           <div className="phList">
             {Object.entries(menu).map(([k, label]) => (
               <button
@@ -542,7 +636,8 @@ export function PhoneSimulator({
             ))}
           </div>
           <div className="phShortcuts">
-            {atMenu ? (
+            {line &&
+            (!screen || screen.stage === "language") ? null : atMenu ? (
               <button disabled={busy} onClick={() => press("8")}>
                 <b>8</b>
                 {phoneLang === "en"
@@ -557,14 +652,19 @@ export function PhoneSimulator({
                 {t("Back", "पीछे")}
               </button>
             )}
-            <button disabled={busy} onClick={() => press("9")}>
-              <b>9</b>
+            <button
+              disabled={busy}
+              onClick={() => press(width ? "repeat" : "9")}
+            >
+              {!width && <b>9</b>}
               {t("Repeat", "दोहराएँ")}
             </button>
-            <button disabled={busy} onClick={() => press("0")}>
-              <b>0</b>
-              {t("Staff help", "स्टाफ़")}
-            </button>
+            {(!line || screen?.verified) && (
+              <button disabled={busy} onClick={() => press("0")}>
+                <b>0</b>
+                {t("Staff help", "स्टाफ़")}
+              </button>
+            )}
           </div>
           <button
             className={"phCallAction" + (active ? " connected" : "")}
@@ -580,10 +680,15 @@ export function PhoneSimulator({
           </button>
           <p className="phNote">
             <Headphones size={15} />
-            {t(
-              "Simulated call · Uses your demo appointments",
-              "डेमो कॉल · डेमो मुलाकातों से जुड़ा है",
-            )}
+            {line
+              ? t(
+                  "Practice call · No phone charges",
+                  "डेमो कॉल · कोई फ़ोन शुल्क नहीं",
+                )
+              : t(
+                  "Simulated call · Uses your demo appointments",
+                  "डेमो कॉल · डेमो मुलाकातों से जुड़ा है",
+                )}
           </p>
         </section>
       </main>

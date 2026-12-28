@@ -93,7 +93,7 @@ def make_app(db: Store, port=3000, *, rehearsal=False):
         parents = (
             preview_parents
             if in_preview
-            and r.url.path in ("/", "/index.html", "/meera", "/pickup", "/phone")
+            and r.url.path in ("/", "/index.html", "/meera", "/pickup", "/phone", "/line")
             and response.status_code == 200
             else "'none'"
         )
@@ -483,6 +483,7 @@ def make_app(db: Store, port=3000, *, rehearsal=False):
 
     install(app, db, patient, key, client, cookie, fail, Unlock, rehearsal=rehearsal)
 
+    @app.get("/line")
     @app.get("/phone")
     @app.get("/pickup")
     @app.get("/staff")

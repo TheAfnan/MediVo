@@ -1,0 +1,6 @@
+{$MEDIVO_VOICE_DOMAIN} {
+    request_body {
+        max_size 16KB
+    }
+    reverse_proxy gateway:3109
+}

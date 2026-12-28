@@ -45,7 +45,7 @@ def test_f1_repeatable_migration_and_fixtures(db, patient):
     with db.connect() as c:
         assert c.execute("select * from visits order by id").fetchall() == first
         assert c.execute("select count(*) as n from people").fetchone()["n"] == 6
-        assert c.execute("select count(*) as n from migration").fetchone()["n"] == 9
+        assert c.execute("select count(*) as n from migration").fetchone()["n"] == 10
         assert c.execute("show listen_addresses").fetchone()["listen_addresses"] == ""
         assert len(first) == 5
         times = {db.visit_data(v)["starts"][11:16]: v["clinician"] for v in first}
