@@ -16,9 +16,9 @@ int main(int argc, char **argv) {
     cp.flash_attn = n > 160000;
     auto *ctx = whisper_init_from_file_with_params_no_state(argv[1], cp);
     if (!ctx) return 3;
-    // One encoder step per 20 ms, plus three seconds of right padding.
+    // One encoder step per 20 ms, plus 1.3 s for the final syllables.
     auto &capacity = ctx->model.hparams.n_audio_ctx;
-    capacity = std::min(capacity, (n+319)/320 + 150);
+    capacity = std::min(capacity, (n+319)/320 + 65);
     ctx->state = whisper_init_state(ctx);
     if (!ctx->state) return 4;
 

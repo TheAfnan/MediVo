@@ -26,7 +26,7 @@ import { TimeCheck, type Repeat, type AnswerTime } from "./TimeCheck";
 import { Swap, type SwapAnswer } from "./Swap";
 import { Schedule, type ScheduleAnswer, type Start } from "./Schedule";
 import { api, useLocale, Busy, useError, notifyTabs } from "./shared";
-import { AudioDesk, limit, soundRequest } from "./voiceAudio";
+import { AudioDesk, limit, localVoice, soundRequest } from "./voiceAudio";
 import "./assistant.css";
 import { Clinic, Activity, type Answer } from "./Clinic";
 import "./clinic.css";
@@ -388,6 +388,8 @@ export function Assistant({
   }
   useEffect(() => {
     alive.current = true;
+    // Chrome can populate the list asynchronously after the first lookup.
+    if (hosted) localVoice(lang);
     // An opaque flag only. A return always clears this patient session before accessing any data.
     portalStorage.setItem("mv-call", "active");
     const hideCall = () => {
@@ -551,22 +553,41 @@ export function Assistant({
     const timeout = setTimeout(() => ctrl.abort(), 45000);
     try {
       await desk.unlock();
-      const r = await soundRequest(
-        "speak",
-        {
-          reply: v.reply,
-          ...(v.answer?.kind === "swap"
-            ? {
-                swap_stage: (v.answer as SwapAnswer).stage,
-                swap_token: (v.answer as SwapAnswer).token,
-              }
-            : {}),
-          lang: v.lang,
-          task_id: v.task_id,
-          version: v.version,
-        },
-        ctrl.signal,
-      );
+      const request = (local = false) =>
+        soundRequest(
+          "speak",
+          {
+            reply: v.reply,
+            ...(v.answer?.kind === "swap"
+              ? {
+                  swap_stage: (v.answer as SwapAnswer).stage,
+                  swap_token: (v.answer as SwapAnswer).token,
+                }
+              : {}),
+            lang: v.lang,
+            task_id: v.task_id,
+            version: v.version,
+          },
+          ctrl.signal,
+          local,
+        );
+      const voice = hosted && localVoice(v.lang);
+      let r = await request(!!voice);
+      if (
+        voice &&
+        r.headers.get("content-type")?.includes("application/json")
+      ) {
+        const { message } = await r.json();
+        if (n !== track.current || ctrl.signal.aborted) return;
+        const spoken = await desk.readText(voice, message);
+        if (n !== track.current) return;
+        if (spoken) {
+          setPlaying(false);
+          return;
+        }
+        // Revalidate the task if device speech could not start.
+        r = await request();
+      }
       const data = await r.arrayBuffer();
       if (n !== track.current) return;
       await desk.play(

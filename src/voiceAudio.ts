@@ -35,7 +35,65 @@ export const pcm = (data: Float32Array, rate: number) => {
   }
   return new Blob([buf], { type: "audio/wav" });
 };
+// Only use an installed, local voice. A network TTS voice could send
+// appointment details to an additional provider without the user's consent.
+export function localVoice(lang: string) {
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+  const language = lang === "en" ? "en" : "hi";
+  try {
+    const voices = window.speechSynthesis
+      .getVoices()
+      .filter(
+        (v) =>
+          v.localService === true &&
+          v.lang.toLowerCase().split(/[-_]/)[0] === language,
+      );
+    return (
+      voices.find(
+        (v) => v.lang.toLowerCase().replace("_", "-") === language + "-in",
+      ) ?? voices[0]
+    );
+  } catch {
+    return;
+  }
+}
 export class AudioDesk {
+  private cancelVoice: (() => void) | null = null;
+  async readText(voice: SpeechSynthesisVoice, text: string): Promise<boolean> {
+    this.stopSound();
+    return new Promise((resolve) => {
+      const synth = window.speechSynthesis;
+      const item = new SpeechSynthesisUtterance(text);
+      item.voice = voice;
+      item.lang = voice.lang;
+      let started = false;
+      let settled = false;
+      const finish = (ok: boolean, cancel = false) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        this.cancelVoice = null;
+        item.onstart = item.onend = item.onerror = null;
+        if (cancel) synth.cancel();
+        resolve(ok);
+      };
+      // Some browsers list voices that cannot actually start on this device.
+      let timer = setTimeout(() => finish(false, true), 3000);
+      this.cancelVoice = () => finish(true, true);
+      item.onstart = () => {
+        started = true;
+        clearTimeout(timer);
+        timer = setTimeout(() => finish(true, true), 90000);
+      };
+      item.onend = () => finish(true);
+      item.onerror = () => finish(started);
+      try {
+        synth.speak(item);
+      } catch {
+        finish(false);
+      }
+    });
+  }
   ctx: AudioContext | null = null;
   playing: AudioBufferSourceNode | null = null;
   recording: MediaStream | null = null;
@@ -51,6 +109,7 @@ export class AudioDesk {
     return this.ctx;
   }
   stopSound() {
+    this.cancelVoice?.();
     if (this.playing) {
       this.playing.onended = null;
       this.playing.stop();
@@ -210,6 +269,7 @@ export async function soundRequest(
   url: string,
   body: Blob | object,
   signal: AbortSignal,
+  localPlayback = false,
 ) {
   const response = await fetch("/api/voice/" + url, {
     method: "POST",
@@ -218,6 +278,7 @@ export async function soundRequest(
     headers: {
       "content-type": body instanceof Blob ? "audio/wav" : "application/json",
       ...requestHeaders,
+      ...(localPlayback ? { accept: "application/json" } : {}),
     },
     body: body instanceof Blob ? body : JSON.stringify(body),
     signal,

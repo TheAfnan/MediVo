@@ -14,7 +14,7 @@ from .intake import language
 # reliably releases all native allocations. Neither child writes user audio.
 _gate = threading.Lock()
 EN_HINT = "Eye scan, appointment, clinic, review, doctor, morning, reschedule."
-HI_HINT = "स्कैन, रिव्यू, आई क्लिनिक।"
+HI_HINT = "स्कैन, रिव्यू, आई क्लिनिक, रिमाइंडर।"
 
 
 def run(args, data, timeout):
@@ -58,19 +58,26 @@ def caption(output, mode):
     # domain terms. Never insert names, dates, times or consent words.
     text = re.sub(r"(?<![अ-ह])(?:क्|श्)?स्कैन(?=\s|$)|श्कैन(?=\s|$)", "स्कैन", text)
     text = re.sub(
-        r"(?<![अ-ह])(?:आईखो|आएखो|आखो|आंखो)[ंँ]?(?=\s+(?:का|के|की|स्कैन))", "आँखों", text
+        r"(?<![अ-ह])(?:आईखो|आएखो|आखो|आंखो)[ंँ]?(?=\s+(?:का|के|की|कि|स्कैन))", "आँखों", text
     )
     text = re.sub(
-        r"(?<![अ-ह])(?:आ[इईए]ट?|आएख) (?:ट्लिनिक|लिनिक|किलिनिक)", "आई क्लिनिक", text
+        r"(?<![अ-ह])(?:आ[इईए][टक]?|आएख) (?:ट्लिनिक|तलिनिक|लिनिक|किलिनिक)(?=\s|$|[।?!,])",
+        "आई क्लिनिक",
+        text,
     )
     text = re.sub(r"(?<![अ-ह])(?:रेव्यू|रीव्यू|रिव)(?=\s|$)", "रिव्यू", text)
+    # Hindi ASR may repeat nasal/vowel signs in the loanword "reminder".
+    text = re.sub(
+        r"(?<!\S)र[िी]म[ाआइैंँ]{1,7}(?:न्)?[डदट]र(?=\s|$|[।?!,])", "रिमाइंडर", text
+    )
     text = (
         text.replace("विबाग", "विभाग")
         .replace("मुला कात", "मुलाकात")
         .replace("शिब्ट", "शिफ्ट")
-        .replace("रिमाइंटर", "रिमाइंडर")
         .replace("बूक", "बुक")
     )
+    text = re.sub(r"(?<!\S)गन्ता(?=\s|$)", "घंटा", text)
+    text = re.sub(r"(?<!\S)मुजे(?=\s|$)", "मुझे", text)
     out = language(text)
     if out == "en" and code == "hi" and not re.search("[a-zA-Z]", text):
         out = "hi"
@@ -79,6 +86,19 @@ def caption(output, mode):
         "language": out if mode == "auto" else mode,
         "uncertain": True,
     }
+
+
+def trim_quiet_edges(audio):
+    # Keep a 400ms margin around even weak sounds. Leave internal pauses
+    # untouched so that a brief "no" or "मत" cannot be spliced out.
+    import numpy as np
+
+    active = np.flatnonzero(np.abs(audio) > 0.001)
+    if not active.size:
+        return audio
+    start = max(0, int(active[0]) - 6400)
+    end = min(len(audio), int(active[-1]) + 6401)
+    return audio[start:end] if len(audio) - (end - start) >= 8000 else audio
 
 
 def transcribe(audio, mode):
@@ -91,7 +111,7 @@ def transcribe(audio, mode):
             EN_HINT,
             HI_HINT,
         ],
-        audio.tobytes(),
+        trim_quiet_edges(audio).tobytes(),
         80,
     )
     if result.returncode == 9:

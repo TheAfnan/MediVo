@@ -103,8 +103,91 @@ async function provider() {
   );
   await p.close();
 }
+async function device() {
+  const p = await open(true);
+  await p.evaluate(() => {
+    window.played = [];
+    window.stops = 0;
+    window.SpeechSynthesisUtterance = class {
+      constructor(text) {
+        this.text = text;
+      }
+    };
+    Object.defineProperty(window, "speechSynthesis", {
+      configurable: true,
+      value: {
+        getVoices: () => [
+          { lang: "hi-IN", localService: false },
+          { lang: "en-US", localService: true },
+          { lang: "en-IN", localService: true },
+          { lang: "hi-IN", localService: true },
+        ],
+        speak: (item) => {
+          window.played.push([
+            item.voice.lang,
+            item.voice.localService,
+            item.text,
+          ]);
+          if (window.voiceFails) item.onerror();
+          else item.onstart();
+        },
+        cancel: () => window.stops++,
+      },
+    });
+  });
+  const phrases = [
+    ["hi", "आँखों का विभाग कहाँ है", "hi-IN"],
+    ["mix", "Eye clinic kaha hai", "hi-IN"],
+    ["en", "Where is the eye clinic?", "en-IN"],
+  ];
+  for (const [index, [lang, text, locale]] of phrases.entries()) {
+    await p.getByLabel("Speech language").selectOption(lang);
+    await p.locator("#caption").fill(text);
+    const turn = p.waitForResponse((r) => r.url().endsWith("/turn"));
+    const reply = p.waitForResponse((r) => r.url().endsWith("/speak"));
+    const started = Date.now();
+    await p.locator(".send").click();
+    const answer = await (await turn).json();
+    const response = await reply;
+    assert.equal(response.status(), 200);
+    assert.deepEqual(await response.json(), { message: answer.message });
+    await p.waitForFunction((i) => window.played.length > i, index);
+    assert.deepEqual(await p.evaluate(() => window.played.at(-1)), [
+      locale,
+      true,
+      answer.message,
+    ]);
+    console.log(
+      "PASS",
+      lang,
+      "device voice handoff",
+      Date.now() - started,
+      "ms",
+    );
+    await p.getByRole("button", { name: "Stop audio" }).click();
+    assert.equal(await p.evaluate(() => window.stops), index + 1);
+    if (index < phrases.length - 1) {
+      await p.getByRole("button", { name: "New request" }).click();
+      await p.locator(".record:enabled").waitFor();
+    }
+  }
+  await p.evaluate(() => (window.voiceFails = true));
+  const wav = p.waitForResponse(
+    (r) =>
+      r.url().endsWith("/speak") &&
+      r.headers()["content-type"]?.startsWith("audio/wav"),
+  );
+  await p.locator(".playline button").click();
+  assert.equal((await (await wav).body()).subarray(0, 4).toString(), "RIFF");
+  console.log("PASS server audio fallback on device voice failure");
+  await p.close();
+}
 async function audio() {
   const p = await open();
+  // Always exercise the server audio path even on a developer laptop with installed voices.
+  await p.evaluate(() =>
+    Object.defineProperty(window, "speechSynthesis", { value: undefined }),
+  );
   for (const [file, lang, goal, service] of [
     ["in0", "en", "book", "scan"],
     ["clinic1", "hi", "directory", "eye"],
@@ -163,8 +246,10 @@ async function audio() {
   }
 }
 try {
-  if (process.env.TEST_PART !== "audio") await provider();
-  if (process.env.TEST_PART !== "provider") await audio();
+  const part = process.env.TEST_PART;
+  if (!part || part === "provider") await provider();
+  if (!part || part === "device") await device();
+  if (!part || part === "audio") await audio();
   assert.deepEqual(errors, []);
   console.log("PASS no browser model downloads or script errors");
 } finally {

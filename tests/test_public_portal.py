@@ -165,3 +165,50 @@ def test_reviewable_caption(mode, words, expected):
     assert re.findall(r"\d+", data["text"]) == re.findall(r"\d+", words)
     if "mat" in words:
         assert "mat" in data["text"]
+
+
+def test_device_voice_must_be_current(site):
+    p = visitor(site)
+    enter(p, "3010")
+    d = turn(p, "Book an eye scan tomorrow morning")
+    body = {key: d[key] for key in ("task_id", "version", "lang", "reply")}
+
+    def read():
+        return p.post(
+            "/api/voice/speak", json=body, headers={"accept": "application/json"}
+        )
+
+    r = read()
+    assert r.json() == {"message": d["message"]}
+    assert r.headers["cache-control"] == "no-store"
+    turn(p, "No", d)
+    assert read().status_code == 409
+    p.post("/api/logout", json={})
+    assert read().status_code == 401
+
+
+@pytest.mark.parametrize("word", ["रिमाँँआँदर", "रीमाइंडर", "रिमाइंटर"])
+def test_hinglish_reminder_does_not_reschedule(site, word):
+    from server.portal_speech import caption
+
+    p = visitor(site)
+    enter(p, "2086")
+    before = check(p)
+    text = caption(f"hi -0.23 0.03\nरिव्यू से एक गन्ता पहले {word} चाहिए".encode(), "auto")
+    d = turn(p, text["text"])
+    a = answer(d, "offer")
+    assert a["topic"] == "reminder" and a["due"][11:16] == "09:45"
+    assert d["lang"] == "mix" and check(p) == before and not mine(p)
+
+
+def test_only_trims_long_quiet_edges():
+    import numpy as np
+
+    from server.portal_speech import trim_quiet_edges
+
+    clip = np.zeros(160000, dtype="float32")
+    clip[32000] = -0.002
+    clip[127999] = 0.18
+    assert np.array_equal(trim_quiet_edges(clip), clip[25600:134400])
+    short = clip[29000:130000]
+    assert trim_quiet_edges(short) is short

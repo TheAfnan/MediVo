@@ -562,6 +562,10 @@ def install(
                     )
                 ):
                     return fail(409, "changed")
+        # Device playback follows the same session, version and swap guards
+        # as server audio. Return only the current, server-authored response.
+        if current and r.headers.get("accept") == "application/json":
+            return JSONResponse({"message": current["message"]})
         if not current and body.reply not in REPLIES:
             return fail(422, "invalid")
         try:
