@@ -11,7 +11,8 @@ from fastapi import FastAPI, Request, Response
 from starlette.concurrency import run_in_threadpool
 
 from .db import ROOT, Store
-from .gateway import Switchboard, bye, read_form, xml
+from .gateway import bye, read_form, xml
+from .india_audio import ExotelBoard, sample, wav
 from .line import provision
 
 
@@ -91,7 +92,7 @@ def exoml(payload):
 
 def make_trial(db, cfg):
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-    board = Switchboard(db, cfg)
+    board = ExotelBoard(db, cfg)
     provision(db, "MV-1042", demo_pin=cfg.demo_pin())
     headers = {
         "Cache-Control": "no-store",
@@ -130,6 +131,52 @@ def make_trial(db, cfg):
             media_type="text/javascript",
             headers=headers,
         )
+
+    def recording(r, data):
+        if data is None:
+            return Response(status_code=404, headers=headers)
+        size = len(data)
+        meta = {
+            **headers,
+            "Accept-Ranges": "bytes",
+            "Content-Security-Policy": "default-src 'none'; media-src 'self'; frame-ancestors 'none'",
+        }
+        status = 200
+        if r.method == "GET" and (requested := r.headers.get("range")):
+            match = re.fullmatch(r"bytes=([0-9]{0,12})-([0-9]{0,12})", requested)
+            start, end = 0, -1
+            if match and match[1]:
+                start = int(match[1])
+                end = min(size - 1, int(match[2])) if match[2] else size - 1
+            elif match and match[2]:
+                start, end = max(size - int(match[2]), 0), size - 1
+            if start > end:
+                return Response(
+                    status_code=416,
+                    headers={**meta, "Content-Range": f"bytes */{size}"},
+                )
+            status = 206
+            meta["Content-Range"] = f"bytes {start}-{end}/{size}"
+            data = data[start : end + 1]
+        meta["Content-Length"] = str(len(data))
+        return Response(
+            b"" if r.method == "HEAD" else data,
+            status_code=status,
+            media_type="audio/wav",
+            headers=meta,
+        )
+
+    @app.api_route("/media/{token}.wav", methods=["GET", "HEAD"])
+    def media(token: str, r: Request):
+        if r.url.query or not re.fullmatch(r"[a-zA-Z0-9_-]{32}", token):
+            return recording(r, None)
+        return recording(r, board.audio(token))
+
+    @app.api_route("/samples/{lang}.wav", methods=["GET", "HEAD"])
+    def samples(lang: str, r: Request):
+        # A fixed public menu preview only. No session or patient lookup.
+        parts = sample(lang)
+        return recording(r, wav(parts) if parts else None)
 
     @app.post("/voice/{route:path}")
     async def voice(route: str, r: Request):

@@ -1,7 +1,10 @@
 *
 !requirements.txt
 !server/
+server/**
 !server/*.py
+!server/phone_voices/
+!server/phone_voices/*.zip
 !server/migrations/
 !server/migrations/*.sql
 server/__pycache__/

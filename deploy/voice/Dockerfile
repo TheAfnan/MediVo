@@ -2,7 +2,7 @@ FROM python:3.12-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 MEDIVO_LINE_HOST=0.0.0.0
 WORKDIR /app
 COPY requirements.txt /app/
-# Telephone speech is rendered by the carrier. No Whisper or Piper models are needed.
+# Phone-ready WAV phrases are built offline. No speech models on Render.
 RUN pip install --no-cache-dir -c requirements.txt fastapi uvicorn 'psycopg[binary]' pgserver cryptography langgraph twilio \
  && useradd -m -u 10001 medivo \
  && install -d -m 0700 -o medivo -g medivo /app/.runtime

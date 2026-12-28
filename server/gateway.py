@@ -131,6 +131,8 @@ class Session:
     last_request: str = ""
     result: bytes = field(default=b"", repr=False)
     ended: bool = False
+    # Only the Exotel adapter attaches expiring audio to the current turn.
+    media: dict = field(default_factory=dict, repr=False)
 
 
 class Switchboard:
@@ -143,6 +145,9 @@ class Switchboard:
         self.abandon = operations.end_call
         self.sessions = {}
         self.guard = Lock()
+
+    def render(self, session, action, warning):
+        return prompt(session.call, action, warning)
 
     def finish(self, session, failed=False):
         call = session.call
@@ -244,8 +249,8 @@ class Switchboard:
                 session.token = secrets.token_urlsafe(24)
                 session.previous = route
                 session.last_request = digest
-                session.result = prompt(
-                    call, self.cfg.origin + "/voice/step/" + session.token, warning
+                session.result = self.render(
+                    session, self.cfg.origin + "/voice/step/" + session.token, warning
                 )
                 return session.result
             except (Interrupted, psycopg.Error):

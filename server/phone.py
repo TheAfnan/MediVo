@@ -215,7 +215,6 @@ class Call:
         )
 
     def guide(self, db, visit=None):
-        i = int(self.lang != "en")
         try:
             with db.connect() as c:
                 if visit and visit not in cal.future(c, db, self.owner):
@@ -230,6 +229,14 @@ class Call:
                 self.t("Use 0 to request staff help.", "स्टाफ़ की मदद के लिए 0 दबाएँ।"),
             )
             return
+        self.show(
+            "guide",
+            self.visit(visit) if visit else self.t(*location["name"]),
+            self.guide_detail(location, guide),
+        )
+
+    def guide_detail(self, location, guide):
+        i = int(self.lang != "en")
         info = [
             location["clinic"][i],
             location["area"][i],
@@ -239,11 +246,7 @@ class Call:
             ),
             guide["bring"][2 if self.lang == "mix" else i],
         ]
-        self.show(
-            "guide",
-            self.visit(visit) if visit else location["name"][i],
-            ". ".join(info),
-        )
+        return ". ".join(info)
 
     def changed(self):
         self.show(

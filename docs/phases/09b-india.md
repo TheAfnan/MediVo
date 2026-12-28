@@ -12,7 +12,7 @@ Use an **Exotel trial ExoPhone** for the number and a **Render Free** web servic
 2. Check **Incoming → App URL** for **POST**. Medivo uses [Exotel’s synchronous Programmable Voice instructions](https://developer.exotel.com/docs/exoml/programmable-voice). A status callback, a Passthru applet or the asynchronous Legs event endpoint has a different purpose.
 3. If you see only a flow builder, ask Exotel support the following before continuing.
 
-> Can you enable an incoming HTTP POST App URL on my Indian trial ExoPhone at no cost? I need synchronous ExoML responses with Say in Hindi and English and Gather for keypad input including # and *. This is an inbound student prototype with fictional patients. Can my test phone call it during the trial?
+> Can you enable an incoming HTTP POST App URL on my Indian trial ExoPhone at no cost? I need synchronous ExoML responses with Play for HTTPS WAV files, Play nested in Gather for keypad input including # and *, and Say for fallback speech in Hindi and English. This is an inbound student prototype with fictional patients. Can my test phone call it during the trial?
 
 If unavailable, you can test that the number rings with Exotel’s built-in Greeting applet. That only checks the number. The Medivo menu needs the App URL feature.
 
@@ -52,6 +52,22 @@ Dial the trial ExoPhone from the phone entered above. Wait for each prompt.
 For the first three tests, expect to hear the Malviya Nagar clinic. Hang up and call again to test the next language. The caller listens and uses keys. Pronunciation, local call routing and key recognition still need to be checked on the Indian phone network.
 
 If a call ends immediately, verify the service is awake, check the trial balance and make sure the incoming route is set to POST. For a 403 error, check your SID, caller ID and destination, then generate the URL again. The caller must send a visible number. Avoid sharing full webhook logs or screenshots with private fields.
+
+## Medivo voices on the phone
+
+The same Piper voices used by the patient portal speak the call prompts. Priyamvada reads Hindi and Hinglish. Lessac reads English. Exotel downloads [Play](https://developer.exotel.com/docs/exoml/verbs/play) audio over HTTPS as 8 kHz, mono, signed 16-bit PCM WAV. The welcome message and menus play inside Gather. Appointment details play before Gather so that a key cannot skip the confirmation read-back. If the server cannot assemble an exact prompt, it sends the whole original message using carrier Say.
+
+After updating an existing service, keep its private App URL and setup key unchanged. Check the public greeting at `/samples/welcome.wav` and the three welcome menus at `/samples/hi.wav`, `/samples/en.wav` and `/samples/mix.wav`. Those public samples contain no appointment details. Use the private App URL for Exotel. The actual audio URLs are random, stop working on the next step and expire after at most two minutes. Never publish those URLs. Receiving the samples only verifies the server. Call from the configured phone to verify carrier routing and DTMF.
+
+To regenerate the phone clips after a script change, run these commands from the repository root with the pinned dependencies installed.
+
+```sh
+python -m server.download_models --prompts-only
+OPENBLAS_NUM_THREADS=1 python -m deploy.voice.render_calls
+MEDIVO_COLD=1 python -m pytest -q tests/test_india.py tests/test_gateway.py tests/test_phone.py
+```
+
+The offline builder takes the portal calendar and clock recordings and synthesizes new scripts with the same models. It uses a low-pass resampler and leaves headroom for telephone codecs. Add `--rebuild` after updating the speech models or audio processing. The phone server uses the compressed PCM libraries without running model inference. See [third-party voice credits](../../licenses/README.md).
 
 ## Limits and cleanup
 
