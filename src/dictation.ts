@@ -1,51 +1,120 @@
 /// <reference types="vite/client" />
 export const hosted = import.meta.env.MODE === "portal";
 
-let recognizer: Worker | undefined;
-let release: number | undefined;
-function stop() {
-  recognizer?.terminate();
-  recognizer = undefined;
-  window.clearTimeout(release);
+// The browser provider is opt-in only. Never silently switch providers, send
+// intermediate text, or activate a new recording after permission is denied.
+interface Recognition {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  maxAlternatives: number;
+  onstart: (() => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  onresult:
+    | ((event: {
+        results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
+      }) => void)
+    | null;
+  start(): void;
+  abort(): void;
+  stop(): void;
 }
-export async function transcribeBrowser(
-  wav: Blob,
-  mode: string,
+type Constructor = new () => Recognition;
+const api = window as Window & {
+  SpeechRecognition?: Constructor;
+  webkitSpeechRecognition?: Constructor;
+};
+const Engine = api.SpeechRecognition ?? api.webkitSpeechRecognition;
+export const supportsLive = hosted && !!Engine && window.isSecureContext;
+export function liveDictation(
+  lang: "en" | "hi" | "mix",
   signal: AbortSignal,
-  progress: (percentage: number) => void,
+  ready: () => void,
+  update: (text: string) => void,
+  done: (text: string, error?: string) => void,
 ) {
-  // AudioDesk normalizes both inputs to mono PCM16 WAV at 16 kHz.
-  const input = new Int16Array(await wav.arrayBuffer(), 44);
-  signal.throwIfAborted();
-  const pcm = Float32Array.from(input, (s) => s / 32768);
-  const workerPath = "/whisper/dictation.js";
-  window.clearTimeout(release);
-  const worker = (recognizer ??= new Worker(workerPath, { type: "module" }));
-  return new Promise<{
-    text: string;
-    language: "mix" | "hi" | "en";
-    uncertain: boolean;
-  }>((resolve, reject) => {
-    const clear = () => {
-      signal.removeEventListener("abort", abort);
-      worker.onerror = worker.onmessage = worker.onmessageerror = null;
-      release = window.setTimeout(stop, 90000);
-    };
-    function abort() {
-      clear();
-      stop();
-      reject(new Error("speech_down"));
+  if (!Engine) throw new Error("browser_down");
+  const recognition = new Engine();
+  recognition.lang = lang === "en" ? "en-IN" : "hi-IN";
+  recognition.continuous = false;
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
+  let closed = false;
+  let final = "";
+  let timeout: number;
+  const stop = () => {
+    if (closed) return;
+    try {
+      recognition.stop();
+    } catch {
+      finish("browser_down");
+      return;
     }
-    worker.onerror = worker.onmessageerror = abort;
-    signal.addEventListener("abort", abort, { once: true });
-    worker.onmessage = ({ data }) => {
-      if (typeof data.progress === "number") return progress(data.progress);
-      clear();
-      if (data.error) {
-        if (data.error === "speech_down") stop();
-        reject(new Error(data.error));
-      } else resolve(data);
-    };
-    worker.postMessage({ pcm, mode }, [pcm.buffer]);
-  });
+    if (!closed) shorten(5000);
+  };
+  function shorten(delay: number) {
+    clearTimeout(timeout);
+    timeout = window.setTimeout(() => finish("browser_down"), delay);
+  }
+  function abort() {
+    finish("cancelled");
+  }
+  function finish(error?: string) {
+    if (closed) return;
+    closed = true;
+    window.clearTimeout(timeout);
+    signal.removeEventListener("abort", abort);
+    recognition.onstart =
+      recognition.onerror =
+      recognition.onend =
+      recognition.onresult =
+        null;
+    try {
+      recognition.abort();
+    } catch {
+      /* already released by the browser */
+    }
+    if (!signal.aborted)
+      done(final, error || (!final ? "no_words" : undefined));
+  }
+  signal.addEventListener("abort", abort, { once: true });
+  recognition.onstart = () => {
+    clearTimeout(timeout);
+    ready();
+    timeout = window.setTimeout(stop, 25000);
+  };
+  recognition.onerror = ({ error }) =>
+    finish(
+      error === "not-allowed"
+        ? "permission"
+        : error === "no-speech"
+          ? "no_words"
+          : "browser_down",
+    );
+  recognition.onresult = ({ results }) => {
+    if (closed) return;
+    const list = Array.from(results);
+    const text = list
+      .map((x) => x[0].transcript.trim())
+      .join(" ")
+      .trim();
+    if (text.length > 400) {
+      finish("too_long");
+      return;
+    }
+    update(text);
+    if (list.length && list.every((x) => x.isFinal)) {
+      final = text;
+      finish();
+    }
+  };
+  recognition.onend = () => finish();
+  shorten(30000);
+  try {
+    recognition.start();
+  } catch {
+    finish("browser_down");
+  }
+  return stop;
 }

@@ -112,18 +112,7 @@ def make_app(db: Store, port=3000, *, rehearsal=False, public_demo=False):
             }
         )
         if public_demo:
-            csp = response.headers["Content-Security-Policy"]
-            response.headers["Content-Security-Policy"] = csp.replace(
-                "script-src 'self'",
-                "script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:",
-            )
             response.headers["X-Robots-Tag"] = "noindex, nofollow"
-            if (
-                r.url.path.startswith("/whisper/")
-                and response.status_code == 200
-                and not r.url.path.endswith(".js")
-            ):
-                response.headers["Cache-Control"] = "public, max-age=2592000, immutable"
         return response
 
     def cookie(response, r, name, token, ttl):

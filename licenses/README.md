@@ -11,3 +11,5 @@ The source package includes no model weights. The installer downloads and valida
 | Hindi Rohan | [Model card](hi_IN-rohan-medium.card) | Synthetic test audio only |
 
 Review the separate model, software and dataset terms before distribution or commercial use. Priyamvada credits PravalX and the AI4Bharat IndicNLP corpus under CC BY-NC-SA 4.0. The Lessac and Rohan model cards link to the applicable dataset terms. The included voice fixtures contain only scripted administrative questions and requests for referral created for this evaluation.
+
+The hosted portal build uses the [multilingual Whisper small Q5_1 weights](https://huggingface.co/ggerganov/whisper.cpp/tree/5359861c739e955e79d9a303bcbc70fb988958b1) with [whisper.cpp 1.8.2](https://github.com/ggml-org/whisper.cpp/releases/tag/v1.8.2). See the MIT licenses for [Whisper](whisper.txt) and [whisper.cpp](whisper-cpp.txt). The optional live dictation setting uses the browser's own speech service subject to its provider's terms.

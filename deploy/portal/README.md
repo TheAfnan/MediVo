@@ -8,6 +8,16 @@ Open `/` to start as Meera. Use the account menu to switch to Arjun (swap partne
 - `/line` rehearses inbound verification with demo credentials.
 - `/pickup` reads a pass ID from the URL fragment. The PIN is sent separately.
 
-The production build here uses Vite mode `portal`. The multilingual Whisper small ONNX model (onnx-community, OpenAI Whisper, MIT) is checked at build time against `whisper.sha256`. Transformers.js and ONNX Runtime Web process audio on the device, including uploads. Allow roughly 275 MB on first use and enough browser memory for inference. A modern Chrome browser on a laptop is recommended. Speech recognition is fallible. Review the transcript before sending it. The server receives only submitted text and uses the existing Piper voices for replies. See the repository's voice licenses for attribution and usage restrictions.
+## Speech on the free instance
 
-Validate the isolation and consent paths with `python -m pytest tests/test_public_portal.py`. For the regular local app use the root instructions. Its normal sign-in and speech processing are unchanged.
+Build with Vite mode `portal` and the Dockerfile here. Model weights are downloaded and verified at image build time. No client model, WASM runtime, paid API or API key is required.
+
+The default microphone and file upload use the same authenticated route. Medivo processes up to 25 seconds of normalized mono PCM in memory. The native CPU recognizer sizes its buffers to the recording and reuses the language detection pass. Each request has its own process. Recognition and Piper playback share a lock so that the two models never reside in memory together. Only submitted text enters the visit workflow. Review dates, times and the visit type before sending.
+
+Optional **Live dictation** appears in browsers with a speech provider. Select English, Hindi or Hinglish and enable it only if comfortable with the browser provider potentially receiving audio. From Auto, the switch starts in the UI language. English uses en-IN. Hindi and Hinglish use hi-IN. It shows interim words, preserves the previous draft on failure and never silently uploads a failed browser recording. Files always use Medivo's server. Do not use real patient details.
+
+## Checks
+
+Run `python -m pytest tests/test_public_portal.py` for authentication, consent and transcription safeguards. To exercise the actual deployment with Chromium, set `PORTAL_URL` to its HTTPS origin and run `node tests/portal-speech-browser.mjs`. The suite plays a synthetic English phrase through a virtual microphone, uploads synthetic Hindi and Hinglish recordings, checks intents and spoken replies, and fails on attempted model downloads. The optional browser provider is simulated to verify language choice, partial results, cancellation and error handling. A device with a working provider is needed to assess that provider's recognition accuracy.
+
+For the local desktop app use the root instructions. Its regular sign-in and offline recognition are unchanged. The separate Exotel service does not use this image.

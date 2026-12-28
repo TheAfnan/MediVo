@@ -1,4 +1,4 @@
-import { hosted, transcribeBrowser } from "./dictation";
+import { hosted, liveDictation, supportsLive } from "./dictation";
 import { FollowPanel, type FollowAnswer } from "./Follow";
 import { requestHeaders, portalStorage } from "./preview";
 import { useEffect, useRef, useState } from "react";
@@ -207,6 +207,14 @@ function errorText(code: string, t: Ui) {
       "Microphone unavailable. Allow access in your browser, choose Audio file, or type below.",
       "माइक्रोफ़ोन उपलब्ध नहीं है। ब्राउज़र में अनुमति दें, ऑडियो फ़ाइल चुनें या नीचे लिखें।",
     ),
+    browser_down: t(
+      "Live dictation is unavailable. Tap the mic again to use Medivo.",
+      "लाइव डिक्टेशन उपलब्ध नहीं है। मेडिवो के लिए माइक दोबारा दबाएँ।",
+    ),
+    no_words: t(
+      "I couldn't hear the words clearly. Please try again.",
+      "शब्द साफ़ नहीं सुनाई दिए। फिर कोशिश करें।",
+    ),
     speaker_down: t(
       "Audio playback is unavailable. You can still read the reply.",
       "ऑडियो उपलब्ध नहीं है। आप जवाब पढ़ सकते हैं।",
@@ -252,7 +260,9 @@ export function Assistant({
     message = useError();
   const [phase, setPhase] = useState<Status>("loading");
   const [panel, setPanel] = useState<"talk" | "tasks" | "trace">("talk");
-  const [progress, setProgress] = useState(0);
+  const [live, setLive] = useState(false);
+  const [partial, setPartial] = useState("");
+  const stopLive = useRef<(() => void) | null>(null);
   const [mode, setMode] = useState<Mode>("auto");
   const [draft, setDraft] = useState<Turn | null>(null);
   const [entry, setEntry] = useState("");
@@ -370,6 +380,8 @@ export function Assistant({
   function cancel() {
     ++serial.current;
     inputRequest.current?.abort();
+    stopLive.current = null;
+    setPartial("");
     desk.finish();
     stop();
     setPhase("idle");
@@ -418,7 +430,7 @@ export function Assistant({
       });
     const hide = () => {
       if (document.hidden) {
-        if (desk.recording) cancel();
+        if (desk.recording || stopLive.current) cancel();
         stop();
       }
     };
@@ -681,16 +693,13 @@ export function Assistant({
   async function decode(wav: Blob) {
     const n = ++serial.current;
     setPhase("listening");
-    setProgress(0);
     const ctrl = new AbortController();
     inputRequest.current = ctrl;
-    const timeout = setTimeout(() => ctrl.abort(), hosted ? 300000 : 90000);
+    const timeout = setTimeout(() => ctrl.abort(), 90000);
     try {
-      const data = hosted
-        ? await transcribeBrowser(wav, mode, ctrl.signal, setProgress)
-        : await (
-            await soundRequest("transcribe?mode=" + mode, wav, ctrl.signal)
-          ).json();
+      const data = await (
+        await soundRequest("transcribe?mode=" + mode, wav, ctrl.signal)
+      ).json();
       if (n !== serial.current) return;
       setCaption(data);
       setEntry(data.text);
@@ -698,7 +707,11 @@ export function Assistant({
     } catch (e) {
       if (n !== serial.current) return;
       const reason = (e as Error).message;
-      if (["silence", "unclear_audio"].includes(reason)) await send("miss");
+      if (hosted && ["silence", "unclear_audio"].includes(reason)) {
+        setError("no_words");
+        setPhase("idle");
+      } else if (["silence", "unclear_audio"].includes(reason))
+        await send("miss");
       else {
         report(e);
         setPhase("idle");
@@ -708,6 +721,11 @@ export function Assistant({
     }
   }
   function finish() {
+    if (stopLive.current) {
+      setPhase("listening");
+      stopLive.current();
+      return;
+    }
     const chunk = desk.finish(true);
     if (chunk) void decode(chunk);
   }
@@ -723,6 +741,33 @@ export function Assistant({
     setLevels(Array(25).fill(0));
     const n = ++serial.current;
     try {
+      if (live && mode !== "auto") {
+        const ctrl = new AbortController();
+        inputRequest.current = ctrl;
+        let ended = false;
+        const finishLive = liveDictation(
+          mode,
+          ctrl.signal,
+          () => setPhase("recording"),
+          setPartial,
+          (text, reason) => {
+            ended = true;
+            if (n !== serial.current || !alive.current) return;
+            setPartial("");
+            stopLive.current = null;
+            if (reason) {
+              setError(reason);
+              if (reason === "browser_down") setLive(false);
+            } else {
+              setCaption({ language: mode, uncertain: true });
+              setEntry(text);
+            }
+            setPhase("idle");
+          },
+        );
+        if (!ended) stopLive.current = finishLive;
+        return;
+      }
       await desk.record((v) => {
         setLevels((p) => [...p.slice(1), Math.min(1, Math.sqrt(v) * 2.5)]);
       }, finish);
@@ -833,7 +878,10 @@ export function Assistant({
                   aria-label={t("Speech language", "बोलने की भाषा")}
                   value={mode}
                   disabled={!idle}
-                  onChange={(e) => setMode(e.target.value as Mode)}
+                  onChange={(e) => {
+                    setMode(e.target.value as Mode);
+                    if (e.target.value === "auto") setLive(false);
+                  }}
                 >
                   {Object.entries(names).map(([v, n]) => (
                     <option key={v} value={v}>
@@ -937,25 +985,22 @@ export function Assistant({
                   <div className="recMeta" role="status">
                     {recording ? (
                       <>
-                        <div className="levels" aria-hidden="true">
-                          {levels.map((v, i) => (
-                            <i key={i} style={{ height: 4 + v * 26 }} />
-                          ))}
-                        </div>
+                        {live ? (
+                          <strong>{t("Listening…", "सुन रहे हैं…")}</strong>
+                        ) : (
+                          <div className="levels" aria-hidden="true">
+                            {levels.map((v, i) => (
+                              <i key={i} style={{ height: 4 + v * 26 }} />
+                            ))}
+                          </div>
+                        )}
                         <span>
                           {t("Recording", "रिकॉर्डिंग")} · 0:
                           {String(elapsed).padStart(2, "0")} / 0:25
                         </span>
                       </>
                     ) : phase === "listening" ? (
-                      hosted && progress < 100 ? (
-                        t("Loading speech model", "स्पीच मॉडल लोड हो रहा है") +
-                        " · " +
-                        progress +
-                        "%"
-                      ) : (
-                        t("Transcribing…", "लिख रहे हैं…")
-                      )
+                      t("Transcribing…", "लिख रहे हैं…")
                     ) : phase === "permission" ? (
                       t("Waiting for microphone…", "माइक्रोफ़ोन की अनुमति दें…")
                     ) : waiting ? (
@@ -968,11 +1013,16 @@ export function Assistant({
                             : t("Tap to speak", "बोलने के लिए दबाएँ")}
                         </strong>
                         <span>
-                          {hosted && progress < 100
-                            ? t(
-                                "First use downloads 275 MB",
-                                "पहली बार 275 MB डाउनलोड होगा",
-                              )
+                          {hosted
+                            ? live
+                              ? t(
+                                  "Live · " + names[mode],
+                                  "लाइव · " + names[mode],
+                                )
+                              : t(
+                                  "Medivo processes audio without saving it.",
+                                  "मेडिवो ऑडियो को बिना सेव किए समझता है।",
+                                )
                             : t(
                                 "Stop to review your words",
                                 "रोककर अपने शब्द जाँचें",
@@ -987,6 +1037,28 @@ export function Assistant({
                     </button>
                   )}
                 </div>
+                {supportsLive && (
+                  <label className="liveOption">
+                    <input
+                      type="checkbox"
+                      checked={live}
+                      disabled={!idle}
+                      onChange={(e) => {
+                        setLive(e.target.checked);
+                        if (e.target.checked && mode === "auto") setMode(lang);
+                      }}
+                    />
+                    <span>
+                      <strong>{t("Live dictation", "लाइव डिक्टेशन")}</strong>
+                      <small>
+                        {t(
+                          "Your browser may send audio to its speech provider.",
+                          "ब्राउज़र ऑडियो अपनी स्पीच सेवा को भेज सकता है।",
+                        )}
+                      </small>
+                    </span>
+                  </label>
+                )}
                 <form
                   className="composer"
                   onSubmit={(e) => {
@@ -1008,7 +1080,7 @@ export function Assistant({
                   <div className="editor">
                     <textarea
                       id="caption"
-                      value={entry}
+                      value={partial || entry}
                       ref={box}
                       maxLength={400}
                       disabled={!idle}

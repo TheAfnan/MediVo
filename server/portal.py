@@ -85,7 +85,7 @@ class Clinics(Store):
     async def route(self, request, call_next):
         path = request.url.path
         if path in ("/staff", "/inbox") or path.startswith(
-            ("/api/staff", "/api/code", "/api/verify", "/api/voice/transcribe")
+            ("/api/staff", "/api/code", "/api/verify")
         ):
             return fail(404, "unavailable")
         if path.startswith("/api/inbox"):

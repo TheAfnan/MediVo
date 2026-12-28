@@ -1,4 +1,4 @@
-"""Build-time downloads for offline, same-origin patient speech recognition."""
+"""Build-time downloads for server-side patient speech recognition."""
 
 import hashlib
 import shutil
@@ -7,9 +7,9 @@ import urllib.request
 from http.client import HTTPException
 from pathlib import Path
 
-MODEL = "onnx-community/whisper-small"
-REVISION = "36050c46d777d46dc4b5f43f6d90574fc38f8732"
-ROOT = Path("whisper") / MODEL
+MODEL = "ggerganov/whisper.cpp"
+REVISION = "5359861c739e955e79d9a303bcbc70fb988958b1"
+ROOT = Path(".models")
 
 
 def fetch(name, digest):

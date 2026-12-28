@@ -455,3 +455,25 @@
     font-size: 16px;
   }
 }
+.liveOption {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  cursor: pointer;
+  margin: -6px 0 16px;
+  color: #15395c;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.liveOption input {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  accent-color: #0d4182;
+  margin: 0;
+}
+.liveOption small {
+  display: block;
+  font-size: 13px;
+  color: #495f78;
+}

@@ -17,7 +17,11 @@ server/**
 deploy/**
 !deploy/portal/
 deploy/portal/**
-!deploy/portal/package*.json
 !deploy/portal/fetch_models.py
 !deploy/portal/whisper.sha256
-!deploy/portal/dictation.js
+!deploy/portal/recognize.cpp
+!deploy/portal/build_asr.sh
+
+!licenses/
+licenses/**
+!licenses/whisper*.txt

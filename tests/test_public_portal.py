@@ -49,7 +49,7 @@ def test_origin_and_boundaries(site):
     for url in ("/staff", "/api/staff", "/inbox", "/api/inbox", "/api/staff/demo"):
         assert a.get(url).status_code == 404
     assert a.post("/api/demo/start", json={"patient": "MV-9999"}).status_code == 403
-    assert a.post("/api/voice/transcribe", content=b"audio").status_code == 404
+    assert a.post("/api/voice/transcribe", content=b"audio").status_code == 415
 
 
 def test_isolated_visits_and_reminder(site):
@@ -103,3 +103,65 @@ def test_public_appointments(site, lang, text, confirm):
     p.post("/api/logout", json={})
     enter(p, "3010")
     assert len(check(p)) == 1
+
+
+def test_private_audio_boundary(site, monkeypatch):
+    from subprocess import CompletedProcess
+
+    from server import portal_speech, speech
+
+    p = visitor(site)
+    p.get("/api/demo")
+    url = "/api/voice/transcribe?mode=hi"
+
+    def post(wav):
+        return p.post(url, content=wav, headers={"content-type": "audio/wav"})
+
+    raw = (ROOT / "tests/fixtures/clinic1.wav").read_bytes()
+    assert post(raw).status_code == 401
+    enter(p)
+    monkeypatch.setenv("MEDIVO_PORTAL_SPEECH", "1")
+    assert post(b"bad audio").status_code == 415
+    assert post(raw[:44] + bytes(len(raw) - 44)).json()["error"] == "silence"
+    assert post(bytes(810001)).status_code == 413
+    before = check(p)
+
+    def recognize(args, data, timeout):
+        assert args[2] == "hi" and len(data) == (len(raw) - 44) * 2
+        return CompletedProcess(args, 0, "hi -0.25 0.04\nआईखो का विबाग कहाँ है".encode())
+
+    monkeypatch.setattr(portal_speech, "run", recognize)
+    r = post(raw)
+    assert r.json() == {
+        "language": "hi",
+        "text": "आँखों का विभाग कहाँ है",
+        "uncertain": True,
+    }
+    assert r.headers["cache-control"] == "no-store"
+    assert p.get("/api/voice").json() is None and check(p) == before
+    assert p.get("/whisper/dictation.js").status_code == 404
+    assert "wasm-unsafe-eval" not in p.get("/").headers["content-security-policy"]
+    with pytest.raises(speech.SpeechError):
+        portal_speech.caption(b"hi -1.2 0.02\n yes", "auto")
+
+
+@pytest.mark.parametrize(
+    "mode,words,expected",
+    [
+        ("auto", "Book an eye scan tomorrow at 10:15", "en"),
+        ("auto", "मेरी पिछली मुला कात दिखाएँ", "hi"),
+        ("auto", "आई क्लिनिक कहाँ है", "mix"),
+        ("mix", "Mera review 10:45 cancel mat karo", "mix"),
+    ],
+)
+def test_reviewable_caption(mode, words, expected):
+    import re
+
+    from server.portal_speech import caption
+
+    data = caption(("hi -0.25 0.02\n" + words).encode(), mode)
+    assert data["language"] == expected
+    assert data["uncertain"]
+    assert re.findall(r"\d+", data["text"]) == re.findall(r"\d+", words)
+    if "mat" in words:
+        assert "mat" in data["text"]

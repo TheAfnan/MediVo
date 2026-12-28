@@ -75,6 +75,14 @@ _loaded_name = None
 
 
 def say(text, name):
+    if os.getenv("MEDIVO_PORTAL_SPEECH") == "1":
+        from . import portal_speech
+
+        return portal_speech.speak(text, name)
+    return piper_wav(text, name)
+
+
+def piper_wav(text, name):
     global _loaded_name
     buf = io.BytesIO()
     with tts_lock, wave.open(buf, "wb") as out:
@@ -86,7 +94,7 @@ def say(text, name):
     return buf.getvalue()
 
 
-@lru_cache(maxsize=56)
+@lru_cache(maxsize=6 if os.getenv("MEDIVO_PORTAL_SPEECH") == "1" else 56)
 def synthesize(reply, lang):
     try:
         text = REPLIES[reply][("en", "hi", "mix").index(lang)]
@@ -103,7 +111,7 @@ def speak_answer(text, lang):
         raise SpeechError("speaker_down", 503) from exc
 
 
-@lru_cache(maxsize=32)
+@lru_cache(maxsize=4 if os.getenv("MEDIVO_PORTAL_SPEECH") == "1" else 32)
 def public_answer(text, lang):
     """Only directory/guide templates, never visit history, private times or recordings."""
     return speak_answer(text, lang)
@@ -318,6 +326,10 @@ def recognize(audio, mode):
 def transcribe(raw, mode):
     try:
         audio = decode(raw)
+        if os.getenv("MEDIVO_PORTAL_SPEECH") == "1":
+            from . import portal_speech
+
+            return portal_speech.transcribe(audio, mode)
         if not asr_lock.acquire(timeout=8):
             raise SpeechError("busy", 503)
         try:

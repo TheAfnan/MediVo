@@ -295,8 +295,8 @@ export function Privacy() {
           <p>
             {hosted
               ? t(
-                  "Recordings stay in your browser. Review the transcript before sending. Never enter real medical or contact details.",
-                  "रिकॉर्डिंग आपके ब्राउज़र में रहती है। भेजने से पहले शब्द जाँचें। असली स्वास्थ्य या संपर्क जानकारी न दें।",
+                  "Medivo processes recordings and uploaded clips on its server without saving audio. Optional live dictation uses your browser’s speech provider. Use fictional details and review the text before sending.",
+                  "मेडिवो सर्वर रिकॉर्डिंग और अपलोड किए गए ऑडियो को बिना सेव किए समझता है। लाइव डिक्टेशन ब्राउज़र की स्पीच सेवा से चलता है। काल्पनिक जानकारी दें और भेजने से पहले शब्द जाँचें।",
                 )
               : t(
                   "The Medivo server processes speech without saving audio or transcripts. Drafts expire after 30 minutes. Demo staff see a request category and your demo ID when you ask for help or a request needs review.",
