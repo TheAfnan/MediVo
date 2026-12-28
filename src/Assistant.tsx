@@ -260,12 +260,30 @@ export function Assistant({
     message = useError();
   const [phase, setPhase] = useState<Status>("loading");
   const [panel, setPanel] = useState<"talk" | "tasks" | "trace">("talk");
-  const [live, setLive] = useState(false);
+  const [live, setLive] = useState(
+    () => supportsLive && portalStorage.getItem("mv-dictation") !== "off",
+  );
+  const [review, setReview] = useState(
+    () => portalStorage.getItem("mv-dictation") === "review",
+  );
+  function preferLive(enabled: boolean, reviewFirst = review) {
+    setLive(enabled);
+    setReview(reviewFirst);
+    portalStorage.setItem(
+      "mv-dictation",
+      !enabled ? "off" : reviewFirst ? "review" : "live",
+    );
+  }
   const [partial, setPartial] = useState("");
   const stopLive = useRef<(() => void) | null>(null);
   const [mode, setMode] = useState<Mode>("auto");
   const [draft, setDraft] = useState<Turn | null>(null);
   const [entry, setEntry] = useState("");
+  const liveLanguage = mode === "auto" ? lang : mode;
+  const selectedLanguage = live ? liveLanguage : mode;
+  // Only a fresh question can be sent automatically. Follow-ups can include
+  // a confirmation, time check or swap decision and always require Send.
+  const firstQuestion = live && !draft && !entry.trim() && !review;
   const [last, setLast] = useState("");
   const [caption, setCaption] = useState<{
     language: Mode;
@@ -620,6 +638,7 @@ export function Assistant({
     words = entry,
     resumeId?: string,
     button = false,
+    firstDictation = false,
   ) {
     if (action === "send" && !words.trim()) return;
     if (checking && !button && (action === "send" || action === "miss"))
@@ -629,8 +648,9 @@ export function Assistant({
     setPhase("sending");
     const n = ++serial.current;
     if (listen) desk.unlock().catch(() => {});
-    const modeChoice =
-      button && mode === "auto" && draft
+    const modeChoice = firstDictation
+      ? liveLanguage
+      : button && mode === "auto" && draft
         ? draft.lang
         : action === "staff" && mode === "auto"
           ? lang
@@ -644,6 +664,7 @@ export function Assistant({
       swap?.token,
       swap?.stage,
       modeChoice,
+      firstDictation,
     ]);
     if (lastAttempt.current?.key !== key)
       lastAttempt.current = { key, id: crypto.randomUUID() };
@@ -660,6 +681,7 @@ export function Assistant({
             ? { task_id: draft.task_id, version: String(draft.version) }
             : {}),
         ...(action === "send" && swap?.token ? { swap_token: swap.token } : {}),
+        ...(firstDictation ? { first_dictation: "true" } : {}),
         mode: modeChoice,
         action,
         request_id: requestId,
@@ -762,12 +784,13 @@ export function Assistant({
     setLevels(Array(25).fill(0));
     const n = ++serial.current;
     try {
-      if (live && mode !== "auto") {
+      if (live) {
+        if (listen) desk.unlock().catch(() => {});
         const ctrl = new AbortController();
         inputRequest.current = ctrl;
         let ended = false;
         const finishLive = liveDictation(
-          mode,
+          liveLanguage,
           ctrl.signal,
           () => setPhase("recording"),
           setPartial,
@@ -780,8 +803,12 @@ export function Assistant({
               setError(reason);
               if (reason === "browser_down") setLive(false);
             } else {
-              setCaption({ language: mode, uncertain: true });
+              setCaption({ language: liveLanguage, uncertain: true });
               setEntry(text);
+              if (firstQuestion && text.trim() && !document.hidden) {
+                void send("send", text, undefined, false, true);
+                return;
+              }
             }
             setPhase("idle");
           },
@@ -893,15 +920,16 @@ export function Assistant({
             <div className="spread">
               <label className="language">
                 <Languages size={17} />
-                {names[mode]}
+                {names[selectedLanguage]}
                 <ChevronDown size={15} />
                 <select
                   aria-label={t("Speech language", "बोलने की भाषा")}
-                  value={mode}
+                  value={selectedLanguage}
                   disabled={!idle}
                   onChange={(e) => {
                     setMode(e.target.value as Mode);
-                    if (e.target.value === "auto") setLive(false);
+                    if (e.target.value === "auto" && supportsLive)
+                      preferLive(false);
                   }}
                 >
                   {Object.entries(names).map(([v, n]) => (
@@ -1029,17 +1057,24 @@ export function Assistant({
                     ) : (
                       <>
                         <strong>
-                          {caption
-                            ? t("Record again", "फिर से बोलें")
-                            : t("Tap to speak", "बोलने के लिए दबाएँ")}
+                          {firstQuestion
+                            ? t("Tap to ask", "सवाल पूछें")
+                            : caption
+                              ? t("Record again", "फिर से बोलें")
+                              : t("Tap to speak", "बोलने के लिए दबाएँ")}
                         </strong>
                         <span>
                           {hosted
                             ? live
-                              ? t(
-                                  "Live · " + names[mode],
-                                  "लाइव · " + names[mode],
-                                )
+                              ? firstQuestion
+                                ? t(
+                                    "Sends when you finish speaking",
+                                    "बोलना पूरा होते ही सवाल भेजा जाएगा",
+                                  )
+                                : t(
+                                    "Review your words, then tap Send",
+                                    "शब्द जाँचें और भेजें दबाएँ",
+                                  )
                               : t(
                                   "Medivo processes audio without saving it.",
                                   "मेडिवो ऑडियो को बिना सेव किए समझता है।",
@@ -1059,26 +1094,36 @@ export function Assistant({
                   )}
                 </div>
                 {supportsLive && (
-                  <label className="liveOption">
-                    <input
-                      type="checkbox"
-                      checked={live}
-                      disabled={!idle}
-                      onChange={(e) => {
-                        setLive(e.target.checked);
-                        if (e.target.checked && mode === "auto") setMode(lang);
-                      }}
-                    />
-                    <span>
-                      <strong>{t("Live dictation", "लाइव डिक्टेशन")}</strong>
-                      <small>
-                        {t(
-                          "Your browser may send audio to its speech provider.",
-                          "ब्राउज़र ऑडियो अपनी स्पीच सेवा को भेज सकता है।",
-                        )}
-                      </small>
-                    </span>
-                  </label>
+                  <div className="liveSettings">
+                    <label className="liveOption">
+                      <input
+                        type="checkbox"
+                        checked={live}
+                        disabled={!idle}
+                        onChange={(e) => preferLive(e.target.checked)}
+                      />
+                      <span>
+                        <strong>{t("Live dictation", "लाइव डिक्टेशन")}</strong>
+                        <small>
+                          {t(
+                            "Your browser may send audio to its speech provider.",
+                            "ब्राउज़र ऑडियो अपनी स्पीच सेवा को भेज सकता है।",
+                          )}
+                        </small>
+                      </span>
+                    </label>
+                    {live && !draft && (
+                      <label className="liveOption">
+                        <input
+                          type="checkbox"
+                          checked={review}
+                          disabled={!idle}
+                          onChange={(e) => preferLive(true, e.target.checked)}
+                        />
+                        {t("Review before sending", "भेजने से पहले जाँचें")}
+                      </label>
+                    )}
+                  </div>
                 )}
                 <form
                   className="composer"

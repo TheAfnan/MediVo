@@ -28,6 +28,7 @@ class Turn(BaseModel):
         "send", "miss", "reset", "staff", "new", "resume", "begin", "repeat"
     ] = "send"
     request_id: UUID
+    first_dictation: bool = False
     task_id: UUID | None = None
     version: int | None = Field(default=None, ge=1)
     visit_id: UUID | None = None
@@ -223,6 +224,19 @@ def install(
             row = c.execute(
                 "SELECT * FROM intake WHERE owner=%s AND active FOR UPDATE", (uid,)
             ).fetchone()
+            # An automatically submitted first question must never answer an
+            # offer, including one opened in another tab during recognition.
+            if body.first_dictation and (
+                row
+                or body.action != "send"
+                or body.task_id
+                or body.version
+                or body.swap_token
+                or body.check_id
+                or body.visit_id
+                or body.attempt is not None
+            ):
+                return fail(409, "changed")
             if body.action == "begin" and (
                 body.text
                 not in (

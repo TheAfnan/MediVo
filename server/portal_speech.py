@@ -1,7 +1,9 @@
 """Isolated, memory-bounded speech for the public demonstration."""
 
 import math
+import os
 import re
+import struct
 import subprocess
 import sys
 import threading
@@ -33,7 +35,55 @@ def run(args, data, timeout):
         _gate.release()
 
 
+# Browser-local voices are preferred. If none is available, generate a
+# short, inexpensive spoken reply without loading a neural model. Pass the
+# server-authored text on stdin, never as command-line options or a file.
+_quick_gate = threading.BoundedSemaphore(2)
+
+
+def quick_speech(text, name):
+    if name not in speech.VOICES.values() or not (0 < len(text) <= 2000):
+        raise speech.SpeechError("speaker_down", 503)
+    lang = "en" if name == speech.VOICES["en"] else "hi"
+    if not _quick_gate.acquire(timeout=1):
+        raise speech.SpeechError("busy", 503)
+    try:
+        result = subprocess.run(
+            ["espeak-ng", "--stdin", "--stdout", "-b", "1", "-v", lang, "-s", "158"],
+            input=text.encode(),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=3,
+            check=False,
+        )
+    finally:
+        _quick_gate.release()
+    data = result.stdout
+    if (
+        result.returncode
+        or len(data) <= 44
+        or data[:4] != b"RIFF"
+        or data[8:16] != b"WAVEfmt "
+        or data[36:40] != b"data"
+    ):
+        raise ValueError("unavailable voice")
+    # eSpeak's stdout is a stream with placeholder length fields. Web Audio
+    # decoders on mobile need the exact RIFF and PCM sizes.
+    return (
+        data[:4]
+        + struct.pack("<I", len(data) - 8)
+        + data[8:40]
+        + struct.pack("<I", len(data) - 44)
+        + data[44:]
+    )
+
+
 def speak(text, name):
+    if os.getenv("MEDIVO_QUICK_SPEECH") == "1":
+        try:
+            return quick_speech(text, name)
+        except (OSError, subprocess.TimeoutExpired, ValueError):
+            pass  # The existing Piper voice still works on hosts without eSpeak.
     p = run([sys.executable, "-m", "server.portal_speech", name], text.encode(), 40)
     if p.returncode or not p.stdout.startswith(b"RIFF"):
         raise speech.SpeechError("speaker_down", 503)

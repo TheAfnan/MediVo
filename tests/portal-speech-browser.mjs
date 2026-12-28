@@ -20,6 +20,7 @@ async function open(simulate = false) {
   const page = await browser.newPage({
     ignoreHTTPSErrors: new URL(base).hostname === "127.0.0.1",
     permissions: ["microphone"],
+    locale: "en-IN",
     viewport: { width: 390, height: 844 },
   });
   page.setDefaultTimeout(55000);
@@ -57,9 +58,9 @@ async function open(simulate = false) {
 }
 async function provider() {
   const p = await open(true);
-  const toggle = p.locator(".liveOption input");
-  assert.equal(await toggle.isChecked(), false);
-  await toggle.check();
+  const toggle = p.getByLabel("Live dictation");
+  assert.equal(await toggle.isChecked(), true);
+  await p.getByLabel("Review before sending").check();
   for (const [mode, words, locale] of [
     ["hi", "कल सुबह आँखों का स्कैन बुक करें", "hi-IN"],
     ["mix", "Kal subah eye scan book kar do", "hi-IN"],
@@ -87,10 +88,42 @@ async function provider() {
     await p.locator("#caption:enabled").waitFor();
     assert.equal(await p.locator("#caption").inputValue(), words);
   }
+  for (const [first, second, chosen] of [
+    [
+      "Where is the iconic",
+      "Where is the eye clinic",
+      "Where is the eye clinic",
+    ],
+    ["Book a can at 9", "Book a scan at 9", "Book a scan at 9"],
+    ["Book a can at 9", "Book a scan at 10", "Book a can at 9"],
+    ["Do not book a can", "Book a scan", "Do not book a can"],
+  ]) {
+    await p.locator(".record").click();
+    await p.locator(".hot").waitFor();
+    await p.evaluate(
+      ([a, b]) =>
+        window.session.onresult({
+          results: [
+            {
+              0: { transcript: a },
+              1: { transcript: b },
+              length: 2,
+              isFinal: true,
+            },
+          ],
+        }),
+      [first, second],
+    );
+    await p.locator("#caption:enabled").waitFor();
+    assert.equal(await p.locator("#caption").inputValue(), chosen);
+  }
+  await p.locator("#caption").fill("Please book an eye scan tomorrow morning");
   await p.locator(".record").click();
+  await p.locator(".hot").waitFor();
   await p.locator(".capture button.lightLink").click();
   assert.equal(await p.evaluate(() => window.session.aborted), true);
   await p.locator(".record").click();
+  await p.locator(".hot").waitFor();
   await p.evaluate(() => window.session.onerror({ error: "network" }));
   await p.getByText(/Live dictation is unavailable/).waitFor();
   assert.equal(await toggle.isChecked(), false);
@@ -102,6 +135,120 @@ async function provider() {
     "PASS simulated provider events for all locales, partial and final results, cancellation, provider failure and draft retention",
   );
   await p.close();
+}
+// Only the provider result is injected. Both requests go to the real demo,
+// and Web Audio must start a decoded, non-silent buffer in a running context.
+async function fast() {
+  const p = await open(true);
+  assert.equal(await p.getByLabel("Live dictation").isChecked(), true);
+  assert.equal(await p.getByLabel("Review before sending").isChecked(), false);
+  assert.equal(await p.getByLabel("Speech language").inputValue(), "en");
+  let submissions = 0;
+  p.on("request", (req) => {
+    if (
+      req.url().endsWith("/voice/turn") &&
+      req.postDataJSON().action === "send"
+    )
+      submissions++;
+  });
+  await p.evaluate(() => {
+    Object.defineProperty(window, "speechSynthesis", { value: undefined });
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      start.apply(this, args);
+      if (
+        this.context.state === "running" &&
+        this.buffer
+          ?.getChannelData(0)
+          .some((sample) => Math.abs(sample) > 0.001)
+      ) {
+        window.mark.audio = Math.round(performance.now() - window.mark.t);
+      }
+    };
+    new MutationObserver(() => {
+      if (
+        window.mark &&
+        !window.mark.text &&
+        document.querySelector(".voiceReply.answered p")?.textContent
+      ) {
+        window.mark.text = Math.round(performance.now() - window.mark.t);
+      }
+    }).observe(document.body, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+    });
+  });
+  let i = 0;
+  for (let run = 0; run < Number(process.env.ROUNDS || 1); run++) {
+    for (const [lang, words, consent] of [
+      ["en", "Book an eye scan tomorrow morning", "yes confirm"],
+      ["hi", "कल सुबह आँखों का स्कैन बुक करें", "हाँ"],
+      ["mix", "Kal subah eye scan book kar do", "haan confirm kar do"],
+    ]) {
+      await p.getByLabel("Speech language").selectOption(lang);
+      await p.locator(".record:enabled").click();
+      await p.locator(".hot").waitFor();
+      await p.evaluate(() =>
+        window.session.onresult({
+          results: [{ 0: { transcript: "interim" }, isFinal: false }],
+        }),
+      );
+      await p.waitForFunction(
+        () => document.querySelector("#caption").value === "interim",
+      );
+      assert.equal(submissions, i);
+      const turn = p.waitForResponse((r) => r.url().endsWith("/voice/turn"));
+      const speech = p.waitForResponse((r) => r.url().endsWith("/voice/speak"));
+      await p.evaluate((transcript) => {
+        window.mark = { t: performance.now() };
+        window.session.onresult({
+          results: [{ 0: { transcript }, isFinal: true }],
+        });
+      }, words);
+      const result = await turn;
+      assert.equal(result.status(), 200);
+      assert.equal(result.request().postDataJSON().first_dictation, "true");
+      const d = await result.json();
+      assert.equal(d.lang, lang);
+      assert.equal(d.fields.intent, "book");
+      assert.equal(d.fields.service, "scan");
+      assert.equal(d.answer.stage, "offer");
+      assert.equal((await speech).status(), 200);
+      await p.waitForFunction(() => window.mark.audio && window.mark.text);
+      const { text, audio } = await p.evaluate(() => window.mark);
+      assert.equal(submissions, ++i);
+      console.log(
+        "PASS final caption → reply (ms)",
+        lang,
+        JSON.stringify({ text, audio }),
+      );
+      await p.locator(".record:enabled").click();
+      await p.locator(".hot").waitFor();
+      await p.evaluate(
+        (transcript) =>
+          window.session.onresult({
+            results: [{ 0: { transcript }, isFinal: true }],
+          }),
+        consent,
+      );
+      await p.locator("#caption:enabled").waitFor();
+      assert.equal(await p.locator("#caption").inputValue(), consent);
+      assert.equal(submissions, i);
+      await p.getByRole("button", { name: "New request" }).click();
+      await p.locator(".record:enabled").waitFor();
+      await p.locator(".voiceReply.answered").waitFor({ state: "detached" });
+    }
+  }
+  await p.getByLabel("Live dictation").uncheck();
+  await p.getByRole("button", { name: "Close", exact: true }).click();
+  await p.locator(".voiceLaunch").click();
+  await p.locator(".record:enabled").waitFor();
+  assert.equal(await p.getByLabel("Live dictation").isChecked(), false);
+  await p.close();
+  console.log(
+    "PASS no partial sends, no automatic approval and opt-out persists",
+  );
 }
 async function device() {
   const p = await open(true);
@@ -184,6 +331,8 @@ async function device() {
 }
 async function audio() {
   const p = await open();
+  if (await p.getByLabel("Live dictation").count())
+    await p.getByLabel("Live dictation").uncheck();
   // Always exercise the server audio path even on a developer laptop with installed voices.
   await p.evaluate(() =>
     Object.defineProperty(window, "speechSynthesis", { value: undefined }),
@@ -247,6 +396,7 @@ async function audio() {
 }
 try {
   const part = process.env.TEST_PART;
+  if (!part || part === "fast") await fast();
   if (!part || part === "provider") await provider();
   if (!part || part === "device") await device();
   if (!part || part === "audio") await audio();

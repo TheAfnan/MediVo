@@ -1,8 +1,12 @@
 /// <reference types="vite/client" />
 export const hosted = import.meta.env.MODE === "portal";
 
-// The browser provider is opt-in only. Never silently switch providers, send
+// The microphone is user-initiated. Never silently switch providers, send
 // intermediate text, or activate a new recording after permission is denied.
+type Alternative = { transcript: string; confidence?: number };
+interface Result extends ArrayLike<Alternative> {
+  isFinal: boolean;
+}
 interface Recognition {
   lang: string;
   continuous: boolean;
@@ -11,12 +15,8 @@ interface Recognition {
   onstart: (() => void) | null;
   onerror: ((event: { error: string }) => void) | null;
   onend: (() => void) | null;
-  onresult:
-    | ((event: {
-        results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
-      }) => void)
-    | null;
-  start(): void;
+  onresult: ((event: { results: ArrayLike<Result> }) => void) | null;
+  start(track?: MediaStreamTrack): void;
   abort(): void;
   stop(): void;
 }
@@ -27,6 +27,43 @@ const api = window as Window & {
 };
 const Engine = api.SpeechRecognition ?? api.webkitSpeechRecognition;
 export const supportsLive = hosted && !!Engine && window.isSecureContext;
+// Only prefer a clinic term when the provider actually returned it and
+// every other word is identical. Never rewrite a date, a decision or a name.
+function bestWords(result: Result, english: boolean) {
+  const first = result[0];
+  if (!english || !result.isFinal || !(result.length > 1))
+    return first.transcript.trim();
+  const normalize = (text: string) =>
+    text
+      .trim()
+      .toLowerCase()
+      .replace(/[.?!]+$/, "")
+      .replace(/\s+/g, " ");
+  const base = normalize(first.transcript);
+  const location = /\b(where|find|directions|location)\b/.test(base);
+  const booking =
+    /\b(book|schedule|appointment|reschedule|bring|prepare)\b/.test(base);
+  const comparable = (text: string) => {
+    if (location)
+      text = text.replace(/\b(?:i clinic|iconic|eyeclinic)\b/g, "eye clinic");
+    if (booking) text = text.replace(/\bcan\b/g, "scan");
+    return text;
+  };
+  const term = /\b(?:eye clinic|scan)\b/;
+  if (!term.test(base) && (location || booking)) {
+    for (const option of Array.from(result).slice(1)) {
+      const other = normalize(option.transcript);
+      if (
+        term.test(other) &&
+        comparable(other) === comparable(base) &&
+        (option.confidence ?? 0) >= (first.confidence ?? 0) - 0.12
+      )
+        return option.transcript.trim();
+    }
+  }
+  return first.transcript.trim();
+}
+
 export function liveDictation(
   lang: "en" | "hi" | "mix",
   signal: AbortSignal,
@@ -36,22 +73,28 @@ export function liveDictation(
 ) {
   if (!Engine) throw new Error("browser_down");
   const recognition = new Engine();
-  recognition.lang = lang === "en" ? "en-IN" : "hi-IN";
+  const english = /^en-(IN|US|GB|AU|CA)$/i.test(navigator.language)
+    ? navigator.language
+    : "en-IN";
+  recognition.lang = lang === "en" ? english : "hi-IN";
   recognition.continuous = false;
   recognition.interimResults = true;
-  recognition.maxAlternatives = 1;
+  recognition.maxAlternatives = lang === "en" ? 5 : 1;
   let closed = false;
+  let stopping = false;
+  let stream: MediaStream | undefined;
   let final = "";
   let timeout: number;
   const stop = () => {
-    if (closed) return;
+    if (closed || stopping) return;
+    stopping = true;
     try {
       recognition.stop();
     } catch {
       finish("browser_down");
       return;
     }
-    if (!closed) shorten(5000);
+    if (!closed) shorten(2400);
   };
   function shorten(delay: number) {
     clearTimeout(timeout);
@@ -75,6 +118,7 @@ export function liveDictation(
     } catch {
       /* already released by the browser */
     }
+    stream?.getTracks().forEach((t) => t.stop());
     if (!signal.aborted)
       done(final, error || (!final ? "no_words" : undefined));
   }
@@ -96,7 +140,7 @@ export function liveDictation(
     if (closed) return;
     const list = Array.from(results);
     const text = list
-      .map((x) => x[0].transcript.trim())
+      .map((x) => bestWords(x, lang === "en"))
       .join(" ")
       .trim();
     if (text.length > 400) {
@@ -110,11 +154,45 @@ export function liveDictation(
     }
   };
   recognition.onend = () => finish();
-  shorten(30000);
-  try {
-    recognition.start();
-  } catch {
-    finish("browser_down");
+  // Chrome desktop 135+ supports recognition on an explicit audio track.
+  // Open a single track and release it even if permission arrives after Cancel.
+  // Other implementations use their own microphone via start().
+  const chrome = Number(navigator.userAgent.match(/Chrome\/(\d+)/)?.[1] || 0);
+  const useTrack =
+    chrome >= 135 &&
+    !/Android/.test(navigator.userAgent) &&
+    !!navigator.mediaDevices?.getUserMedia;
+  async function start() {
+    try {
+      if (useTrack) {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            channelCount: 1,
+            noiseSuppression: false,
+            autoGainControl: false,
+            echoCancellation: false,
+          },
+        });
+        if (closed || signal.aborted) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+      }
+      shorten(10000);
+      if (stream) recognition.start(stream.getAudioTracks()[0]);
+      else recognition.start();
+    } catch (error) {
+      finish(
+        error instanceof DOMException &&
+          ["NotAllowedError", "NotFoundError", "NotReadableError"].includes(
+            error.name,
+          )
+          ? "permission"
+          : "browser_down",
+      );
+    }
   }
+  shorten(30000);
+  void start();
   return stop;
 }

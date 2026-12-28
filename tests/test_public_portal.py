@@ -212,3 +212,53 @@ def test_only_trims_long_quiet_edges():
     assert np.array_equal(trim_quiet_edges(clip), clip[25600:134400])
     short = clip[29000:130000]
     assert trim_quiet_edges(short) is short
+
+
+@pytest.mark.parametrize(
+    "mode,request_text,yes",
+    [
+        ("en", "Book an eye scan tomorrow morning", "Yes, confirm."),
+        ("hi", "कल सुबह आँखों का स्कैन बुक करें", "हाँ"),
+        ("mix", "Kal subah eye scan book kar do", "haan confirm kar do"),
+    ],
+)
+def test_live_question_does_not_grant_consent(site, mode, request_text, yes):
+    from tests.test_scheduling import ask
+
+    p = visitor(site)
+    enter(p, "3010")
+    d = turn(p, request_text, mode=mode, first_dictation=True)
+    answer(d, "offer")
+    assert d["lang"] == mode and not check(p)
+    # A second tab could have opened the offer before the final result arrived.
+    for prior in (None, d):
+        assert ask(p, yes, prior, mode=mode, first_dictation=True).status_code == 409
+    assert not check(p)
+    answer(turn(p, yes, d, mode=mode), "saved")
+    assert len(check(p)) == 1
+
+
+@pytest.mark.parametrize("lang,expected", [("en", "en"), ("hi", "hi"), ("mix", "hi")])
+def test_quick_voice_stream(monkeypatch, lang, expected):
+    import io
+    import subprocess
+    import wave
+
+    from server import speech
+    from server.portal_speech import speak
+
+    raw = (ROOT / "tests/fixtures/clinic1.wav").read_bytes()
+
+    def render(args, **kwargs):
+        assert args[0] == "espeak-ng" and args[args.index("-v") + 1] == expected
+        assert kwargs["input"] == b"private sample" and "private sample" not in args
+        return subprocess.CompletedProcess(
+            args, 0, raw[:4] + bytes(4) + raw[8:40] + bytes(4) + raw[44:]
+        )
+
+    monkeypatch.setenv("MEDIVO_QUICK_SPEECH", "1")
+    monkeypatch.setattr(subprocess, "run", render)
+    wav = speak("private sample", speech.VOICES[expected])
+    assert wav == raw
+    with wave.open(io.BytesIO(wav)) as stream:
+        assert stream.getnframes() == (len(raw) - 44) // 2
