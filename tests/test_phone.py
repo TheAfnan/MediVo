@@ -1,4 +1,5 @@
 """Isolated Phase 9A keypad calls against the real clinic API and PostgreSQL."""
+
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
@@ -61,7 +62,9 @@ def test_phone_lifecycle(patient, inbox, lang):
     done = step(p, no, "41#", "saved")
     assert not check(p)
     assert [e["event"] for e in p.get("/api/me").json()["history"]] == [
-        "cancelled", "rescheduled", "confirmed"
+        "cancelled",
+        "rescheduled",
+        "confirmed",
     ]
     assert p.post("/api/phone/end", json=ref(done)).is_success
     assert press(p, done, "2").status_code == 410
@@ -78,8 +81,15 @@ def test_phone_rejects_forged_and_wrong_patient(app, patient, inbox):
         assert second.post("/api/phone/" + path, json=ref(call)).status_code == 410
     assert press(second, call, "2").status_code == 410
     assert press(p, call, "11").status_code == 422
-    assert p.post("/api/phone/key", json={**ref(call), "digit": "#", "visit_id": "x"}).status_code == 422
-    assert p.post("/api/phone/speak", json={**ref(call), "text": "x"}).status_code == 422
+    assert (
+        p.post(
+            "/api/phone/key", json={**ref(call), "digit": "#", "visit_id": "x"}
+        ).status_code
+        == 422
+    )
+    assert (
+        p.post("/api/phone/speak", json={**ref(call), "text": "x"}).status_code == 422
+    )
     before = check(p)
     pending = step(p, call, "41", "confirm")
     assert p.post("/api/phone/end", json=ref(pending)).is_success
@@ -129,12 +139,86 @@ def test_phone_prompt_is_scoped_to_current_screen(patient, inbox, monkeypatch):
     current = step(patient, call, "2", "visits")
     assert patient.post("/api/phone/speak", json=ref(call)).status_code == 409
     rendered = []
+
     def fake(text, lang):
         rendered.append((text, lang))
         return b"RIFF"
+
     monkeypatch.setattr(speech, "speak_answer", fake)
     assert patient.post("/api/phone/speak", json=ref(current)).content == b"RIFF"
     assert rendered[0][1] == "en"
     assert current["options"]["1"].split(" · ")[0] in rendered[0][0]
     patient.post("/api/logout", json={})
     assert patient.post("/api/phone/speak", json=ref(current)).status_code == 401
+
+
+def test_phone_does_not_override_a_newer_portal_request(patient, inbox):
+    from tests.test_scheduling import turn
+
+    login(patient, inbox, RIYA)
+    phone = step(patient, dial(patient), "1411", "confirm")
+    other = turn(patient, "book", action="begin")
+    newer = turn(patient, "eye scan tomorrow morning", other)
+    assert newer["answer"]["stage"] == "offer"
+    assert press(patient, phone, "#").status_code == 409
+    assert patient.post("/api/phone/end", json=ref(phone)).is_success
+    assert patient.get("/api/voice").json() == newer
+    assert not check(patient)
+
+
+def test_phone_expiry_and_second_session_of_same_patient(app, patient, inbox, monkeypatch):
+    from server import phone as phone_api
+
+    login(patient, inbox, A)
+    call = dial(patient)
+    other = client(app)
+    login(other, inbox, A)
+    assert press(other, call, "2").status_code == 410
+    before = check(patient)
+    now = phone_api.monotonic()
+    monkeypatch.setattr(phone_api, "monotonic", lambda: now + 601)
+    assert press(patient, call, "1").status_code == 410
+    assert patient.post("/api/phone/speak", json=ref(call)).status_code == 410
+    assert check(patient) == before
+
+
+def test_phone_no_slots_and_mismatched_receipts_do_not_announce_success(patient, inbox, db):
+    login(patient, inbox, RIYA)
+    policy(db, "full")
+    empty = step(patient, dial(patient), "111", "empty")
+    assert not check(patient)
+    policy(db, "normal")
+    confirm = step(patient, empty, "*11", "confirm")
+    policy(db, "mismatch")
+    issue = step(patient, confirm, "#", "issue")
+    assert "#" not in issue["options"]
+    step(patient, issue, "#", "issue")
+    assert len(check(patient)) == 1
+
+
+def test_phone_only_uses_reviewed_directions(patient, inbox, db):
+    login(patient, inbox, A)
+    with db.connect() as c:
+        c.execute("INSERT INTO demo_conditions(fault) VALUES('directory_offline')")
+    issue = step(patient, dial(patient), "51", "issue")
+    assert "staff" in issue["detail"]
+    assert "Malviya" not in issue["detail"]
+
+
+def test_phone_announces_language_key_before_english(monkeypatch):
+    import io
+    import wave
+
+    from server.phone import menu_audio
+
+    def prompt(text, lang):
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as stream:
+            stream.setparams((1, 2, 22050, 0, "NONE", "not compressed"))
+            stream.writeframes(b"hi" if lang == "hi" and "आठ" in text else b"en")
+        return buf.getvalue()
+
+    monkeypatch.setattr(speech, "public_answer", prompt)
+    with wave.open(io.BytesIO(menu_audio("Hello", "en")), "rb") as wav:
+        assert wav.getnframes() == 2
+        assert wav.readframes(2) == b"hien"

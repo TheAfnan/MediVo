@@ -2,10 +2,18 @@
 
 The phone and the patient portal use the same signed-in account and clinic database. No microphone or typing is required. This is a browser simulation of a voice menu. It does not connect a telephone network, send a text or place a real call.
 
+## Launch a private preview in GitHub
+
+[Create a Codespace](https://codespaces.new/TheAfnan/MediVo?quickstart=1) on the main branch and keep port 3000 private. Wait for dependency installation and the verified English and Hindi speech files. Open **Ports → 3000 → Open in Browser** if the phone does not open automatically. The preview signs in as the fictional Meera Sharma and opens the keypad. Choose **Dashboard** to return to her appointments.
+
+This uses your GitHub Codespaces quota. Stop the Codespace when finished. The private calendar lives inside that Codespace. No existing patient account, appointment data or credentials are copied from any other installation.
+
+The Codespaces setup only fetches the voices used to read keypad prompts. To enable the separate microphone assistant in the same installation, run `.venv/bin/python -m server.download_models` from the terminal. If a voice download is interrupted, rerun the setup using `bash .devcontainer/setup.sh`, then `bash .devcontainer/start.sh`.
+
 ## Try it
 
 1. Follow the [private rehearsal setup](../../README.md). With the rehearsal running on port 3118, open [Meera’s phone](http://127.0.0.1:3118/phone?demo=meera) or choose **Try the keypad phone** on the dashboard.
-2. Press the green handset. Use the on-screen keys, numbered captions or keyboard.
+2. Press the green handset. The English greeting starts with a Hindi language tip. Use the on-screen keys, numbered captions or keyboard.
 3. Press **2** then **1** to hear the first confirmed visit, the clinic, desk, room and what to bring. Use **\*** twice for the main menu.
 4. Press **1** then **4** for a dental visit. Select a day and time. Check the readback. **#** submits the displayed change, **1** declines it. Return to the dashboard to check the calendar.
 5. Try **3** to move a visit and **4** to cancel one. Each requires another explicit confirmation. **5** gives clinic directions without a booking.
@@ -24,7 +32,7 @@ Run these commands from the repository root with the existing dependencies and C
 
 ~~~sh
 npm run build
-.venv/bin/python -m pytest -q tests/test_phone.py tests/test_scheduling.py tests/test_portal.py
+.venv/bin/python -m pytest -q tests
 bash tests/release_browser.sh phone-browser
 PHONE_AUDIO=1 bash tests/release_browser.sh phone-browser
 ~~~

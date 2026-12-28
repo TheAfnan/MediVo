@@ -8,6 +8,10 @@ Medivo helps a patient find a clinic, plan around a bus departure and manage app
 
 The two previously missed clips now pass on the original audio. [Listen to the comparison](evidence/phase8-report.html) by downloading the report and opening it in a browser.
 
+[Launch a private keypad preview in GitHub Codespaces](https://codespaces.new/TheAfnan/MediVo?quickstart=1) · [Launch guide](docs/phases/09a-keypad.md) · [Mobile view in Hindi](evidence/phase9a-mobile-hi.png)
+
+![Desktop keypad simulator with a full-size spoken menu](evidence/phase9a-desktop.png)
+
 ![Medivo dashboard showing the verified review and estimated journey](evidence/phase8-arrival.png)
 
 ## Run a private rehearsal
@@ -55,6 +59,7 @@ Open any phase for its scope, demo and pass conditions. Each phase builds on the
 | [6 · Call recovery and spoken verification](docs/phases/06-recovery.md) | Disconnect after saving, verify again and correct a misheard time without creating a second booking. |
 | [7 · Reminders and one-use pickup](docs/phases/07-follow-up.md) | Check a scheduled message in the test inbox and open a helper pass exactly once. |
 | [8 · Testing and competition release](docs/phases/08-release.md) | Run the full story, challenge the system with failure cases and reproduce the results from a clean setup. |
+| [9A · Keypad phone](docs/phases/09a-keypad.md) | Hear appointments, book, move or cancel a visit and request staff help using the numeric keypad. |
 
 ## Scope and safety
 
