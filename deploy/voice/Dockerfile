@@ -6,7 +6,7 @@ COPY requirements.txt /app/
 RUN pip install --no-cache-dir -c requirements.txt fastapi uvicorn 'psycopg[binary]' pgserver cryptography langgraph twilio \
  && useradd -m -u 10001 medivo \
  && install -d -m 0700 -o medivo -g medivo /app/.runtime
-COPY server /app/server
+COPY --chown=medivo:medivo server /app/server
 USER medivo
 EXPOSE 3109
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s CMD python -c "from urllib.request import urlopen; urlopen('http://127.0.0.1:3109/healthz', timeout=3)"

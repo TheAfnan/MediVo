@@ -2,7 +2,7 @@
 
 **Code Crude · GENISYS ’27 · PS 03 CareNavigator**
 
-**Phase 9A · 0.9.0** · [Keypad simulator](docs/phases/09a-keypad.md) · [Judge walkthrough](docs/judge-walkthrough.md) · [Install and run](RUN.md) · [Phase 8 results](docs/phase-8-review.md) · [Architecture](docs/architecture.md)
+**Phase 9B · 0.9.1** · [Incoming calls and deployment](docs/phases/09b-incoming-calls.md) · [Keypad simulator](docs/phases/09a-keypad.md) · [Judge walkthrough](docs/judge-walkthrough.md) · [Install and run](RUN.md) · [Phase 8 results](docs/phase-8-review.md) · [Architecture](docs/architecture.md)
 
 Medivo helps a patient find a clinic, plan around a bus departure and manage appointments in English, Hindi or Hinglish. The demonstration uses synthetic patients, a local calendar and a test SMS inbox. Human voice testing remains open.
 
@@ -13,6 +13,12 @@ The two previously missed clips now pass on the original audio. [Listen to the c
 ![Desktop keypad simulator with a full-size spoken menu](evidence/phase9a-desktop.png)
 
 ![Medivo dashboard showing the verified review and estimated journey](evidence/phase8-arrival.png)
+
+## Try an incoming call
+
+Open **Try an incoming call** or use [Meera’s practice line](http://127.0.0.1:3118/line?demo=meera) after starting the rehearsal. Use 1 for Hindi, 2 for English or 3 for Hinglish. Listen to directions with 5, or choose 1 and use the practice card to manage visits.
+
+The [deployment guide](docs/phases/09b-incoming-calls.md) covers the separate Twilio gateway, clinic-issued phone PINs, Docker deployment and a real handset checklist. A working number and a public HTTPS host must be provisioned separately.
 
 ## Run a private rehearsal
 
@@ -60,6 +66,7 @@ Open any phase for its scope, demo and pass conditions. Each phase builds on the
 | [7 · Reminders and one-use pickup](docs/phases/07-follow-up.md) | Check a scheduled message in the test inbox and open a helper pass exactly once. |
 | [8 · Testing and competition release](docs/phases/08-release.md) | Run the full story, challenge the system with failure cases and reproduce the results from a clean setup. |
 | [9A · Keypad phone](docs/phases/09a-keypad.md) | Hear appointments, book, move or cancel a visit and request staff help using the numeric keypad. |
+| [9B · Incoming calls](docs/phases/09b-incoming-calls.md) | Use a phone keypad for clinic directions and verified visits. Rehearse the language and PIN prompts in the browser. |
 
 ## Scope and safety
 
