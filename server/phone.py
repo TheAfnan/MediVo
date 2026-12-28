@@ -15,16 +15,16 @@ from .answers import MONTHS
 
 SERVICES = ("scan", "review", "consult", "dental")
 MENU = (
-    ("Book an appointment", "मुलाकात बुक करें"),
-    ("Check appointments", "अपनी मुलाकातें सुनें"),
-    ("Reschedule a visit", "समय बदलें"),
-    ("Cancel a visit", "मुलाकात रद्द करें"),
-    ("Clinic & directions", "क्लिनिक का पता और निर्देश"),
+    ("Book an appointment", "मुलाकात बुक करें", "अपॉइंटमेंट बुक करें"),
+    ("Check appointments", "अपनी मुलाकातें सुनें", "अपॉइंटमेंट चेक करें"),
+    ("Reschedule a visit", "समय बदलें", "अपॉइंटमेंट का टाइम बदलें"),
+    ("Cancel a visit", "मुलाकात रद्द करें", "अपॉइंटमेंट कैंसल करें"),
+    ("Clinic & directions", "क्लिनिक का पता और निर्देश", "क्लिनिक की लोकेशन और विज़िट गाइड"),
 )
 
 class Dial(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    lang: Literal["en", "hi"] = "en"
+    lang: Literal["en", "hi", "mix"] = "en"
 
 class Step(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -41,7 +41,7 @@ class Interrupted(Exception):
 @dataclass
 class Call:
     owner: UUID
-    session: bytes
+    session: str
     lang: str
     id: UUID = field(default_factory=uuid4)
     until: float = field(default_factory=lambda: monotonic() + 600)
@@ -58,7 +58,9 @@ class Call:
     options: dict = field(default_factory=dict)
     lock: Lock = field(default_factory=Lock)
 
-    def t(self, en, hi):
+    def t(self, en, hi, mix=None):
+        if self.lang == "mix":
+            return mix or hi
         return hi if self.lang == "hi" else en
 
     def day(self, day):
@@ -82,7 +84,7 @@ class Call:
     def home(self):
         self.draft, self.old, self.rows, self.page = None, None, [], 0
         self.op = self.service = ""
-        self.show("menu", self.t("How can we help?", "आपको क्या करना है?"),
+        self.show("menu", self.t("How can we help?", "आपको क्या करना है?", "हम आपकी कैसे हेल्प करें?"),
                   "", {str(i):self.t(*label) for i,label in enumerate(MENU,1)})
 
     def items(self, stage, title, rows, detail="", page=0):
@@ -91,7 +93,7 @@ class Call:
         if page:
             choices["6"] = self.t("Previous options", "पिछले विकल्प")
         if page+5 < len(rows):
-            choices["7"] = self.t("More options", "और विकल्प")
+            choices["7"] = self.t("More options", "और विकल्प","और ऑप्शन")
         self.show(stage,title,detail,choices)
 
     def render(self):
@@ -107,19 +109,20 @@ class Call:
             parts.append(self.t(f"Press {key} for {label}",f"{label} के लिए {key} दबाएँ"))
         if self.stage=="menu":
             parts.append(self.t("Zero for staff. Nine to repeat. Eight for Hindi.",
-                                "स्टाफ़ के लिए शून्य। दोहराने के लिए नौ। अंग्रेज़ी के लिए आठ।"))
+                                "स्टाफ़ के लिए शून्य। दोहराने के लिए नौ। हिंग्लिश के लिए आठ।",
+                                "स्टाफ़ के लिए ज़ीरो। रिपीट के लिए नाइन। इंग्लिश के लिए एट।"))
         else:
-            parts.append(self.t("Star to go back. Nine to repeat.","पीछे जाने के लिए स्टार। दोहराने के लिए नौ।"))
+            parts.append(self.t("Star to go back. Nine to repeat.","पीछे जाने के लिए स्टार। दोहराने के लिए नौ।","बैक जाने के लिए स्टार। रिपीट के लिए नाइन।"))
         return ". ".join(x.replace("·",",").replace("&","and") for x in parts if x)
 
     def days(self):
         start = cal.now().date()
         days = [(start+timedelta(days=n)).isoformat() for n in range(1,cal.WINDOW+1)]
-        self.items("dates",self.t("Choose a date","तारीख चुनें"),
+        self.items("dates",self.t("Choose a date","तारीख चुनें","डेट चुनें"),
                    [(self.day(d),d) for d in days],self.t(*catalog.SERVICES[self.service][0]))
 
     def services(self):
-        self.items("services",self.t("Choose a service","सेवा चुनें"),
+        self.items("services",self.t("Choose a service","सेवा चुनें","सर्विस चुनें"),
                    [(self.t(*catalog.SERVICES[k][0]),k) for k in SERVICES])
 
     def visits(self,db):
@@ -133,7 +136,7 @@ class Call:
                    [(self.visit(v),v) for v in rows])
 
     def guide(self,db,visit=None):
-        i = int(self.lang == "hi")
+        i = int(self.lang != "en")
         try:
             with db.connect() as c:
                 if visit and visit not in cal.future(c,db,self.owner):
@@ -147,7 +150,7 @@ class Call:
             return
         info = [location["clinic"][i],location["area"][i],
                 self.t(f"Desk {guide['desk']}, room {location['room']}",
-                       f"काउंटर {guide['desk']}, कमरा {location['room']}"),guide["bring"][i]]
+                       f"काउंटर {guide['desk']}, कमरा {location['room']}"),guide["bring"][2 if self.lang=="mix" else i]]
         self.show("guide", self.visit(visit) if visit else location["name"][i],". ".join(info))
 
     def changed(self):
@@ -163,8 +166,8 @@ class Call:
         detail = self.visit(current)+" · "+who+" · "+self.t(*clinic)
         if self.op=="3":
             detail = self.t("From ","पहले ")+self.visit(a["old"])+self.t(". To ","। अब ")+detail
-        labels = {"1":("Confirm booking","बुकिंग पक्की करें"),"3":("Confirm new time","नया समय पक्का करें"),
-                  "4":("Confirm cancellation","रद्द करने की पुष्टि करें")}
+        labels = {"1":("Confirm booking","बुकिंग पक्की करें","बुकिंग कन्फर्म करें"),"3":("Confirm new time","नया समय पक्का करें","नया टाइम कन्फर्म करें"),
+                  "4":("Confirm cancellation","रद्द करने की पुष्टि करें","कैंसलेशन कन्फर्म करें")}
         self.show("confirm", self.t(*MENU[int(self.op)-1]), detail,
                   {"#":self.t(*labels[self.op]),"1":self.t("Keep calendar unchanged","कोई बदलाव नहीं")})
 
@@ -174,13 +177,19 @@ class Call:
             send("send","option "+str(SERVICES.index(self.service)+1))
         else:
             send("begin","reschedule",self.old["id"])
+            if self.draft.get("answer",{}).get("old") != self.old:
+                self.changed()
+                return
+        if self.draft.get("queue"):
+            self.changed()
+            return
         send("send",day)
         a = self.draft.get("answer",{})
         if a.get("stage")=="empty":
             self.show("empty",self.t("No openings","खाली समय नहीं है"),
                       self.t("Go back for a different date.","दूसरी तारीख के लिए पीछे जाएँ।"))
         elif a.get("stage") in ("times","offer") and a.get("options"):
-            self.items("slots",self.t("Choose a time","समय चुनें"),
+            self.items("slots",self.t("Choose a time","समय चुनें","टाइम चुनें"),
                        [(self.visit(v,True),v) for v in a["options"][:10]],self.day(day))
         else:
             self.changed()
@@ -189,7 +198,7 @@ class Call:
         if digit=="9":
             return
         if digit=="0":
-            self.show("help",self.t("Request staff help?","स्टाफ़ की मदद चाहिए?"),
+            self.show("help",self.t("Request staff help?","स्टाफ़ की मदद चाहिए?","स्टाफ़ से हेल्प चाहिए?"),
                       self.t("This sends a request to the clinic demo desk.",
                              "डेमो क्लिनिक के स्टाफ़ को अनुरोध भेजा जाएगा।"),
                       {"#":self.t("Send request","अनुरोध भेजें")})
@@ -207,7 +216,7 @@ class Call:
                 self.home()
             return
         if self.stage=="menu" and digit=="8":
-            self.lang=self.t("hi","en")
+            self.lang=self.t("hi","mix","en")
             self.home()
             return
         if digit not in self.options:
@@ -231,9 +240,9 @@ class Call:
             send("send","confirm")
             a=self.draft.get("answer",{})
             if a.get("stage")=="saved":
-                titles={"confirmed":("Appointment booked","बुकिंग पक्की हुई"),
-                        "rescheduled":("Appointment moved","समय बदल गया"),
-                        "cancelled":("Appointment cancelled","मुलाकात रद्द हुई")}
+                titles={"confirmed":("Appointment booked","बुकिंग पक्की हुई","अपॉइंटमेंट बुक हो गया"),
+                        "rescheduled":("Appointment moved","समय बदल गया","टाइम बदल गया"),
+                        "cancelled":("Appointment cancelled","मुलाकात रद्द हुई","अपॉइंटमेंट कैंसल हो गया")}
                 self.show("saved",self.t(*titles[a["action"]]),self.visit(a.get("slot") or a["old"]))
             elif a.get("stage")=="offer":
                 self.show("issue",self.t("Offer changed","विकल्प बदल गया"),
@@ -310,6 +319,15 @@ def install(app, db, patient, key, fail, converse, Turn):
             calls[call.id]=call
         return call.render()
 
+    def abandon(call, r):
+        # Clear only this call's pending offer. A concurrent web turn owns a
+        # different task or version and is protected by the existing checks.
+        ref = call.draft
+        if not ref or ref.get("answer",{}).get("stage") not in ("offer", "times", "empty"):
+            return
+        converse(Turn(action="new",task_id=ref["task_id"],version=ref["version"],request_id=uuid4()),r)
+        call.draft=None
+
     @app.post("/api/phone/key")
     def press(body: Press, r: Request):
         try:
@@ -332,6 +350,8 @@ def install(app, db, patient, key, fail, converse, Turn):
                         raise Interrupted(result)
                     call.draft=result
 
+                if body.digit in ("*", "0") or (call.stage=="confirm" and body.digit=="1"):
+                    abandon(call,r)
                 call.sequence+=1
                 call.key(body.digit,db,send)
                 return call.render()
@@ -348,6 +368,7 @@ def install(app, db, patient, key, fail, converse, Turn):
             call.until=0
             with guard:
                 calls.pop(call.id,None)
+            abandon(call,r)
         return {"ended":True}
 
     @app.post("/api/phone/speak")

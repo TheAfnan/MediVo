@@ -73,7 +73,7 @@ try {
   await stage("idle");
   await capture("desktop");
   if(process.env.PHONE_AUDIO==="1"){
-    for (const k of ["call","8","9","8"]){
+    for (const k of ["call","8","9","8","8"]){
       const wait=page.waitForResponse(r=>r.url().endsWith("/api/phone/speak"));
       if(k==="call")await by(".phAnswer").click();
       else await by('.phPad [data-key="'+k+'"]').click();
@@ -122,6 +122,8 @@ try {
   assert.deepEqual(await visits(),moved);
   await by(".phCallAction").click();
   await stage("menu");
+  await press("8","menu");
+  assert.match(await by(".phKicker").innerText(),/Hinglish/);
   await press("41#","saved");
   assert.deepEqual(await visits(),[]);
   await press("*0#","staff");

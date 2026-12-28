@@ -5,7 +5,7 @@ import {requestHeaders} from "./preview";
 import "./phone.css";
 
 type Screen = {
-  call: string; sequence:number; lang:"en"|"hi"; stage:string;
+  call: string; sequence:number; lang:"en"|"hi"|"mix"; stage:string;
   title:string; detail:string; options:Record<string,string>;
 };
 const keys="123456789*0#";
@@ -33,6 +33,7 @@ function tone(ctx:AudioContext,digit:string){
 export function PhoneSimulator({patient,expire}:{patient: Patient;expire:()=>void}){
  const {t,lang,setLang}=useLocale();
  const [screen,setScreen]=useState<Screen|null>(null);
+ const [phoneLang,setPhoneLang]=useState<Screen["lang"]>(lang);
  const [busy,setBusy]=useState(false);
  const [muted,setMuted]=useState(false);
  const [audio,setAudio]=useState<"quiet"|"loading"|"playing"|"failed">("quiet");
@@ -131,7 +132,10 @@ export function PhoneSimulator({patient,expire}:{patient: Patient;expire:()=>voi
     flash.current=window.setTimeout(()=>setLast(""),190);
     if(context.current && soundEnabled.current)tone(context.current,k);
    }
-   if(k==="8"&&!active){setLang(lang==="en"?"hi":"en");return}
+   if(k==="8"&&!active){
+     const l=phoneLang==="en"?"hi":phoneLang==="hi"?"mix":"en";
+     setPhoneLang(l);setLang(l==="en"?"en":"hi");return
+   }
    if(k==="9"&&screen){
     setNotice("");
     if(!soundEnabled.current)toggle();else void speak(screen);
@@ -146,7 +150,7 @@ export function PhoneSimulator({patient,expire}:{patient: Patient;expire:()=>voi
    try{
     let next=current.current;
     if(!next){
-      next=await api<Screen>("phone/dial",{lang});
+      next=await api<Screen>("phone/dial",{lang:phoneLang});
       if(serial.current!==n){release(next);return}
       current.current=next;
       setSeconds(0);setEnded(false);
@@ -156,7 +160,9 @@ export function PhoneSimulator({patient,expire}:{patient: Patient;expire:()=>voi
     }
     if(serial.current!==n)return;
     current.current=next;setScreen(next);
-    if(next.lang!==lang)setLang(next.lang);
+    setPhoneLang(next.lang);
+    const locale=next.lang==="en"?"en":"hi";
+    if(locale!==lang)setLang(locale);
     if(next.stage==="saved") notifyTabs("visits");
     void speak(next);
    }catch(e){
@@ -240,7 +246,7 @@ export function PhoneSimulator({patient,expire}:{patient: Patient;expire:()=>voi
    </section>
    <section className="phPanel" data-stage={screen?.stage??"idle"} aria-busy={busy}>
     <div className="phUtility">
-     <span className="phKicker"><span className={active?"phLamp lit":"phLamp"}/>{active?t("Connected","कनेक्टेड"):t("Keypad simulator","कीपैड सिम्युलेटर")}</span>
+     <span className="phKicker"><span className={active?"phLamp lit":"phLamp"}/>{active?t("Connected","कनेक्टेड"):t("Keypad simulator","कीपैड सिम्युलेटर")}{phoneLang==="mix"?" · Hinglish":""}</span>
      <button type="button" className="phAudio" onClick={toggle} aria-pressed={!muted} aria-label={muted?t("Turn sound on","आवाज़ चालू करें"):t("Mute prompts","आवाज़ बंद करें")}>
       {muted?<VolumeX size={17}/>:<Volume2 size={17}/>}<span>{voiceStatus}</span>
      </button>
@@ -255,7 +261,7 @@ export function PhoneSimulator({patient,expire}:{patient: Patient;expire:()=>voi
      <button key={k} className={k==="#"?"phConfirm":""} data-choice={k} disabled={busy} onClick={()=>press(k)}><b>{k}</b><span>{label}</span><ChevronRight size={17}/></button>
     )}</div>
     <div className="phShortcuts">
-      {atMenu?<button disabled={busy} onClick={()=>press("8")}><b>8</b>{t("हिन्दी","English")}</button>:
+      {atMenu?<button disabled={busy} onClick={()=>press("8")}><b>8</b>{phoneLang==="en"?"हिन्दी":phoneLang==="hi"?"Hinglish":"English"}</button>:
        <button disabled={busy} onClick={()=>press("*")}><b>✱</b>{t("Back","पीछे")}</button>}
       <button disabled={busy} onClick={()=>press("9")}><b>9</b>{t("Repeat","दोहराएँ")}</button>
       <button disabled={busy} onClick={()=>press("0")}><b>0</b>{t("Staff help","स्टाफ़")}</button>

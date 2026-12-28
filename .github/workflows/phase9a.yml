@@ -14,13 +14,13 @@ jobs:
       OMP_NUM_THREADS: "1"
       CHROMIUM_PATH: /usr/bin/google-chrome
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Build client
@@ -35,3 +35,51 @@ jobs:
         run: .venv/bin/python -m pytest -q tests/test_phone.py tests/test_scheduling.py tests/test_portal.py
       - name: Test keypad in Chromium
         run: bash tests/release_browser.sh phone-browser
+      - name: Review synthetic simulator captures and formatting
+        run: |
+          for view in desktop mobile-hi; do
+            echo "BEGIN-IMAGE-$view"
+            base64 -w 3000 ".release/phone-$view.png"
+            echo "END-IMAGE-$view"
+          done
+          .venv/bin/python -m pip install -q ruff
+          for file in src/PhoneSimulator.tsx src/phone.css tests/phone-browser.mjs server/phone.py tests/test_phone.py; do
+            echo "BEGIN-FORMAT-$file"
+            case $file in
+              *.py) .venv/bin/ruff format --stdin-filename "$file" - < "$file" ;;
+              *) node_modules/.bin/prettier "$file" ;;
+            esac
+            echo "END-FORMAT-$file"
+          done
+      - name: Validate spoken menus with local Piper voices
+        run: |
+          .venv/bin/python - <<'PY'
+          from server import download_models as models
+          for line in (models.HERE / "models.sha256").read_text().splitlines():
+              digest, name = line.split()
+              if name.startswith(("en_US-lessac-", "hi_IN-priyamvada-")):
+                  models.download(name, digest)
+                  assert models.valid(models.BASE / name, digest)
+          PY
+          PHONE_AUDIO=1 bash tests/release_browser.sh phone-browser
+      - name: Collect synthetic keypad screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: Medivo-keypad-screens
+          path: .release/phone-*.png
+          retention-days: 7
+      - name: Package source and built client
+        run: |
+          mkdir -p "$RUNNER_TEMP/package/Medivo"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/package/Medivo"
+          cp -r dist "$RUNNER_TEMP/package/Medivo/"
+          cd "$RUNNER_TEMP/package/Medivo"
+          test -s dist/index.html && test -s server/phone.py
+          test ! -e .runtime && test ! -e .venv && test ! -e .models
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Medivo-Phase-9A
+          path: ${{ runner.temp }}/package/
+          include-hidden-files: true
+          retention-days: 14

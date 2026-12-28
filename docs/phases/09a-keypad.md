@@ -9,7 +9,7 @@ The phone and the patient portal use the same signed-in account and clinic datab
 3. Press **2** then **1** to hear the first confirmed visit, the clinic, desk, room and what to bring. Use **\*** twice for the main menu.
 4. Press **1** then **4** for a dental visit. Select a day and time. Check the readback. **#** submits the displayed change, **1** declines it. Return to the dashboard to check the calendar.
 5. Try **3** to move a visit and **4** to cancel one. Each requires another explicit confirmation. **5** gives clinic directions without a booking.
-6. **0** then **#** sends a request to demo staff. **8** switches language from the main menu. **9** repeats the prompt. **6** and **7** page through longer lists. Press the red key or Escape to end.
+6. **0** then **#** sends a request to demo staff. **8** cycles through English, Hindi and Hinglish from the main menu. **9** repeats the prompt. **6** and **7** page through longer lists. Press the red key or Escape to end.
 
 ## Scope and safeguards
 

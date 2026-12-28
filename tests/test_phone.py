@@ -33,7 +33,7 @@ def step(p, s, digits, stage):
     return s
 
 
-@pytest.mark.parametrize("lang", ["en", "hi"])
+@pytest.mark.parametrize("lang", ["en", "hi", "mix"])
 def test_phone_lifecycle(patient, inbox, lang):
     p = patient
     login(p, inbox, RIYA)
@@ -56,6 +56,7 @@ def test_phone_lifecycle(patient, inbox, lang):
     assert len(moved) == 1 and moved[0]["starts"] != booked[0]["starts"]
     draft = step(p, done, "*41", "confirm")
     no = step(p, draft, "1", "menu")
+    assert p.get("/api/voice").json() is None
     assert check(p) == moved
     done = step(p, no, "41#", "saved")
     assert not check(p)
@@ -82,6 +83,7 @@ def test_phone_rejects_forged_and_wrong_patient(app, patient, inbox):
     before = check(p)
     pending = step(p, call, "41", "confirm")
     assert p.post("/api/phone/end", json=ref(pending)).is_success
+    assert p.get("/api/voice").json() is None
     assert press(p, pending, "#").status_code == 410
     assert before == check(p)
 
