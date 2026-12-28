@@ -92,6 +92,7 @@ type PreviewDemo = {
   autoMeera?: boolean;
   rehearsal?: boolean;
   publicDemo?: boolean;
+  signedIn?: boolean;
 };
 export async function previewDemo(): Promise<PreviewDemo> {
   // The same private server may be viewed through a forwarded local port.

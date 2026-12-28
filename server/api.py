@@ -243,10 +243,13 @@ def make_app(db: Store, port=3000, *, rehearsal=False, public_demo=False):
             return False
 
     @app.get("/api/demo")
-    def demo_status():
+    def demo_status(r: Request):
         status = {"direct": demo_open() or rehearsal}
         if public_demo:
             status["publicDemo"] = True
+            if r.cookies.get("mv_patient"):
+                with db.connect() as c:
+                    status["signedIn"] = patient(c, r) is not None
         if rehearsal:
             status["rehearsal"] = True
         if auto_meera():

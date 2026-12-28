@@ -34,6 +34,7 @@ def enter(p, code="1042"):
     assert demo.json()["publicDemo"]
     assert p.post("/api/demo/start", json={"patient": "MV-" + code}).is_success
     assert p.get("/api/me").json()["patient"]["code"] == "MV-" + code
+    assert p.get("/api/demo").json()["signedIn"]
 
 
 def test_origin_and_boundaries(site):

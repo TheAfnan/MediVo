@@ -105,11 +105,13 @@ export function Login({
   const [notice, setNotice] = useState(expired);
   const [sent, setSent] = useState(false);
   const [wait, setWait] = useState(0);
-  const [direct, setDirect] = useState<typeof profiles>([]);
-  const [autoMeera, setAutoMeera] = useState(false);
+  const [direct, setDirect] = useState<typeof profiles>(hosted ? profiles : []);
+  const [autoMeera, setAutoMeera] = useState(hosted);
   const [manual, setManual] = useState(false);
   const [showCode, setShowCode] = useState(false);
   useEffect(() => {
+    // Never show the private OTP form while a public profile request is in flight.
+    if (hosted) return;
     let active = true;
     previewDemo()
       .then((result) => {
@@ -138,12 +140,17 @@ export function Login({
     setError("");
     setValue(patient);
     try {
+      if (hosted) {
+        const demo = await previewDemo();
+        if (!demo.publicDemo) throw new Error("unavailable");
+      }
       await api("demo/start", { patient });
       notifyTabs("login");
       await onLogin();
     } catch (e) {
       const reason = (e as Error).message;
-      if (reason === "expired" || reason === "unavailable") setDirect([]);
+      if (!hosted && (reason === "expired" || reason === "unavailable"))
+        setDirect([]);
       setError(reason);
     } finally {
       setBusy(false);

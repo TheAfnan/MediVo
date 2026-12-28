@@ -114,14 +114,15 @@ function App() {
           if (explicit && location.search)
             window.history.replaceState(null, "", location.pathname);
           automatic = !!demo.autoMeera && requested !== "arjun";
-          if (automatic && demo.publicDemo && !explicit && !interrupted) {
-            // Preserve a selected patient when navigating to a phone view.
-            try {
-              await api("me");
-              automatic = false;
-            } catch (e) {
-              if ((e as Error).message !== "signed_out") throw e;
-            }
+          // Preserve the current patient across phone views. On disconnect,
+          // let the visitor choose the profile that owns the interrupted task.
+          if (
+            demo.publicDemo &&
+            reason === "open" &&
+            !explicit &&
+            (demo.signedIn || interrupted)
+          ) {
+            automatic = false;
           }
           if (automatic || (demo.direct && explicit)) {
             try {
