@@ -43,14 +43,16 @@ function bestWords(result: Result, english: boolean) {
   const location = /\b(where|find|directions|location)\b/.test(base);
   const booking =
     /\b(book|schedule|appointment|reschedule|bring|prepare)\b/.test(base);
+  const reminder = /\b(?:remind|reminder)\b/.test(base);
   const comparable = (text: string) => {
+    if (reminder) text = text.replace(/\bmy with you\b/g, "my review");
     if (location)
       text = text.replace(/\b(?:i clinic|iconic|eyeclinic)\b/g, "eye clinic");
     if (booking) text = text.replace(/\bcan\b/g, "scan");
     return text;
   };
-  const term = /\b(?:eye clinic|scan)\b/;
-  if (!term.test(base) && (location || booking)) {
+  const term = /\b(?:eye clinic|scan|review)\b/;
+  if (!term.test(base) && (location || booking || reminder)) {
     for (const option of Array.from(result).slice(1)) {
       const other = normalize(option.transcript);
       if (
@@ -69,7 +71,7 @@ export function liveDictation(
   signal: AbortSignal,
   ready: () => void,
   update: (text: string) => void,
-  done: (text: string, error?: string) => void,
+  done: (text: string, error?: string, unsure?: boolean) => void,
 ) {
   if (!Engine) throw new Error("browser_down");
   const recognition = new Engine();
@@ -84,6 +86,7 @@ export function liveDictation(
   let stopping = false;
   let stream: MediaStream | undefined;
   let final = "";
+  let unsure = false;
   let timeout: number;
   const stop = () => {
     if (closed || stopping) return;
@@ -120,7 +123,7 @@ export function liveDictation(
     }
     stream?.getTracks().forEach((t) => t.stop());
     if (!signal.aborted)
-      done(final, error || (!final ? "no_words" : undefined));
+      done(final, error || (!final ? "no_words" : undefined), unsure);
   }
   signal.addEventListener("abort", abort, { once: true });
   recognition.onstart = () => {
@@ -149,6 +152,12 @@ export function liveDictation(
     }
     update(text);
     if (list.length && list.every((x) => x.isFinal)) {
+      // Some engines always report 0 or omit confidence. A genuinely
+      // low score on a decision should cause a read-back instead.
+      unsure = list.some((x) => {
+        const score = x[0]?.confidence;
+        return score != null && score > 0 && score < 0.55;
+      });
       final = text;
       finish();
     }

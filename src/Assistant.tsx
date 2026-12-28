@@ -1,7 +1,8 @@
+import { callControl, type CallLanguage } from "./call";
 import { hosted, liveDictation, supportsLive } from "./dictation";
 import { FollowPanel, type FollowAnswer } from "./Follow";
 import { requestHeaders, portalStorage } from "./preview";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   PhoneOff,
   ShieldCheck as Restored,
@@ -211,6 +212,10 @@ function errorText(code: string, t: Ui) {
       "Live dictation is unavailable. Tap the mic again to use Medivo.",
       "लाइव डिक्टेशन उपलब्ध नहीं है। मेडिवो के लिए माइक दोबारा दबाएँ।",
     ),
+    call_silent: t(
+      "Call ended after a quiet minute. Tap the mic to continue.",
+      "एक मिनट तक आवाज़ नहीं आई। फिर से बात करने के लिए माइक दबाएँ।",
+    ),
     no_words: t(
       "I couldn't hear the words clearly. Please try again.",
       "शब्द साफ़ नहीं सुनाई दिए। फिर कोशिश करें।",
@@ -277,13 +282,15 @@ export function Assistant({
   const [partial, setPartial] = useState("");
   const stopLive = useRef<(() => void) | null>(null);
   const [mode, setMode] = useState<Mode>("auto");
+  // A call is never persisted or started from a route, timer or recovered task.
+  const [inCall, setInCall] = useState(false);
+  const call = useRef<{ quietSince: number } | null>(null);
+  const [quiet, setQuiet] = useState(false);
+  const [unclear, setUnclear] = useState(false);
   const [draft, setDraft] = useState<Turn | null>(null);
   const [entry, setEntry] = useState("");
   const liveLanguage = mode === "auto" ? lang : mode;
   const selectedLanguage = live ? liveLanguage : mode;
-  // Only a fresh question can be sent automatically. Follow-ups can include
-  // a confirmation, time check or swap decision and always require Send.
-  const firstQuestion = live && !draft && !entry.trim() && !review;
   const [last, setLast] = useState("");
   const [caption, setCaption] = useState<{
     language: Mode;
@@ -291,6 +298,7 @@ export function Assistant({
   } | null>(null);
   const [error, setError] = useState("");
   const [listen, setListen] = useState(true);
+  const canCall = live && listen && !review && !entry.trim();
   const [deviceVoice, setDeviceVoice] = useState(
     () => hosted && portalStorage.getItem("mv-voice") === "device",
   );
@@ -332,6 +340,10 @@ export function Assistant({
   const repeat = draft?.repeat;
   const checking =
     repeat && !["matched", "resolved", "review"].includes(repeat.status);
+  const decision =
+    schedule?.stage === "offer" ||
+    follow?.stage === "offer" ||
+    (swap && ["offered", "preferences"].includes(swap.stage));
   const manual =
     draft?.answer?.kind === "time" ? (draft.answer as AnswerTime) : undefined;
   const visit =
@@ -399,6 +411,7 @@ export function Assistant({
   function report(e: unknown) {
     const key = (e as Error).message;
     if (!alive.current) return;
+    leaveCall();
     if (key === "network" || e instanceof TypeError) disconnect();
     else if (key === "signed_out") expire();
     else setError(key);
@@ -409,7 +422,22 @@ export function Assistant({
     desk.stopSound();
     setPlaying(false);
   }
+  function leaveCall() {
+    call.current = null;
+    setInCall(false);
+    setUnclear(false);
+    setQuiet(false);
+  }
+  function endCall() {
+    // A submitted change must still return its receipt. Ending the call
+    // suppresses subsequent speech, never retries or undoes a transaction.
+    if (phase === "sending") {
+      leaveCall();
+      stop();
+    } else cancel();
+  }
   function cancel() {
+    leaveCall();
     ++serial.current;
     inputRequest.current?.abort();
     stopLive.current = null;
@@ -462,6 +490,7 @@ export function Assistant({
       });
     const hide = () => {
       if (document.hidden) {
+        if (call.current) leaveCall();
         if (desk.recording || stopLive.current) cancel();
         stop();
       }
@@ -469,6 +498,7 @@ export function Assistant({
     document.addEventListener("visibilitychange", hide);
     return () => {
       alive.current = false;
+      call.current = null;
       window.removeEventListener("pagehide", hideCall);
       window.removeEventListener("offline", lost);
       serial.current++;
@@ -512,7 +542,7 @@ export function Assistant({
   }, [recording]);
   useEffect(() => {
     if (
-      !idle ||
+      !(idle || (recording && inCall)) ||
       entry.trim() ||
       panel !== "talk" ||
       !swap ||
@@ -522,10 +552,12 @@ export function Assistant({
     let current = true,
       timer = 0;
     const poll = async () => {
+      const expected = serial.current;
       try {
         const d = await api<Turn | null>("voice");
-        if (!current || !alive.current) return;
+        if (!current || !alive.current || expected !== serial.current) return;
         if (d?.task_id !== draft?.task_id || d?.answer?.kind !== "swap") {
+          if (call.current) endCall();
           stop();
           setDraft(d);
           setLast("");
@@ -537,6 +569,15 @@ export function Assistant({
           next.token !== swap.token ||
           d.version !== draft?.version
         ) {
+          // The partner may respond while we are listening. Drop even a
+          // partial "yes" and read the new offer before listening again.
+          if (call.current && stopLive.current) {
+            ++serial.current;
+            inputRequest.current?.abort();
+            stopLive.current = null;
+            setPartial("");
+            setPhase("idle");
+          }
           stop();
           setDraft(d);
           setLast("");
@@ -571,6 +612,8 @@ export function Assistant({
     swap?.token,
     listen,
     idle,
+    inCall,
+    recording,
     entry,
     panel,
   ]);
@@ -627,6 +670,7 @@ export function Assistant({
       );
     } catch (e) {
       if (n === track.current) {
+        leaveCall();
         setPlaying(false);
         if (e instanceof TypeError || (e as Error).message === "network")
           disconnect();
@@ -650,7 +694,7 @@ export function Assistant({
     words = entry,
     resumeId?: string,
     button = false,
-    firstDictation = false,
+    spoken?: CallLanguage,
   ) {
     if (action === "send" && !words.trim()) return;
     if (checking && !button && (action === "send" || action === "miss"))
@@ -660,8 +704,9 @@ export function Assistant({
     setPhase("sending");
     const n = ++serial.current;
     if (listen) desk.unlock().catch(() => {});
-    const modeChoice = firstDictation
-      ? liveLanguage
+    const firstDictation = !!spoken && !draft && action === "send";
+    const modeChoice = spoken
+      ? spoken
       : button && mode === "auto" && draft
         ? draft.lang
         : action === "staff" && mode === "auto"
@@ -731,9 +776,17 @@ export function Assistant({
       );
       setEntry("");
       setCaption(null);
-      if (result && shouldSpeak.current && !resumeId) void play(result);
+      if (
+        result &&
+        shouldSpeak.current &&
+        !resumeId &&
+        !document.hidden &&
+        (!spoken || call.current)
+      )
+        void play(result);
     } catch (e) {
       if (n === serial.current) {
+        leaveCall();
         setPanel("talk");
         if ((e as Error).message === "network") disconnect();
         else if ((e as Error).message === "changed") {
@@ -784,6 +837,87 @@ export function Assistant({
     const chunk = desk.finish(true);
     if (chunk) void decode(chunk);
   }
+  // Each spoken reply owns the speaker until Web Audio (or device TTS)
+  // actually ends. A short gap clears the echo tail before the next turn.
+  const listenAgain = useEffectEvent(() => {
+    if (
+      !call.current ||
+      !alive.current ||
+      document.hidden ||
+      !idle ||
+      playing ||
+      locked ||
+      panel !== "talk" ||
+      stopLive.current
+    )
+      return;
+    void begin();
+  });
+  useEffect(() => {
+    if (!inCall) return;
+    if (locked || error || !listen || panel !== "talk") {
+      leaveCall();
+      return;
+    }
+    if (!idle || playing) return;
+    const timer = window.setTimeout(listenAgain, quiet ? 500 : 220);
+    return () => clearTimeout(timer);
+  }, [inCall, idle, playing, locked, error, listen, panel, quiet, mode]);
+
+  function startMic() {
+    if (canCall && idle && !document.hidden) {
+      call.current = { quietSince: 0 };
+      setInCall(true);
+      setError("");
+      // Never take a reply to an existing decision without first reading
+      // the specific current offer. This also covers a resumed task.
+      if (draft && (decision || checking)) {
+        if (!playing) void play(draft);
+        return;
+      }
+    }
+    void begin();
+  }
+
+  function onWords(words: string, language: CallLanguage, unsure: boolean) {
+    const session = call.current;
+    if (!session || document.hidden) {
+      cancel();
+      return;
+    }
+    session.quietSince = 0;
+    setQuiet(false);
+    setUnclear(false);
+    const control = callControl(words);
+    if (control === "end") {
+      endCall();
+      return;
+    }
+    if (control === "pause") {
+      disconnect();
+      return;
+    }
+    if (control === "again" || (unsure && (decision || checking))) {
+      setPhase("idle");
+      setUnclear(unsure && control !== "again");
+      if (draft) void play(draft);
+      return;
+    }
+    if (control === "new") {
+      if (draft) void send("new", "", undefined, false, language);
+      else setPhase("idle");
+      return;
+    }
+    if (control) {
+      setMode(control);
+      setPhase("idle");
+      return;
+    }
+    // The patient's final words always go through the same versioned API
+    // as Send. Never infer confirmation from a pause or a partial result.
+    void send("send", words, undefined, false, language);
+  }
+
   async function begin() {
     if (recording) {
       finish();
@@ -804,23 +938,36 @@ export function Assistant({
         const finishLive = liveDictation(
           liveLanguage,
           ctrl.signal,
-          () => setPhase("recording"),
+          () => {
+            if (call.current && !call.current.quietSince)
+              call.current.quietSince = Date.now();
+            setPhase("recording");
+          },
           setPartial,
-          (text, reason) => {
+          (text, reason, unsure) => {
             ended = true;
             if (n !== serial.current || !alive.current) return;
             setPartial("");
             stopLive.current = null;
+            if (call.current && reason === "no_words") {
+              const since = (call.current.quietSince ||= Date.now());
+              if (Date.now() - since < 60000) {
+                setQuiet(true);
+                setPhase("idle");
+                return;
+              }
+              reason = "call_silent";
+            }
             if (reason) {
+              leaveCall();
               setError(reason);
               if (reason === "browser_down") setLive(false);
+            } else if (call.current) {
+              onWords(text, liveLanguage, !!unsure);
+              return;
             } else {
               setCaption({ language: liveLanguage, uncertain: true });
               setEntry(text);
-              if (firstQuestion && text.trim() && !document.hidden) {
-                void send("send", text, undefined, false, true);
-                return;
-              }
             }
             setPhase("idle");
           },
@@ -834,6 +981,7 @@ export function Assistant({
       if (n === serial.current) setPhase("recording");
     } catch {
       if (n === serial.current) {
+        leaveCall();
         desk.finish();
         setError("permission");
         setPhase("idle");
@@ -855,9 +1003,50 @@ export function Assistant({
       }
     }
   }
-  const micLabel = recording
-    ? t("Stop recording", "रिकॉर्डिंग रोकें")
-    : t("Start recording", "रिकॉर्डिंग शुरू करें");
+  // Guidance follows the speech selection even when the dashboard is English.
+  const say = (en: string, hi: string, mix: string) =>
+    liveLanguage === "hi" ? hi : liveLanguage === "mix" ? mix : en;
+  const callHint = playing
+    ? say(
+        "Your mic will reopen after the reply.",
+        "जवाब के बाद माइक अपने आप खुलेगा।",
+        "Jawab ke baad mic khud on hoga.",
+      )
+    : unclear
+      ? say(
+          "I didn't catch that. Please say it again.",
+          "साफ़ सुनाई नहीं दिया। फिर से बोलें।",
+          "Saaf sunai nahi diya. Phir se boliye.",
+        )
+      : quiet
+        ? say(
+            "Still here. Speak when ready.",
+            "जब चाहें, बोलें।",
+            "Jab ready ho, boliye.",
+          )
+        : checking
+          ? say(
+              "Say the time with AM or PM.",
+              "सुबह या दोपहर बताकर समय बोलें।",
+              "AM ya PM ke saath time boliye.",
+            )
+          : decision
+            ? say(
+                "Say “Yes, confirm” or “No”.",
+                "“हाँ, पुष्टि करें” या “नहीं” बोलें।",
+                "“Haan, confirm kar do” ya “Nahi” boliye.",
+              )
+            : say(
+                "Say “Repeat”, “New request” or “End call”.",
+                "“दोबारा बोलो”, “नया सवाल” या “कॉल बंद करो” बोलें।",
+                "“Dobara bolo”, “Naya sawaal” ya “Call band karo” boliye.",
+              );
+  const micLabel =
+    canCall && idle
+      ? t("Start hands-free call", "हैंड्स-फ़्री कॉल शुरू करें")
+      : recording
+        ? t("Stop recording", "रिकॉर्डिंग रोकें")
+        : t("Start recording", "रिकॉर्डिंग शुरू करें");
   const intro = t("What can I help you with?", "आपको किस काम में मदद चाहिए?");
   return (
     <dialog
@@ -889,6 +1078,7 @@ export function Assistant({
             className="iconBtn"
             aria-label={t("Spoken replies", "बोलकर जवाब")}
             title={t("Spoken replies", "बोलकर जवाब")}
+            disabled={inCall}
             aria-pressed={listen}
             onClick={() => {
               if (listen) stop();
@@ -919,7 +1109,7 @@ export function Assistant({
         />
       ) : (
         <div className="voiceGrid">
-          <section className="studio">
+          <section className={inCall ? "studio onCall" : "studio"}>
             {recovered && draft && (
               <div className="resumeLine">
                 <Restored size={18} />
@@ -937,7 +1127,7 @@ export function Assistant({
                 <select
                   aria-label={t("Speech language", "बोलने की भाषा")}
                   value={selectedLanguage}
-                  disabled={!idle}
+                  disabled={!idle || inCall}
                   onChange={(e) => {
                     setMode(e.target.value as Mode);
                     if (e.target.value === "auto" && supportsLive)
@@ -961,7 +1151,7 @@ export function Assistant({
                   <select
                     aria-label={t("Reply voice", "जवाब की आवाज़")}
                     value={deviceVoice ? "device" : "medivo"}
-                    disabled={!idle}
+                    disabled={!idle || inCall}
                     onChange={(e) => {
                       stop();
                       const choice = e.target.value;
@@ -981,7 +1171,7 @@ export function Assistant({
               {draft && (
                 <button
                   className="lightLink"
-                  disabled={!idle}
+                  disabled={!idle || inCall}
                   onClick={() => send("new")}
                 >
                   <RotateCcw size={15} />
@@ -1006,7 +1196,7 @@ export function Assistant({
                   <div className="playline">
                     <strong>Medivo · {names[draft.lang]}</strong>
                     <button
-                      disabled={!idle}
+                      disabled={!idle || inCall}
                       onClick={() => (playing ? stop() : play(draft))}
                     >
                       {playing ? (
@@ -1035,7 +1225,7 @@ export function Assistant({
                 </>
               )}
             </div>
-            {(schedule || swap || manual || follow) && (
+            {!inCall && (schedule || swap || manual || follow) && (
               <button
                 className="jumpSchedule"
                 onClick={() =>
@@ -1052,15 +1242,54 @@ export function Assistant({
                 <ArrowDown size={16} />
               </button>
             )}
-            {!locked && (
+            {inCall && (
+              <section
+                className={"callBar" + (recording ? " hot" : "")}
+                aria-label={t("Hands-free call", "हैंड्स-फ़्री कॉल")}
+              >
+                <div className="callStatus" role="status">
+                  <strong>
+                    <span className="callWave" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                    {playing
+                      ? t("Medivo is speaking", "मेडिवो बोल रहा है")
+                      : recording
+                        ? t("Listening…", "सुन रहे हैं…")
+                        : waiting
+                          ? t("One moment…", "एक क्षण…")
+                          : t("Getting ready…", "तैयार हो रहे हैं…")}
+                  </strong>
+                  <span>{callHint}</span>
+                </div>
+                <button className="endCall" onClick={endCall}>
+                  <PhoneOff size={21} /> {t("End call", "कॉल बंद करें")}
+                </button>
+                {partial && (
+                  <p dir="auto" className="callCaption">
+                    {partial}
+                  </p>
+                )}
+              </section>
+            )}
+            {!locked && !inCall && (
               <>
-                <div className={"capture " + (recording ? "hot" : "")}>
+                <div
+                  className={
+                    "capture " +
+                    (recording ? "hot" : canCall && idle ? "startCall" : "")
+                  }
+                >
                   <button
                     type="button"
                     aria-label={micLabel}
                     className="record"
                     disabled={!(idle || recording)}
-                    onClick={begin}
+                    onClick={startMic}
                   >
                     {recording ? (
                       <Square fill="currentColor" size={23} />
@@ -1096,8 +1325,8 @@ export function Assistant({
                     ) : (
                       <>
                         <strong>
-                          {firstQuestion
-                            ? t("Tap to ask", "सवाल पूछें")
+                          {canCall
+                            ? t("Start hands-free call", "हैंड्स-फ़्री कॉल शुरू करें")
                             : caption
                               ? t("Record again", "फिर से बोलें")
                               : t("Tap to speak", "बोलने के लिए दबाएँ")}
@@ -1105,10 +1334,10 @@ export function Assistant({
                         <span>
                           {hosted
                             ? live
-                              ? firstQuestion
+                              ? canCall
                                 ? t(
-                                    "Sends when you finish speaking",
-                                    "बोलना पूरा होते ही सवाल भेजा जाएगा",
+                                    "Tap once. Speak and confirm by voice.",
+                                    "एक बार दबाएँ। बोलकर सवाल और पुष्टि करें।",
                                   )
                                 : t(
                                     "Review your words, then tap Send",
@@ -1138,7 +1367,7 @@ export function Assistant({
                       <input
                         type="checkbox"
                         checked={live}
-                        disabled={!idle}
+                        disabled={!idle || inCall}
                         onChange={(e) => preferLive(e.target.checked)}
                       />
                       <span>
@@ -1151,12 +1380,12 @@ export function Assistant({
                         </small>
                       </span>
                     </label>
-                    {live && !draft && (
+                    {live && (
                       <label className="liveOption">
                         <input
                           type="checkbox"
                           checked={review}
-                          disabled={!idle}
+                          disabled={!idle || inCall}
                           onChange={(e) => preferLive(true, e.target.checked)}
                         />
                         {t("Review before sending", "भेजने से पहले जाँचें")}
@@ -1188,7 +1417,7 @@ export function Assistant({
                       value={partial || entry}
                       ref={box}
                       maxLength={400}
-                      disabled={!idle}
+                      disabled={!idle || inCall}
                       rows={2}
                       placeholder={
                         checking
@@ -1216,7 +1445,7 @@ export function Assistant({
                     <div className="spread">
                       <button
                         type="button"
-                        disabled={!idle}
+                        disabled={!idle || inCall}
                         className="attach"
                         title={t(
                           "Upload audio up to 25 seconds",
@@ -1254,26 +1483,29 @@ export function Assistant({
                 {errorText(error, t) || message(error)}
               </p>
             )}
-            {!locked && (
+            {!locked && !inCall && (
               <div className="voiceFoot">
                 <ShieldCheck size={17} />
                 <span>{t("Audio isn’t saved", "ऑडियो सेव नहीं होता")}</span>
                 <button
                   className="lightLink"
                   onClick={() => send("staff")}
-                  disabled={!idle}
+                  disabled={!idle || inCall}
                 >
                   {t("Ask staff", "स्टाफ़ से पूछें")}
                 </button>
               </div>
             )}
             <nav className="requestNav">
-              <button disabled={!idle} onClick={() => show("tasks")}>
+              <button disabled={!idle || inCall} onClick={() => show("tasks")}>
                 <History size={16} />
                 {t("Recent requests", "हाल के अनुरोध")}
               </button>
               {draft && (
-                <button disabled={!idle} onClick={() => show("trace")}>
+                <button
+                  disabled={!idle || inCall}
+                  onClick={() => show("trace")}
+                >
                   <Route size={16} />
                   {t("View steps", "चरण देखें")}
                 </button>
@@ -1296,7 +1528,7 @@ export function Assistant({
           {follow ? (
             <FollowPanel
               a={follow}
-              disabled={!idle}
+              disabled={!idle || inCall}
               ask={(words) => void send("send", words, undefined, true)}
               refresh={() => void updateReceipt()}
               close={close}
@@ -1322,7 +1554,7 @@ export function Assistant({
           ) : swap ? (
             <Swap
               a={swap}
-              disabled={!idle}
+              disabled={!idle || inCall}
               ask={(text) => void send("send", text, undefined, true)}
               close={close}
               refresh={() => void sync()}
@@ -1336,7 +1568,7 @@ export function Assistant({
                   : undefined
               }
               name={name}
-              disabled={!idle}
+              disabled={!idle || inCall}
               ask={(text) => void send("send", text, undefined, true)}
               close={close}
               refresh={() => void sync()}
@@ -1345,14 +1577,14 @@ export function Assistant({
             <Clinic
               answer={draft.answer as Answer}
               mode={draft.lang}
-              disabled={!idle}
+              disabled={!idle || inCall}
               ask={(text) => void send("send", text)}
             />
           ) : (
             <Draft
               turn={draft}
               fill={(v) => {
-                if (idle && !locked) {
+                if (idle && !locked && !inCall) {
                   setEntry(v);
                   setCaption(null);
                   setError("");

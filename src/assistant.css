@@ -496,3 +496,132 @@
   font-size: 13px;
   color: #495f78;
 }
+
+.onCall .speechOptions button,
+.onCall .playline button,
+.onCall .requestNav button:disabled {
+  display: none;
+}
+.callBar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 16px;
+  padding: 18px;
+  background: #eef5fc;
+  border: 1px solid #d6e6f5;
+  border-radius: 18px;
+}
+.callBar.hot {
+  background: #eaf8f3;
+  border-color: #bde5d9;
+}
+.callStatus strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #103a6b;
+  font-size: 17px;
+}
+.hot .callStatus strong {
+  color: #056354;
+}
+.callStatus > span {
+  display: block;
+  font-size: 14px;
+  margin-top: 6px;
+  color: #405974;
+  line-height: 1.45;
+}
+.callWave {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  height: 22px;
+}
+.callWave i {
+  background: currentColor;
+  height: 8px;
+  width: 3px;
+  border-radius: 3px;
+}
+.callWave i:nth-child(even) {
+  height: 15px;
+  animation-delay: -0.3s;
+}
+.callWave i:nth-child(3) {
+  height: 21px;
+  animation-delay: -0.55s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hot .callWave i {
+    animation-name: voicePulse;
+    animation-duration: 0.8s;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+  }
+  @keyframes voicePulse {
+    to {
+      transform: scaleY(0.4);
+    }
+  }
+}
+.endCall {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  font-weight: 650;
+  font-size: 14px;
+  color: #fff;
+  background: #b33231;
+  border-radius: 24px;
+  min-height: 46px;
+  padding: 10px 16px;
+}
+.endCall:hover {
+  background: #932326;
+}
+.callCaption {
+  grid-column: 1/-1;
+  overflow-wrap: anywhere;
+  color: #15395c;
+  padding-top: 12px;
+  border-top: 1px solid #bde5d9;
+  line-height: 1.5;
+}
+@media (max-width: 520px) {
+  .callBar {
+    padding: 14px;
+    gap: 12px;
+  }
+  .endCall {
+    flex-direction: column;
+    font-size: 13px;
+    gap: 3px;
+    border-radius: 17px;
+    padding: 10px 13px;
+  }
+  .callStatus strong {
+    font-size: 16px;
+  }
+  .callStatus > span {
+    font-size: 13px;
+  }
+}
+.capture.startCall {
+  position: relative;
+}
+.startCall .record::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+}
+.startCall .record:hover:not(:disabled) {
+  transform: none;
+}
+.startCall:hover {
+  background: #e8f2fe;
+}

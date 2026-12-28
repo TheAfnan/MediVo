@@ -13,7 +13,20 @@ Build with Vite mode `portal` and the Dockerfile here. Model weights are downloa
 
 **Live dictation** starts enabled when the browser supports speech recognition. Nothing listens until you tap the microphone. Select English, Hindi or Hinglish before speaking. English follows the browser's English locale (India, United States, United Kingdom, Australia or Canada) and defaults to en-IN otherwise. Hindi and Hinglish use hi-IN. The browser may send microphone audio to its speech provider. Use fictional demo data. To opt out, clear the Live dictation checkbox or choose Auto. Medivo remembers this preference in the browser.
 
-For a new request, the browser's final transcript is sent immediately. Intermediate words stay in the editor. Choose **Review before sending** to edit the first question. Follow-ups, confirmations and time checks always require a separate Send or confirmation action. The server rejects an automatic first question if another tab already has a task open. A failed browser recording is never silently uploaded.
+### Hands-free calls
+
+In **Talk to Medivo**, select a speech language, leave spoken replies and **Live dictation** on, and tap **Start hands-free call** once. Allow microphone access. Wait for **Listening** each turn. The browser releases the microphone before Medivo speaks. A new listening turn starts after playback ends, including after a clarification, confirmation question or time check.
+
+| What to do | English | हिन्दी | Hinglish |
+| --- | --- | --- | --- |
+| Confirm the offer just read out | Yes, confirm | हाँ, पुष्टि करें | Haan, confirm kar do |
+| Hear the last reply again | Repeat that | दोबारा बोलो | Dobara bolo |
+| Change the subject | New request | नया सवाल | Naya sawaal |
+| Finish | End call | कॉल बंद करो | Call band karo |
+
+Say “Switch to Hindi”, “English mein bolo” or “हिंग्लिश में बोलो” to switch the listening language. **End call** turns off voice and leaves the current request on screen. **Pause call** signs the patient out for private recovery. Backgrounding the tab, a permission error, failed audio, a staff handoff or about a minute of silence stops continuous listening. Resuming requires another tap.
+
+The app submits only final transcripts. A decision requires a separate spoken response bound to that task and offer. Silence and partial words never approve an offer. A low-confidence decision triggers another read-back. The server rejects stale turns and prevents automatic first questions from answering another tab's offer. For manual editing, check **Review before sending**. Manual dictation, muted replies, and an existing unsent message keep the Send button. A failed browser recording is never silently uploaded.
 
 Files and standard recordings use the authenticated Medivo service, which handles up to 25 seconds of mono PCM in memory. Server transcription can take tens of seconds on the free CPU. Browser dictation skips that process. The fallback recognizer skips long quiet edges, keeps internal pauses and reuses the language detection pass.
 
@@ -36,6 +49,8 @@ The generator enumerates fixed public templates, fictional clinic listings, indi
 Run `python -m pytest tests/test_public_portal.py` for authentication, consent and transcription safeguards. To exercise the actual deployment with Chromium, set `PORTAL_URL` to its HTTPS origin and run `node tests/portal-speech-browser.mjs`. The suite plays a synthetic English phrase through a virtual microphone, uploads synthetic Hindi and Hinglish recordings, checks intents and spoken replies, and fails on attempted model downloads. Simulated browser voices and dictation events verify local voice selection, playback fallback, language choice, partial results, cancellation and error handling. A device with a working provider is needed to assess that provider's recognition accuracy.
 
 For speed checks on the warmed portal, set `TEST_PART=fast` and `ROUNDS=3` when running the browser suite. It injects a final recognition event and times DOM updates and playback of actual server audio through Web Audio. These measurements exclude microphone capture, provider recognition and hardware output delay. They are not an end-to-end latency guarantee.
+
+For continuous calls, set `TEST_PART=call` or `TEST_PART=swap` in the browser suite. These tests simulate recognition events against the real portal. The separate `node tests/call-mic.mjs` check uses Chrome's active speech provider with synthetic WAV input, one initial mic tap, and accelerated playback of the portal's actual spoken replies. It follows the clarification and confirmation branches for the demo reminder, then checks that tracks stop. Use the same environment variables as the next check.
 
 To time speech recognition too, set `CHROMIUM_PATH` to a desktop Google Chrome executable (135 or newer) with a working speech provider and run `node tests/live-mic.mjs` with the same `PORTAL_URL`. Chrome sends synthetic speech to its provider using a virtual microphone. The test measures from the last block of speech above the noise threshold to request dispatch, visible reply and Web Audio playback. It also verifies intent, service and track release. Speaker and network conditions can change the results. This measures synthetic utterances, not accuracy for real callers.
 

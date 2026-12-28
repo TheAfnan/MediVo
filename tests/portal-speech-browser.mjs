@@ -35,6 +35,7 @@ async function open(simulate = false) {
     await page.addInitScript(() => {
       window.SpeechRecognition = class {
         start() {
+          window.starts = (window.starts || 0) + 1;
           window.session = this;
           this.onstart();
         }
@@ -93,6 +94,16 @@ async function provider() {
       "Where is the iconic",
       "Where is the eye clinic",
       "Where is the eye clinic",
+    ],
+    [
+      "Remind me 1 hour before my with you",
+      "Remind me 1 hour before my review",
+      "Remind me 1 hour before my review",
+    ],
+    [
+      "Remind me 1 hour before my with you",
+      "Remind me 2 hours before my review",
+      "Remind me 1 hour before my with you",
     ],
     ["Book a can at 9", "Book a scan at 9", "Book a scan at 9"],
     ["Book a can at 9", "Book a scan at 10", "Book a can at 9"],
@@ -195,7 +206,7 @@ async function fast() {
         }),
       );
       await p.waitForFunction(
-        () => document.querySelector("#caption").value === "interim",
+        () => document.querySelector(".callCaption")?.innerText === "interim",
       );
       assert.equal(submissions, i);
       const turn = p.waitForResponse((r) => r.url().endsWith("/voice/turn"));
@@ -223,6 +234,9 @@ async function fast() {
         lang,
         JSON.stringify({ text, audio }),
       );
+      // Ending a call during speech cannot leave a listener behind.
+      await p.locator(".endCall").click();
+      await p.getByLabel("Review before sending").check();
       await p.locator(".record:enabled").click();
       await p.locator(".hot").waitFor();
       await p.evaluate(
@@ -235,6 +249,7 @@ async function fast() {
       await p.locator("#caption:enabled").waitFor();
       assert.equal(await p.locator("#caption").inputValue(), consent);
       assert.equal(submissions, i);
+      await p.getByLabel("Review before sending").uncheck();
       await p.getByRole("button", { name: "New request" }).click();
       await p.locator(".record:enabled").waitFor();
       await p.locator(".voiceReply.answered").waitFor({ state: "detached" });
@@ -250,6 +265,280 @@ async function fast() {
     "PASS no partial sends, no automatic approval and opt-out persists",
   );
 }
+
+async function call(lang, patient = "Riya") {
+  const p = await open(true);
+  if (patient !== "Meera") {
+    await p.getByRole("button", { name: "Close", exact: true }).click();
+    await p.locator(".userToggle").click();
+    await p.locator(".menu button").click();
+    await p.locator(".directProfile").filter({ hasText: patient }).click();
+    await p.locator(".voiceLaunch").click();
+  }
+  p.setDefaultTimeout(20000);
+  await p.getByLabel("Speech language").selectOption(lang);
+  await p.evaluate(() => {
+    window.violations = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (!window.session?.aborted)
+        window.violations.push("recognizer active during TTS");
+      this.playbackRate.value = 9;
+      window.playbacks = (window.playbacks || 0) + 1;
+      const before = window.starts;
+      this.addEventListener("ended", () => {
+        if (window.starts !== before)
+          window.violations.push("listening before reply ended");
+      });
+      start.apply(this, args);
+    };
+  });
+  const turns = [];
+  p.on("request", (r) => {
+    if (r.url().endsWith("/voice/turn")) turns.push(r.postDataJSON());
+  });
+  await p.locator(".record").click();
+  const ready = async () => {
+    await p.locator(".callBar.hot").waitFor();
+  };
+  async function result(transcript, confidence = 0.96, isFinal = true) {
+    await ready();
+    await p.evaluate(
+      ({ transcript, confidence, isFinal }) =>
+        window.session.onresult({
+          results: [{ 0: { transcript, confidence }, isFinal, length: 1 }],
+        }),
+      { transcript, confidence, isFinal },
+    );
+  }
+  async function speak(text, stage) {
+    await ready();
+    const reply = p.waitForResponse((r) => r.url().endsWith("/voice/turn"));
+    await result(text);
+    const response = await reply;
+    assert.equal(response.status(), 200);
+    const d = await response.json();
+    if (stage)
+      assert.equal(
+        d?.answer?.stage,
+        stage,
+        JSON.stringify([text, d?.message, d?.answer?.stage]),
+      );
+    if (d) assert.equal(d.lang, lang);
+    await ready();
+    return d;
+  }
+  async function done(words) {
+    await result(words);
+    await p.locator(".record:enabled").waitFor();
+    const count = await p.evaluate(() => window.starts);
+    await p.waitForTimeout(400);
+    assert.equal(await p.evaluate(() => window.starts), count);
+    assert.deepEqual(await p.evaluate(() => window.violations), []);
+    assert.equal(await p.evaluate(() => window.session.aborted), true);
+    await p.close();
+  }
+  await ready();
+  return { p, result, speak, ready, turns, done };
+}
+async function conversation() {
+  for (const [lang, book, change, cancel, consent, again, newRequest, bye] of [
+    [
+      "en",
+      "Book an eye scan tomorrow morning",
+      "Move my scan to tomorrow afternoon",
+      "Cancel my scan",
+      "Yes, confirm.",
+      "Repeat that",
+      "New request",
+      "End call",
+    ],
+    [
+      "hi",
+      "कल सुबह आँखों का स्कैन बुक करना है",
+      "मेरे स्कैन का समय कल दोपहर में बदल दीजिए",
+      "मेरा स्कैन रद्द कर दीजिए",
+      "हाँ, पुष्टि करें।",
+      "दोबारा बोलो",
+      "नया सवाल",
+      "कॉल बंद करो",
+    ],
+    [
+      "mix",
+      "Kal subah eye scan book kar do",
+      "Mera scan kal dopahar shift kar do",
+      "Mera scan cancel kar do",
+      "haan confirm kar do",
+      "dobara bolo",
+      "naya sawaal",
+      "call band karo",
+    ],
+  ]) {
+    const { p, result, speak, ready, turns, done } = await call(lang);
+    for (const [text, action] of [
+      [book, "confirmed"],
+      [change, "rescheduled"],
+      [cancel, "cancelled"],
+    ]) {
+      const d = await speak(text, "offer");
+      const n = turns.length;
+      if (action === "confirmed") {
+        assert.equal(turns[0].first_dictation, "true");
+        await result(consent, 1, false);
+        assert.equal(await p.locator(".callCaption").innerText(), consent);
+        await p.evaluate(() => window.session.onerror({ error: "no-speech" }));
+        await ready();
+        await result(consent, 0.18);
+        await ready();
+        await result(again);
+        await ready();
+        assert.equal(await p.evaluate(() => window.playbacks), 3);
+        assert.equal(turns.length, n);
+      }
+      const saved = await speak(consent, "saved");
+      assert.equal(saved.answer.action, action);
+      assert.equal(turns.at(-1).task_id, d.task_id);
+      assert.equal(turns.at(-1).version, String(d.version));
+      assert.equal(turns.at(-1).first_dictation, undefined);
+      if (saved.repeat) {
+        const time = saved.answer.slot.starts.slice(11, 16);
+        const [h, m] = time.split(":");
+        const check = await speak(
+          (Number(h) % 12 || 12) + ":" + m + (Number(h) < 12 ? " AM" : " PM"),
+        );
+        assert.equal(turns.at(-1).action, "repeat");
+        assert.equal(check.repeat.status, "matched");
+      }
+    }
+    await speak(newRequest);
+    assert.equal(turns.at(-1).action, "new");
+    assert.equal(
+      await p.evaluate(
+        () => document.querySelector("dialog").scrollWidth <= innerWidth,
+      ),
+      true,
+    );
+    await done(bye);
+    console.log(
+      "PASS",
+      lang,
+      "one tap → offer, uncertain & partial consent, silence, replay, book, repeat time, move, cancel, new request, end",
+    );
+  }
+}
+
+async function privateSwap() {
+  for (const [lang, request, partner, start, approve, pass, yes] of [
+    [
+      "en",
+      "Swap my review for the morning",
+      "Swap my review for a noon slot",
+      "start matching",
+      "I accept the swap",
+      "Give Kavya a pickup pass for my review",
+      "yes confirm",
+    ],
+    [
+      "hi",
+      "सुबह के लिए मुलाकात की अदला बदली करें",
+      "मुलाकात की अदला बदली करें दोपहर बारह बजे",
+      "हां पुष्टि करें",
+      "हाँ, मैं सहमत हूँ",
+      "काव्या को रिव्यू का पिकअप पास दे दो",
+      "हां पुष्टि करें",
+    ],
+    [
+      "mix",
+      "Mera review subah swap kar do",
+      "Mera review lunch time pe swap kar do",
+      "haan",
+      "haan swap confirm kar do",
+      "Kavya ko review ka pickup pass bhejo",
+      "haan confirm kar do",
+    ],
+  ]) {
+    const { p, speak, done, ready, turns } = await call(lang, "Meera");
+    const changeUser = async (name) => {
+      await p.locator(".endCall").click();
+      await p.getByRole("button", { name: "Close", exact: true }).click();
+      await p.locator(".userToggle").click();
+      await p.locator(".menu button").click();
+      await p.locator(".directProfile").filter({ hasText: name }).click();
+      await p.locator(".voiceLaunch").click();
+      await p.getByLabel("Speech language").selectOption(lang);
+      await p.locator(".record").click();
+      await ready();
+    };
+    await speak(request, "preferences");
+    await speak(start, "waiting");
+    await changeUser("Arjun");
+    await speak(partner, "preferences");
+    const other = await speak(start, "offered");
+    await speak(approve, "accepted");
+    assert.equal(turns.at(-1).swap_token, other.answer.token);
+    await changeUser("Meera");
+    const saved = await speak(approve, "verified");
+    assert.notEqual(turns.at(-1).swap_token, other.answer.token);
+    assert.equal(saved.answer.starts.slice(11, 16), "10:45");
+    assert.equal((await speak("10:45 AM")).repeat.status, "matched");
+    await speak(pass, "offer");
+    const grant = await speak(yes, "active");
+    assert.equal(grant.answer.helper, "kavya");
+    await done("End call");
+    console.log(
+      "PASS",
+      lang,
+      "spoken swap preferences, two independent approvals, time verification and pickup pass",
+    );
+  }
+}
+
+async function safety() {
+  const { p, turns, result, ready } = await call("en", "Meera");
+  await result("Switch to Hindi");
+  await ready();
+  assert.equal(await p.evaluate(() => window.session.lang), "hi-IN");
+  await result("हिंग्लिश में बोलो");
+  await ready();
+  assert.equal(await p.getByLabel("Speech language").inputValue(), "mix");
+  await result("इंग्लिश में बोलो");
+  await ready();
+  assert.match(await p.evaluate(() => window.session.lang), /^en-/);
+  await p.evaluate(() => {
+    window.late = window.session.onresult;
+    Object.defineProperty(document, "hidden", {
+      value: true,
+      configurable: true,
+    });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await p.locator(".record:enabled").waitFor();
+  assert.equal(await p.evaluate(() => window.session.aborted), true);
+  await p.evaluate(() => {
+    window.late({ results: [{ 0: { transcript: "yes" }, isFinal: true }] });
+    delete document.hidden;
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await p.waitForTimeout(600);
+  assert.equal(turns.length, 0);
+  assert.equal(await p.locator(".callBar").count(), 0);
+  await p.locator(".record").click();
+  await ready();
+  await p.evaluate(() => window.session.onerror({ error: "not-allowed" }));
+  await p.locator(".record:enabled").waitFor();
+  await p.waitForTimeout(600);
+  assert.equal(await p.locator(".callBar").count(), 0);
+  await p.locator(".record").click();
+  await ready();
+  await result("Pause call");
+  await p.getByText("Call interrupted").waitFor();
+  assert.equal(turns.length, 0);
+  await p.close();
+  console.log(
+    "PASS language changes, hidden tab, late transcript, permission denial and pause",
+  );
+}
+
 async function device() {
   const p = await open(true);
   await p.evaluate(() => {
@@ -411,6 +700,11 @@ async function audio() {
 }
 try {
   const part = process.env.TEST_PART;
+  if (!part || part === "call") {
+    await conversation();
+    await safety();
+  }
+  if (!part || part === "swap") await privateSwap();
   if (!part || part === "fast") await fast();
   if (!part || part === "provider") await provider();
   if (!part || part === "device") await device();

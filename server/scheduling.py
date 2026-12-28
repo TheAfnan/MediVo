@@ -20,7 +20,7 @@ from .planner import READ, query
 
 ACTIONS = {"book", "reschedule", "cancel", "trip"}
 DONE = {"saved", "declined", "obsolete", "kept", "changed", "absent", "pending"}
-YES = r"(?:yes(?: please)?(?: confirm(?: it)?)?|(?:please )?confirm(?: it| booking| cancellation| change| appointment| kar do| karo| kar dijiye)?|i confirm|go ahead|please confirm|haan(?: ji| kar do| confirm(?: kar do)?)?|han|ji haan|हाँ|हां|जी हाँ|जी हां|हाँ करें|हां करें|हां कर दीजिए|पुष्टि करें|हाँ पुष्टि करें|हाँ कर दीजिए|हाँ कर दीजिये|(?:हाँ |हां |हा )?(?:कन्फर्म|कंफर्म|कन्फ़र्म)(?: कर दो| करें| कर्दो| करो)?)"
+YES = r"(?:yes(?: please)?(?: confirm(?: it)?)?|(?:please )?confirm(?: it| booking| cancellation| change| appointment| kar do| karo| kar dijiye)?|i confirm|go ahead|please confirm|haan(?: ji| kar do| confirm(?: kar do)?)?|han|ji haan|हाँ|हां|जी हाँ|जी हां|हाँ करें|हां करें|हां कर दीजिए|पुष्टि करें|हा[ँं] पुष्टि करें|हाँ कर दीजिए|हाँ कर दीजिये|(?:हाँ |हां |हा )?(?:कन्फर्म|कंफर्म|कन्फ़र्म)(?: कर दो| करें| कर्दो| करो)?)"
 NO = r"(?:no(?: thanks)?|decline|stop|keep (?:it|my appointment)|never mind|don't|do not confirm|नहीं|नही|नहीं चाहिए|मत करो|रहने दो|nahi|nahin|rehne do|cancel|cancel request|रद्द करो)"
 
 

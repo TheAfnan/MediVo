@@ -254,3 +254,22 @@ def test_old_simulator_links_return_to_dashboard(site, legacy):
     enter(p)
     assert p.post("/api/phone/dial", json={"lang": "en"}).status_code == 404
     assert p.get("/api/voice").json() is None
+
+
+@pytest.mark.parametrize(
+    "lang,confirmation",
+    [
+        ("hi", "हां पुष्टि करें"),
+        ("hi", "हाँ, पुष्टि करें।"),
+        ("mix", "हां कंफर्म कर दो"),
+        ("en", "Yes, confirm."),
+    ],
+)
+def test_spoken_decision_variants(site, lang, confirmation):
+    p = visitor(site)
+    enter(p, "2086")
+    d = turn(p, "Remind me one hour before my review", mode=lang)
+    answer(d, "offer")
+    assert not mine(p)
+    answer(turn(p, confirmation, d, mode=lang), "scheduled")
+    assert len(mine(p)) == 1
