@@ -35,7 +35,7 @@ def fail(status, reason):
     return JSONResponse({"error": reason}, status_code=status)
 
 
-def make_app(db: Store, port=3000, *, rehearsal=False):
+def make_app(db: Store, port=3000, *, rehearsal=False, public_demo=False):
     app = FastAPI(docs_url=None, openapi_url=None, redoc_url=None)
     local = {f"http://{h}:{port}" for h in ["localhost", "127.0.0.1"]}
     origin = os.getenv("MEDIVO_ORIGIN", "").rstrip("/")
@@ -43,7 +43,7 @@ def make_app(db: Store, port=3000, *, rehearsal=False):
         origin = "https://" + os.environ["CODEX_PREVIEW_HOST"]
     if rehearsal and (origin or db.folder.name != ".rehearsal"):
         raise ValueError("Rehearsal requires its own local database")
-    allowed = local | ({origin} if origin else set())
+    allowed = {origin} if public_demo else local | ({origin} if origin else set())
     # Only the patient page of the configured Cloud preview is embeddable.
     # Never enable framing on a normal installation or the operator pages.
     preview = os.getenv("CODEX_PREVIEW_HOST", "")
@@ -87,13 +87,16 @@ def make_app(db: Store, port=3000, *, rehearsal=False):
             response = fail(413, "invalid")
         else:
             try:
-                response = await call_next(r)
+                response = (
+                    await db.route(r, call_next) if public_demo else await call_next(r)
+                )
             except psycopg.Error:
                 response = fail(503, "unavailable")
         parents = (
             preview_parents
             if in_preview
-            and r.url.path in ("/", "/index.html", "/meera", "/pickup", "/phone", "/line")
+            and r.url.path
+            in ("/", "/index.html", "/meera", "/pickup", "/phone", "/line")
             and response.status_code == 200
             else "'none'"
         )
@@ -108,6 +111,19 @@ def make_app(db: Store, port=3000, *, rehearsal=False):
                 "Content-Security-Policy": f"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; frame-ancestors {parents}; base-uri 'none'; form-action 'self'",
             }
         )
+        if public_demo:
+            csp = response.headers["Content-Security-Policy"]
+            response.headers["Content-Security-Policy"] = csp.replace(
+                "script-src 'self'",
+                "script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:",
+            )
+            response.headers["X-Robots-Tag"] = "noindex, nofollow"
+            if (
+                r.url.path.startswith("/whisper/")
+                and response.status_code == 200
+                and not r.url.path.endswith(".js")
+            ):
+                response.headers["Cache-Control"] = "public, max-age=2592000, immutable"
         return response
 
     def cookie(response, r, name, token, ttl):
@@ -206,7 +222,7 @@ def make_app(db: Store, port=3000, *, rehearsal=False):
     )
 
     def auto_meera():
-        if phone_demo:
+        if phone_demo or public_demo:
             return True
         # Separate, reversible opt-in for this exact private preview. It does
         # not extend the two-hour window for the other demo profile.
@@ -216,6 +232,8 @@ def make_app(db: Store, port=3000, *, rehearsal=False):
             return False
 
     def demo_open():
+        if public_demo:
+            return True
         if not in_preview:
             return False
         try:
@@ -227,14 +245,19 @@ def make_app(db: Store, port=3000, *, rehearsal=False):
     @app.get("/api/demo")
     def demo_status():
         status = {"direct": demo_open() or rehearsal}
+        if public_demo:
+            status["publicDemo"] = True
         if rehearsal:
             status["rehearsal"] = True
         if auto_meera():
             status["autoMeera"] = True
         return status
 
-    if rehearsal or phone_demo or (
-        in_preview and (demo_switch.is_file() or meera_switch.is_file())
+    if (
+        public_demo
+        or rehearsal
+        or phone_demo
+        or (in_preview and (demo_switch.is_file() or meera_switch.is_file()))
     ):
 
         @app.get("/meera")
@@ -257,9 +280,12 @@ def make_app(db: Store, port=3000, *, rehearsal=False):
                 and src in local
                 and src == "http://" + r.headers.get("host", "")
             )
+            if public_demo and local_preview:
+                return fail(403, "forbidden")
             if (src != origin and not local_preview) or body.patient not in (
                 "MV-1042",
                 "MV-2086",
+                *(("MV-3010",) if public_demo else ()),
             ):
                 return fail(403, "forbidden")
             with db.connect() as c:
@@ -286,16 +312,13 @@ def make_app(db: Store, port=3000, *, rehearsal=False):
                 if not account:
                     return fail(404, "unknown")
                 uid = account["id"]
-                # Only the opted-in Meera preview can keep a matching call.
+                # Keep a matching call in the Meera preview or isolated demo.
                 # Recovery still checks the owner, new session and expiry.
-                keep_return = (
-                    automatic
-                    and c.execute(
-                        """SELECT 1 FROM call_returns WHERE digest=%s AND owner=%s
+                keep_return = (automatic or public_demo) and c.execute(
+                    """SELECT 1 FROM call_returns WHERE digest=%s AND owner=%s
                        AND redeemed_by IS NULL AND interrupted>now()-interval '30 minutes'""",
-                        (key(r, "return"), uid),
-                    ).fetchone()
-                )
+                    (key(r, "return"), uid),
+                ).fetchone()
                 if not keep_return:
                     c.execute(
                         "DELETE FROM call_returns WHERE digest=%s", (key(r, "return"),)

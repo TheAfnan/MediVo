@@ -1,3 +1,4 @@
+import { hosted } from "./dictation";
 import { FollowCenter } from "./Follow";
 import { BellRing, Ticket } from "lucide-react";
 import { portalStorage } from "./preview";
@@ -226,7 +227,9 @@ export function Dashboard({
                   </small>
                   <button onClick={logout}>
                     <LogOut size={17} />
-                    {t("Sign out", "साइन आउट")}
+                    {hosted
+                      ? t("Switch patient / Sign out", "मरीज़ बदलें / साइन आउट")
+                      : t("Sign out", "साइन आउट")}
                   </button>
                 </div>
               )}

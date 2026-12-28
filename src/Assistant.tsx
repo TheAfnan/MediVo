@@ -1,3 +1,4 @@
+import { hosted, transcribeBrowser } from "./dictation";
 import { FollowPanel, type FollowAnswer } from "./Follow";
 import { requestHeaders, portalStorage } from "./preview";
 import { useEffect, useRef, useState } from "react";
@@ -251,6 +252,7 @@ export function Assistant({
     message = useError();
   const [phase, setPhase] = useState<Status>("loading");
   const [panel, setPanel] = useState<"talk" | "tasks" | "trace">("talk");
+  const [progress, setProgress] = useState(0);
   const [mode, setMode] = useState<Mode>("auto");
   const [draft, setDraft] = useState<Turn | null>(null);
   const [entry, setEntry] = useState("");
@@ -679,16 +681,16 @@ export function Assistant({
   async function decode(wav: Blob) {
     const n = ++serial.current;
     setPhase("listening");
+    setProgress(0);
     const ctrl = new AbortController();
     inputRequest.current = ctrl;
-    const timeout = setTimeout(() => ctrl.abort(), 90000);
+    const timeout = setTimeout(() => ctrl.abort(), hosted ? 300000 : 90000);
     try {
-      const response = await soundRequest(
-        "transcribe?mode=" + mode,
-        wav,
-        ctrl.signal,
-      );
-      const data = await response.json();
+      const data = hosted
+        ? await transcribeBrowser(wav, mode, ctrl.signal, setProgress)
+        : await (
+            await soundRequest("transcribe?mode=" + mode, wav, ctrl.signal)
+          ).json();
       if (n !== serial.current) return;
       setCaption(data);
       setEntry(data.text);
@@ -946,7 +948,14 @@ export function Assistant({
                         </span>
                       </>
                     ) : phase === "listening" ? (
-                      t("Transcribing…", "लिख रहे हैं…")
+                      hosted && progress < 100 ? (
+                        t("Loading speech model", "स्पीच मॉडल लोड हो रहा है") +
+                        " · " +
+                        progress +
+                        "%"
+                      ) : (
+                        t("Transcribing…", "लिख रहे हैं…")
+                      )
                     ) : phase === "permission" ? (
                       t("Waiting for microphone…", "माइक्रोफ़ोन की अनुमति दें…")
                     ) : waiting ? (
@@ -959,7 +968,15 @@ export function Assistant({
                             : t("Tap to speak", "बोलने के लिए दबाएँ")}
                         </strong>
                         <span>
-                          {t("Stop to review your words", "रोककर अपने शब्द जाँचें")}
+                          {hosted && progress < 100
+                            ? t(
+                                "First use downloads 275 MB",
+                                "पहली बार 275 MB डाउनलोड होगा",
+                              )
+                            : t(
+                                "Stop to review your words",
+                                "रोककर अपने शब्द जाँचें",
+                              )}
                         </span>
                       </>
                     )}

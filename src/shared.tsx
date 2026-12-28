@@ -1,3 +1,4 @@
+import { hosted } from "./dictation";
 import { requestHeaders, portalStorage } from "./preview";
 import {
   createContext,
@@ -75,7 +76,7 @@ export async function api<T = unknown>(
         ...(body ? { "content-type": "application/json" } : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(hosted ? 60000 : 10000),
     });
   } catch {
     throw new Error("network");
@@ -90,6 +91,7 @@ type PreviewDemo = {
   direct: boolean;
   autoMeera?: boolean;
   rehearsal?: boolean;
+  publicDemo?: boolean;
 };
 export async function previewDemo(): Promise<PreviewDemo> {
   // The same private server may be viewed through a forwarded local port.
@@ -97,6 +99,7 @@ export async function previewDemo(): Promise<PreviewDemo> {
   const demo = await api<PreviewDemo>("demo");
   // The optional second profile is available only on the hosted origin.
   if (
+    !demo.publicDemo &&
     !demo.rehearsal &&
     !window.location.hostname.endsWith("--preview.chatgpt.site")
   )
@@ -289,16 +292,26 @@ export function Privacy() {
             )}
           </p>
           <p>
-            {t(
-              "The Medivo server processes speech without saving audio or transcripts. Drafts expire after 30 minutes. Demo staff see a request category and your demo ID when you ask for help or a request needs review.",
-              "मेडिवो का सर्वर आवाज़ और बातचीत को सेव किए बिना उसे समझता है। मसौदा 30 मिनट बाद समाप्त हो जाता है। मदद या समीक्षा के लिए डेमो स्टाफ़ को अनुरोध का प्रकार और आपकी डेमो आईडी दिखती है।",
-            )}
+            {hosted
+              ? t(
+                  "Recordings stay in your browser. Review the transcript before sending. Never enter real medical or contact details.",
+                  "रिकॉर्डिंग आपके ब्राउज़र में रहती है। भेजने से पहले शब्द जाँचें। असली स्वास्थ्य या संपर्क जानकारी न दें।",
+                )
+              : t(
+                  "The Medivo server processes speech without saving audio or transcripts. Drafts expire after 30 minutes. Demo staff see a request category and your demo ID when you ask for help or a request needs review.",
+                  "मेडिवो का सर्वर आवाज़ और बातचीत को सेव किए बिना उसे समझता है। मसौदा 30 मिनट बाद समाप्त हो जाता है। मदद या समीक्षा के लिए डेमो स्टाफ़ को अनुरोध का प्रकार और आपकी डेमो आईडी दिखती है।",
+                )}
           </p>
           <p>
-            {t(
-              "A sign-in code works once and expires after 5 minutes. Patient sessions last 30 minutes. On a shared device, sign out and lock the test inbox when you finish.",
-              "साइन-इन कोड एक बार काम करता है और 5 मिनट में समाप्त हो जाता है। सत्र 30 मिनट का है। साझा डिवाइस पर साइन आउट करें और टेस्ट इनबॉक्स लॉक करें।",
-            )}
+            {hosted
+              ? t(
+                  "All profiles in this browser share a temporary demo clinic. Use Switch patient to test a swap. Visits reset when the server sleeps or restarts.",
+                  "इस ब्राउज़र की सभी प्रोफ़ाइल एक अस्थायी डेमो क्लिनिक साझा करती हैं। अदला-बदली के लिए मरीज़ बदलें। सर्वर बंद होने या दोबारा शुरू होने पर डेटा रीसेट होता है।",
+                )
+              : t(
+                  "A sign-in code works once and expires after 5 minutes. Patient sessions last 30 minutes. On a shared device, sign out and lock the test inbox when you finish.",
+                  "साइन-इन कोड एक बार काम करता है और 5 मिनट में समाप्त हो जाता है। सत्र 30 मिनट का है। साझा डिवाइस पर साइन आउट करें और टेस्ट इनबॉक्स लॉक करें।",
+                )}
           </p>
         </Modal>
       )}

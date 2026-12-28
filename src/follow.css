@@ -374,3 +374,20 @@
     margin-inline: 12px;
   }
 }
+
+.demoPin {
+  margin: 12px 0;
+  line-height: 1.6;
+}
+.demoPin summary {
+  color: var(--blue);
+  font-weight: 600;
+  cursor: pointer;
+}
+.demoPin strong {
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+}
+.advanceJob {
+  flex-wrap: wrap;
+}

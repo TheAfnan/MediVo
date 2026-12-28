@@ -1,3 +1,4 @@
+import { hosted } from "./dictation";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowRight,
@@ -33,6 +34,7 @@ type Topic = "reminder" | "pickup";
 type Helper = "kavya" | "dev";
 export type FollowAnswer = {
   kind: "follow";
+  demoPin?: string;
   topic: Topic | "both";
   stage: string;
   visit?: Visit;
@@ -297,7 +299,22 @@ function Share({ id, refresh }: { id: string; refresh: () => void }) {
   );
 }
 
-function DeliveryStatus({ refresh }: { refresh: () => void }) {
+function DeliveryStatus({ refresh, id }: { refresh: () => void; id?: string }) {
+  const [running, setRunning] = useState(false);
+  const [error, setError] = useState("");
+  async function deliver() {
+    if (!id || running) return;
+    setRunning(true);
+    setError("");
+    try {
+      await api("follow/" + id + "/preview", {});
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setRunning(false);
+      refresh();
+    }
+  }
   const { t } = useLocale();
   useEffect(() => {
     const handle = setInterval(refresh, 4000);
@@ -309,6 +326,15 @@ function DeliveryStatus({ refresh }: { refresh: () => void }) {
   }, []);
   return (
     <div className="advanceJob">
+      {hosted && id && (
+        <>
+          <button className="textLink" disabled={running} onClick={deliver}>
+            <MessageSquareText size={16} />{" "}
+            {t("Simulate SMS now", "अभी टेस्ट SMS भेजें")}
+          </button>
+          <Alert reason={error} />
+        </>
+      )}
       <button className="textLink" onClick={refresh}>
         <RefreshCw size={16} />
         {t("Check test inbox", "टेस्ट इनबॉक्स जाँचें")}
@@ -379,8 +405,15 @@ function TicketBody({ a, refresh }: { a: FollowAnswer; refresh: () => void }) {
             t(" · retrying", " · फिर कोशिश जारी")}
         </div>
       )}
+      {stage === "active" && a.demoPin && (
+        <details className="demoPin">
+          <summary>{t("Show helper PIN", "सहायक का पिन दिखाएँ")}</summary>
+          <strong>{a.demoPin}</strong> ·{" "}
+          {t("Share separately from the link.", "लिंक से अलग भेजें।")}
+        </details>
+      )}
       {stage === "active" && a.id && <Share id={a.id} refresh={refresh} />}
-      {stage === "scheduled" && <DeliveryStatus refresh={refresh} />}
+      {stage === "scheduled" && <DeliveryStatus refresh={refresh} id={a.id} />}
       {a.sms && (
         <div className="localMessage">
           <small>

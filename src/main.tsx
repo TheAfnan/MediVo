@@ -114,6 +114,15 @@ function App() {
           if (explicit && location.search)
             window.history.replaceState(null, "", location.pathname);
           automatic = !!demo.autoMeera && requested !== "arjun";
+          if (automatic && demo.publicDemo && !explicit && !interrupted) {
+            // Preserve a selected patient when navigating to a phone view.
+            try {
+              await api("me");
+              automatic = false;
+            } catch (e) {
+              if ((e as Error).message !== "signed_out") throw e;
+            }
+          }
           if (automatic || (demo.direct && explicit)) {
             try {
               await api("demo/start", {

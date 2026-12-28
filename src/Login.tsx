@@ -1,3 +1,4 @@
+import { hosted } from "./dictation";
 import { useEffect, useState, useRef, type FormEvent } from "react";
 import {
   ArrowLeft,
@@ -114,10 +115,11 @@ export function Login({
       .then((result) => {
         if (!active) return;
         setAutoMeera(!!result.autoMeera);
-        if (!returning)
+        if (!returning || result.publicDemo)
           setDirect(
             profiles.filter(
               ({ code }) =>
+                !!result.publicDemo ||
                 (code === "MV-1042" && (result.autoMeera || result.direct)) ||
                 (code === "MV-2086" && result.direct),
             ),
@@ -128,7 +130,7 @@ export function Login({
       active = false;
     };
   }, [returning]);
-  const quick = direct.length > 0 && !manual && !returning && !sent;
+  const quick = direct.length > 0 && !manual && (!returning || hosted) && !sent;
   const openPatient = async (patient: string) => {
     if (busy) return;
     if (patient === "MV-1042" && autoMeera) return onLogin(true);
@@ -245,18 +247,20 @@ export function Login({
                 ))}
               </div>
               <Alert reason={error} />
-              <button
-                className="textLink useId"
-                disabled={busy}
-                onClick={() => {
-                  setManual(true);
-                  setError("");
-                  setValue("");
-                }}
-              >
-                <IdCard size={18} />
-                {t("Use a patient ID", "मरीज़ आईडी से साइन इन करें")}
-              </button>
+              {!hosted && (
+                <button
+                  className="textLink useId"
+                  disabled={busy}
+                  onClick={() => {
+                    setManual(true);
+                    setError("");
+                    setValue("");
+                  }}
+                >
+                  <IdCard size={18} />
+                  {t("Use a patient ID", "मरीज़ आईडी से साइन इन करें")}
+                </button>
+              )}
             </>
           ) : !sent ? (
             <>

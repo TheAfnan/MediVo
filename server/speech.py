@@ -51,6 +51,10 @@ def voice(name):
 
     ort.disable_telemetry_events()
     opts = ort.SessionOptions()
+    if os.getenv("MEDIVO_LIGHT_SPEECH") == "1":
+        opts.enable_mem_pattern = False
+        opts.enable_cpu_mem_arena = False
+        opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_BASIC
     opts.intra_op_num_threads = 1
     opts.inter_op_num_threads = 1
     opts.add_session_config_entry("session.intra_op.allow_spinning", "0")
@@ -67,9 +71,17 @@ def voice(name):
     )
 
 
+_loaded_name = None
+
+
 def say(text, name):
+    global _loaded_name
     buf = io.BytesIO()
     with tts_lock, wave.open(buf, "wb") as out:
+        if os.getenv("MEDIVO_LIGHT_SPEECH") == "1" and name != _loaded_name:
+            # Keep only one Piper session on the 512 MB demo instance.
+            voice.cache_clear()
+            _loaded_name = name
         voice(name).synthesize_wav(text, out)
     return buf.getvalue()
 

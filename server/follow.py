@@ -161,6 +161,8 @@ def status(c, db, uid, ref):
             (a for a in HELPERS if helper_id(c, db, a) == row["recipient"]), None
         )
         item.update(helper=alias, gate=GATE)
+        if item["stage"] == "active" and hasattr(db, "share_pass"):
+            item["demoPin"] = db.share_pass(row["id"], alias)
     else:
         item.update(
             channel="SMS",
@@ -377,6 +379,26 @@ def install(app, db, patient, client, fail):
             ).fetchall()
             return [status(c, db, p["id"], x["id"]) for x in ids]
 
+    if hasattr(db, "share_pass"):
+
+        @app.post("/api/follow/{ref}/preview")
+        def preview(ref: UUID, r: Request):
+            with db.connect() as c:
+                p = patient(c, r)
+                if not p:
+                    return fail(401, "signed_out")
+                row = c.execute(
+                    """UPDATE followups SET simulated=true WHERE id=%s AND owner=%s
+                    AND kind='reminder' AND state='scheduled' AND NOT simulated AND expires>now()
+                    RETURNING id""",
+                    (ref, p["id"]),
+                ).fetchone()
+                if not row:
+                    return fail(409, "changed")
+                db.audit(c, p["lookup"], "simulated_delivery_due")
+            dispatch(db, ref)
+            return {"ok": True}
+
     @app.post("/api/pickup/redeem")
     def redeem(body: Redeem, r: Request):
         # Request-scoped helper authentication. There is no role switch, patient
@@ -385,6 +407,8 @@ def install(app, db, patient, client, fail):
             if db.throttled(c, client(r), "helper_attempt", 20, "5 minutes"):
                 return fail(429, "slow")
             pin = pins.get(body.helper)
+            if pin and hasattr(db, "pass_pin"):
+                pin = db.pass_pin(body.id, body.helper).encode()
             if not pin or not hmac.compare_digest(pin, body.pin.encode()):
                 return fail(403, "unavailable")
             helper = helper_id(c, db, body.helper)
