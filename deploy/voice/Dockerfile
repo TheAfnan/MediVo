@@ -9,5 +9,5 @@ RUN pip install --no-cache-dir -c requirements.txt fastapi uvicorn 'psycopg[bina
 COPY --chown=medivo:medivo server /app/server
 USER medivo
 EXPOSE 3109
-HEALTHCHECK --interval=30s --timeout=5s --start-period=40s CMD python -c "from urllib.request import urlopen; urlopen('http://127.0.0.1:3109/healthz', timeout=3)"
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s CMD python -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:%s/healthz' % os.getenv('PORT', '3109'), timeout=3)"
 CMD ["python", "-m", "server.gateway"]

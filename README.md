@@ -16,6 +16,10 @@ The two previously missed clips now pass on the original audio. [Listen to the c
 
 ## Try an incoming call
 
+**India trial** · [Get a test number and connect your keypad phone](docs/phases/09b-india.md) · [Deploy the free Render trial](https://render.com/deploy?repo=https://github.com/TheAfnan/MediVo)
+
+Check that your Exotel trial provides an incoming App URL before deployment. The dedicated demo uses synthetic data and self-contained, temporary storage.
+
 Open **Try an incoming call** or use [Meera’s practice line](http://127.0.0.1:3118/line?demo=meera) after starting the rehearsal. Use 1 for Hindi, 2 for English or 3 for Hinglish. Listen to directions with 5, or choose 1 and use the practice card to manage visits.
 
 The [deployment guide](docs/phases/09b-incoming-calls.md) covers the separate Twilio gateway, clinic-issued phone PINs, Docker deployment and a real handset checklist. A working number and a public HTTPS host must be provisioned separately.

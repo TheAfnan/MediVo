@@ -252,14 +252,13 @@ class Switchboard:
                 return self.finish(session, True)
 
 
-async def signed_form(r: Request, cfg):
+async def read_form(r: Request):
     # Validate the configured public URL instead of trusting proxy host headers.
     if (
         r.url.query
         or r.scope["raw_path"] != r.url.path.encode()
         or r.headers.get("content-type", "").split(";")[0].strip().lower()
         != "application/x-www-form-urlencoded"
-        or len(r.headers.getlist("x-twilio-signature")) != 1
     ):
         return
     raw = bytearray()
@@ -279,6 +278,15 @@ async def signed_form(r: Request, cfg):
         return
     form = dict(pairs)
     if len(form) != len(pairs):
+        return
+    return form
+
+
+async def signed_form(r: Request, cfg):
+    if len(r.headers.getlist("x-twilio-signature")) != 1:
+        return
+    form = await read_form(r)
+    if not form:
         return
     if not RequestValidator(cfg.token).validate(
         cfg.origin + r.url.path, form, r.headers["x-twilio-signature"]

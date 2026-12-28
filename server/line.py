@@ -18,7 +18,7 @@ GREETING = (
 LANGS = {"1": "hi", "2": "en", "3": "mix"}
 
 
-def provision(db, code, revoke=False):
+def provision(db, code, revoke=False, *, demo_pin=None):
     """Issue or rotate access for a synthetic patient, invalidating existing calls."""
     with db.connect() as c:
         person = c.execute(
@@ -31,7 +31,11 @@ def provision(db, code, revoke=False):
             c.execute("DELETE FROM line_access WHERE owner=%s", (person["id"],))
             db.audit(c, person["lookup"], "line_revoked")
             return
-        pin = f"{secrets.randbelow(1000000):06d}"
+        if demo_pin is not None and (
+            code != "MV-1042" or not re.fullmatch("[0-9]{6}", demo_pin)
+        ):
+            raise ValueError("Expected a six-digit trial PIN for the demo patient.")
+        pin = demo_pin if demo_pin is not None else f"{secrets.randbelow(1000000):06d}"
         revision = uuid4()
         c.execute(
             """INSERT INTO line_access VALUES(%s,%s,%s)

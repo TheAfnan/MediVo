@@ -1,0 +1,15 @@
+# A single self-contained, synthetic trial. No paid disk, database or worker.
+services:
+  - type: web
+    name: medivo-india-trial
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./deploy/voice/Dockerfile
+    dockerContext: .
+    dockerCommand: python -m server.india
+    healthCheckPath: /healthz
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: MEDIVO_SETUP_KEY
+        generateValue: true

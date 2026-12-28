@@ -2,6 +2,8 @@
 
 **Activation pending.** The incoming call service needs a voice number and a public HTTPS host. The web preview rehearses the patient journey. It does not assign a number, make a paid call or verify a mobile carrier.
 
+For a temporary Indian number, see the [Exotel and Render trial guide](09b-india.md). The dedicated Twilio setup below is a separate option.
+
 ![Medivo incoming call screen](../../evidence/phase9b-line.png)
 
 ## What a caller does
