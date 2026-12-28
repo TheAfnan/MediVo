@@ -1,11 +1,12 @@
 {
   "name": "medivo-patient-portal",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "type": "module",
   "private": true,
   "scripts": {
     "build": "tsc --noEmit && vite build",
     "test": "node tests/browser.mjs",
+    "test:phone": "node tests/phone-browser.mjs",
     "test:clinic": "node tests/clinic-browser.mjs",
     "test:voice": "node tests/voice-browser.mjs",
     "format": "prettier --write src public/mic.js tests/*.mjs package.json tsconfig.json index.html",

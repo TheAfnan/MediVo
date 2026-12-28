@@ -11,6 +11,7 @@ import { portalStorage } from "./preview";
 import { Login, TestInbox } from "./Login";
 import { Staff } from "./Staff";
 import { Dashboard } from "./Dashboard";
+import { PhoneSimulator } from "./PhoneSimulator";
 import {
   api,
   Busy,
@@ -274,7 +275,9 @@ function App() {
         ? t("Staff review", "स्टाफ़ समीक्षा")
         : inbox
           ? t("Test inbox", "टेस्ट इनबॉक्स")
-          : t("Patient portal", "मरीज़ पोर्टल"));
+          : location.pathname === "/phone"
+            ? t("Keypad simulator", "कीपैड सिम्युलेटर")
+            : t("Patient portal", "मरीज़ पोर्टल"));
   }, [lang]);
   if (stage === "loading")
     return (
@@ -301,6 +304,8 @@ function App() {
       </main>
     );
   if (stage === "inbox") return staff ? <Staff /> : <TestInbox />;
+  if (stage === "account" && account && location.pathname === "/phone")
+    return <PhoneSimulator patient={account.patient} expire={expire} />;
   if (stage === "account" && account)
     return (
       <Dashboard

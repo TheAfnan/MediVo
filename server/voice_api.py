@@ -493,6 +493,10 @@ def install(
                     return fail(401, "signed_out")
             return output(c, uid, False)
 
+    from . import phone
+
+    phone.install(app, db, patient, key, fail, converse, Turn)
+
     @app.post("/api/voice/transcribe")
     async def listen(r: Request, mode: Locale = "auto"):
         if r.headers.get("content-type") != "audio/wav":

@@ -2,7 +2,7 @@
 
 **Code Crude · GENISYS ’27 · PS 03 CareNavigator**
 
-**Phase 8 · 0.8.1** · [Judge walkthrough](docs/judge-walkthrough.md) · [Install and run](RUN.md) · [Test results](docs/phase-8-review.md) · [Architecture](docs/architecture.md)
+**Phase 9A · 0.9.0** · [Keypad simulator](docs/phases/09a-keypad.md) · [Judge walkthrough](docs/judge-walkthrough.md) · [Install and run](RUN.md) · [Phase 8 results](docs/phase-8-review.md) · [Architecture](docs/architecture.md)
 
 Medivo helps a patient find a clinic, plan around a bus departure and manage appointments in English, Hindi or Hinglish. The demonstration uses synthetic patients, a local calendar and a test SMS inbox. Human voice testing remains open.
 
@@ -24,6 +24,8 @@ python3.12 -m venv .venv
 ~~~
 
 Open [Meera’s account](http://127.0.0.1:3118/?demo=meera) and use **Talk to Medivo**. The demo runs locally after setup. Choose **New request** after a staff handoff. See [voice model licences](licenses/README.md) before redistribution.
+
+For the keypad demo, open [Meera’s phone](http://127.0.0.1:3118/phone?demo=meera) or select **Try the keypad phone**. Press the green key and choose **2** to hear upcoming visits. The simulator uses the same clinic records.
 
 To try recovery, choose **Check appointment time** on a confirmed visit. Select **Pause call**, sign back in with a fresh code, then say the time in Hindi, English or Hinglish. The assistant checks the clinic’s saved time. Even two incorrect answers leave the booking intact.
 

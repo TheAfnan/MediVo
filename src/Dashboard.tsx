@@ -14,6 +14,7 @@ import {
   History,
   LogOut,
   MapPin,
+  Phone,
   Stethoscope,
 } from "lucide-react";
 import {
@@ -341,6 +342,11 @@ export function Dashboard({
                 refresh={refresh}
               />
             )}
+            <a className="phoneLink" href="/phone">
+              <Phone size={18} />
+              {t("Try the keypad phone", "कीपैड फ़ोन आज़माएँ")}
+              <ChevronRight size={16} />
+            </a>
             <button className="followLaunch" onClick={() => setFollow(true)}>
               <span>
                 <BellRing size={20} />
