@@ -215,7 +215,7 @@ export function PhoneSimulator({patient,expire}:{patient: Patient;expire:()=>voi
  const status=busy?t("Connecting…","कृपया रुकें…"):active?t("On call","कॉल जारी"):ended?t("Call ended","कॉल समाप्त"):t("Ready to call","कॉल के लिए तैयार");
  return <div className="phonePage">
  <header className="phoneHeader"><div className="phoneWidth">
-   <Brand/><span className="phDivider"/><a href="/" className="phBack"><ArrowLeft size={17}/>{t("Dashboard","डैशबोर्ड")}</a>
+   <Brand/><span className="phDivider"/><a href="/?dashboard=1" className="phBack"><ArrowLeft size={17}/>{t("Dashboard","डैशबोर्ड")}</a>
    <span className="phIdentity"><Avatar code={patient.code}/><span>{patient[lang]}</span></span>
  </div></header>
  <main className="phoneWidth phoneScene">

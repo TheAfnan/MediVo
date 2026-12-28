@@ -26,7 +26,29 @@ def main():
         action="store_true",
         help="Isolated loopback-only judge demo with a staff scenario switch",
     )
+    parser.add_argument(
+        "--codespace-demo",
+        action="store_true",
+        help="Run a dedicated synthetic patient preview in a private GitHub Codespace.",
+    )
     args = parser.parse_args()
+    if args.codespace_demo:
+        if (
+            args.test_db
+            or args.rehearsal
+            or args.host != "127.0.0.1"
+            or args.port != 3000
+            or os.getenv("CODEX_PREVIEW_HOST")
+            or os.getenv("MEDIVO_ORIGIN")
+            or os.getenv("CODESPACES") != "true"
+            or not os.getenv("CODESPACE_NAME")
+            or os.getenv("GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN", "app.github.dev")
+            != "app.github.dev"
+        ):
+            parser.error("Use a private Codespace with its default forwarding domain")
+        os.environ["MEDIVO_ORIGIN"] = (
+            f"https://{os.environ['CODESPACE_NAME']}-3000.app.github.dev"
+        )
     if args.rehearsal and (
         args.test_db
         or args.host not in ("127.0.0.1", "localhost")
@@ -39,7 +61,9 @@ def main():
     db = Store(
         ROOT
         / (
-            ".rehearsal"
+            ".codespace-demo"
+            if args.codespace_demo
+            else ".rehearsal"
             if args.rehearsal
             else ".test-browser"
             if args.test_db

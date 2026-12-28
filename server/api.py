@@ -194,7 +194,20 @@ def make_app(db: Store, port=3000, *, rehearsal=False):
     demo_switch = db.folder / "private-patient-demo"
     meera_switch = db.folder / "private-meera-demo"
 
+    # The optional Codespaces demo uses its own synthetic database and origin.
+    # A normal install never enables direct access, even on the same host.
+    codespace = os.getenv("CODESPACE_NAME", "")
+    phone_demo = bool(
+        db.folder == ROOT / ".codespace-demo"
+        and codespace
+        and os.getenv("CODESPACES") == "true"
+        and port == 3000
+        and origin == f"https://{codespace}-3000.app.github.dev"
+    )
+
     def auto_meera():
+        if phone_demo:
+            return True
         # Separate, reversible opt-in for this exact private preview. It does
         # not extend the two-hour window for the other demo profile.
         try:
@@ -220,7 +233,9 @@ def make_app(db: Store, port=3000, *, rehearsal=False):
             status["autoMeera"] = True
         return status
 
-    if rehearsal or (in_preview and (demo_switch.is_file() or meera_switch.is_file())):
+    if rehearsal or phone_demo or (
+        in_preview and (demo_switch.is_file() or meera_switch.is_file())
+    ):
 
         @app.get("/meera")
         def meera_entry():
@@ -471,10 +486,17 @@ def make_app(db: Store, port=3000, *, rehearsal=False):
     @app.get("/phone")
     @app.get("/pickup")
     @app.get("/staff")
-    @app.get("/")
     @app.get("/inbox")
     def index():
         return FileResponse(ROOT / "dist/index.html")
+
+    @app.get("/")
+    def start(r: Request):
+        if phone_demo and r.query_params.get("dashboard") != "1":
+            from fastapi.responses import RedirectResponse
+
+            return RedirectResponse("/phone")
+        return index()
 
     if (ROOT / "dist").exists():
         app.mount("/", StaticFiles(directory=ROOT / "dist"))

@@ -123,7 +123,8 @@ try {
   await by(".phCallAction").click();
   await stage("menu");
   await press("8","menu");
-  assert.match(await by(".phKicker").innerText(),/Hinglish/);
+  assert.match(await by(".phKicker").innerText(),/Hinglish/i);
+  assert.match(await by(".phList").innerText(),/अपॉइंटमेंट/);
   await press("41#","saved");
   assert.deepEqual(await visits(),[]);
   await press("*0#","staff");

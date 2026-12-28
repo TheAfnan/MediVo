@@ -106,9 +106,16 @@ def main():
         action="store_true",
         help="Also install Rohan for synthesizing new test inputs.",
     )
+    parser.add_argument(
+        "--prompts-only",
+        action="store_true",
+        help="Fetch only speech output for the keypad demo.",
+    )
     args = parser.parse_args()
     for row in (HERE / "models.sha256").read_text().splitlines():
         digest, name = row.split()
+        if args.prompts_only and (name.startswith("whisper/") or "-rohan-" in name):
+            continue
         if "-rohan-" in name and not args.tests:
             continue
         if not valid(BASE / name, digest):

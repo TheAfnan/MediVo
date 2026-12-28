@@ -35,7 +35,15 @@ jobs:
         run: .venv/bin/python -m pytest -q tests/test_phone.py tests/test_scheduling.py tests/test_portal.py
       - name: Test keypad in Chromium
         run: bash tests/release_browser.sh phone-browser
+      - name: Test private preview entry and origin boundaries
+        env:
+          CODESPACES: "true"
+          CODESPACE_NAME: medivo-preview-ci
+        run: |
+          bash .devcontainer/start.sh
+          node tests/phone-preview.mjs
       - name: Review synthetic simulator captures and formatting
+        if: always()
         run: |
           for view in desktop mobile-hi; do
             echo "BEGIN-IMAGE-$view"
@@ -53,14 +61,7 @@ jobs:
           done
       - name: Validate spoken menus with local Piper voices
         run: |
-          .venv/bin/python - <<'PY'
-          from server import download_models as models
-          for line in (models.HERE / "models.sha256").read_text().splitlines():
-              digest, name = line.split()
-              if name.startswith(("en_US-lessac-", "hi_IN-priyamvada-")):
-                  models.download(name, digest)
-                  assert models.valid(models.BASE / name, digest)
-          PY
+          .venv/bin/python -m server.download_models --prompts-only
           PHONE_AUDIO=1 bash tests/release_browser.sh phone-browser
       - name: Collect synthetic keypad screenshots
         if: always()
