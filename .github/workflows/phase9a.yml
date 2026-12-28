@@ -1,0 +1,37 @@
+name: Medivo keypad integration
+on:
+  push:
+    branches: [phase-9a]
+permissions:
+  contents: read
+jobs:
+  phone:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      MEDIVO_COLD: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      CHROMIUM_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build client
+        run: |
+          npm ci
+          npm run build
+      - name: Prepare backend
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt
+      - name: Test phone and calendar transactions
+        run: .venv/bin/python -m pytest -q tests/test_phone.py tests/test_scheduling.py tests/test_portal.py
+      - name: Test keypad in Chromium
+        run: bash tests/release_browser.sh phone-browser
