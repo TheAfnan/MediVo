@@ -30,12 +30,8 @@ FROM python:3.12-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 MEDIVO_LIGHT_SPEECH=1 MEDIVO_COLD=1 \
     OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MALLOC_ARENA_MAX=2 MEDIVO_PORTAL_SPEECH=1
 WORKDIR /app
-ENV MEDIVO_QUICK_SPEECH=1
-RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
- && apt-get update && apt-get install -y --no-install-recommends espeak-ng \
- && apt-get clean
 COPY requirements.txt ./
-RUN pip install --no-cache-dir -c requirements.txt fastapi uvicorn 'psycopg[binary]' pgserver cryptography langgraph piper-tts numpy onnxruntime \
+RUN pip install --no-cache-dir -c requirements.txt fastapi uvicorn 'psycopg[binary]' pgserver cryptography langgraph piper-tts numpy onnxruntime soundfile \
  && useradd -m -u 10001 medivo \
  && install -d -m 0700 -o medivo -g medivo /app/.runtime
 COPY server /app/server

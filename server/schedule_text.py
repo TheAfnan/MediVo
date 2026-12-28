@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from .answers import MONTHS
+from .answers import MIX_TITLES, MONTHS
 from .catalog import PROVIDERS, SERVICES
 
 
@@ -111,16 +111,7 @@ def describe(state, i):
 
     def title(v):
         key = v["service"]
-        return (
-            {
-                "scan": "आई स्कैन",
-                "review": "आई रिव्यू",
-                "consult": "आई कंसल्टेशन",
-                "dental": "डेंटल चेकअप",
-            }[key]
-            if i == 2
-            else SERVICES[key][0][i]
-        )
+        return MIX_TITLES[key] if i == 2 else SERVICES[key][0][i]
 
     if stage == "choose":
         variants = ", ".join(title(v) + " " + at(v) for v in a["items"][:3])
@@ -174,23 +165,27 @@ def describe(state, i):
             f"पुराना समय ठीक है। बस के लिए अनुमानित {a['margin']} मिनट अतिरिक्त हैं।",
             f"मौजूदा रिव्यू ठीक है। करीब {a['margin']} मिनट एक्स्ट्रा हैं।",
         )
+    team = f"with {who}" if v["clinician"] in PROVIDERS else "in the imaging department"
     if not new:
         return prefix + say(
-            f"Cancel your {name.lower()} on {target} with {who}? Say confirm to release it, or no to keep it.",
+            f"Cancel your {name.lower()} on {target} {team}? Say confirm to release it, or no to keep it.",
             f"{name}, {former}। क्या इसे रद्द करना है? हाँ या नहीं कहें।",
-            f"{target} का {name} कैंसल करना है? कन्फर्म बोलें या नहीं कहें।",
+            f"{target} का {name} कैंसल करना है? कन्फर्म या नहीं बोलें।",
         )
+    if i == 1:
+        name = name.replace("आँखों का स्कैन", "आँखों के स्कैन")
     if old:
         line = say(
-            f"Move your {name.lower()} from {former} to {target}, with {who}?",
+            f"Move your {name.lower()} from {former} to {target}, {team}?",
             f"{name} का समय {former} से बदलकर {target} करें? {who}।",
             f"{name} को {former} से {target} पर शिफ्ट करें? {who}।",
         )
     else:
+        where = f"{who} के साथ" if v["clinician"] in PROVIDERS else f"{who} में"
         line = say(
-            f"Book your {name.lower()} on {target}, with {who}?",
-            f"{name}, {target}, {who}। क्या यह समय तय करें?",
-            f"{name}, {target}, {who}। क्या ये स्लॉट बुक करें?",
+            f"Shall I book your {name.lower()} on {target}, {team}?",
+            f"{name} के लिए {target}, {where} समय खाली है। क्या मैं ये समय तय कर दूँ?",
+            f"{name} के लिए {target}, {where} स्लॉट खाली है। क्या मैं बुक कर दूँ?",
         )
     if a.get("trip"):
         line += say(
@@ -201,5 +196,5 @@ def describe(state, i):
     return (
         prefix
         + line
-        + say(" Say confirm or no.", " हाँ या नहीं कहें।", " कन्फर्म बोलें या नहीं कहें।")
+        + say(" Say confirm or no.", " हाँ या नहीं कहें।", " कन्फर्म या नहीं बोलें।")
     )

@@ -70,6 +70,21 @@
   padding: 25px 32px 21px;
   min-width: 0;
 }
+.studio .speechOptions {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px;
+}
+.speechOptions .lightLink {
+  margin-left: auto;
+}
+@media (max-width: 460px) {
+  .studio .speechOptions .language {
+    padding: 0 9px;
+    gap: 5px;
+    font-size: 13px;
+  }
+}
 .voiceReply {
   padding: 24px 0 20px;
   line-height: 1.55;

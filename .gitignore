@@ -23,5 +23,6 @@ __pycache__/
 *.onnx
 *.sqlite*
 *.zip
+!server/voices/*.zip
 evidence/debug*
 .codespace-demo/

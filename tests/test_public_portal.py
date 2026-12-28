@@ -167,7 +167,9 @@ def test_reviewable_caption(mode, words, expected):
         assert "mat" in data["text"]
 
 
-def test_device_voice_must_be_current(site):
+@pytest.mark.parametrize("device", [True, False])
+def test_reply_voice_must_be_current(site, monkeypatch, device):
+    monkeypatch.setenv("MEDIVO_PORTAL_SPEECH", "1")
     p = visitor(site)
     enter(p, "3010")
     d = turn(p, "Book an eye scan tomorrow morning")
@@ -175,11 +177,16 @@ def test_device_voice_must_be_current(site):
 
     def read():
         return p.post(
-            "/api/voice/speak", json=body, headers={"accept": "application/json"}
+            "/api/voice/speak",
+            json=body,
+            headers={"accept": "application/json" if device else "audio/wav"},
         )
 
     r = read()
-    assert r.json() == {"message": d["message"]}
+    if device:
+        assert r.json() == {"message": d["message"]}
+    else:
+        assert r.content.startswith(b"RIFF") and len(r.content) > 4000
     assert r.headers["cache-control"] == "no-store"
     turn(p, "No", d)
     assert read().status_code == 409
@@ -236,32 +243,6 @@ def test_live_question_does_not_grant_consent(site, mode, request_text, yes):
     assert not check(p)
     answer(turn(p, yes, d, mode=mode), "saved")
     assert len(check(p)) == 1
-
-
-@pytest.mark.parametrize("lang,expected", [("en", "en"), ("hi", "hi"), ("mix", "hi")])
-def test_quick_voice_stream(monkeypatch, lang, expected):
-    import io
-    import subprocess
-    import wave
-
-    from server import speech
-    from server.portal_speech import speak
-
-    raw = (ROOT / "tests/fixtures/clinic1.wav").read_bytes()
-
-    def render(args, **kwargs):
-        assert args[0] == "espeak-ng" and args[args.index("-v") + 1] == expected
-        assert kwargs["input"] == b"private sample" and "private sample" not in args
-        return subprocess.CompletedProcess(
-            args, 0, raw[:4] + bytes(4) + raw[8:40] + bytes(4) + raw[44:]
-        )
-
-    monkeypatch.setenv("MEDIVO_QUICK_SPEECH", "1")
-    monkeypatch.setattr(subprocess, "run", render)
-    wav = speak("private sample", speech.VOICES[expected])
-    assert wav == raw
-    with wave.open(io.BytesIO(wav)) as stream:
-        assert stream.getnframes() == (len(raw) - 44) // 2
 
 
 @pytest.mark.parametrize("legacy", ["/phone", "/line"])

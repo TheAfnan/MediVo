@@ -5,6 +5,13 @@ from datetime import datetime
 from .catalog import SERVICES
 from .intake import REPLIES
 
+MIX_TITLES = {
+    "scan": "आई स्कैन",
+    "review": "आई रिव्यू",
+    "consult": "आई कंसल्टेशन",
+    "dental": "डेंटल चेकअप",
+}
+
 BLOCKED = [
     "I couldn’t verify the clinic information. I’ve sent this to demo staff for review.",
     "क्लिनिक की जानकारी की पुष्टि नहीं हुई। अनुरोध डेमो स्टाफ़ को भेज दिया है।",
@@ -70,7 +77,7 @@ def message(state):
         return say(
             "I found no matching listing. Which clinic or doctor should I look for?",
             "ऐसा नाम नहीं मिला। कौन सा क्लिनिक या डॉक्टर ढूँढना है?",
-            "मैच नहीं मिला। किस क्लिनिक या डॉक्टर को सर्च करूँ?",
+            "मुझे ये नाम नहीं मिला। किस क्लिनिक या डॉक्टर को ढूँढूँ?",
         )
     if kind == "choose_doctor":
         return say(
@@ -115,6 +122,10 @@ def message(state):
                 f"पिछली मुलाकात {h} हुई थी। सेवा थी {title}।",
                 f"आपकी लास्ट विज़िट {h} थी। सर्विस थी {title}।",
             )
+        if index == 1:
+            title = title.replace("आँखों का स्कैन", "आँखों के स्कैन")
+        elif index == 2:
+            title = MIX_TITLES[v["service"]]
         return say(
             f"Your {title.lower()} is confirmed for {when}, in Room {v['room']}.",
             f"{title} के लिए आपकी मुलाकात {h}, कमरा {v['room']} में तय है।",
@@ -129,12 +140,7 @@ def message(state):
         if index == 1:
             title = title.replace("आँखों का स्कैन", "आँखों के स्कैन")
         elif index == 2:
-            title = {
-                "scan": "आई स्कैन",
-                "review": "आई रिव्यू",
-                "consult": "आई कंसल्टेशन",
-                "dental": "डेंटल चेकअप",
-            }[v["service"]]
+            title = MIX_TITLES[v["service"]]
         desk = g["desk"]
         intro = say(
             f"For your {title.lower()} at {name}, check in at Desk {desk}, then go to Room {room}.",
@@ -149,13 +155,13 @@ def message(state):
             "आई क्लिनिक और डेंटल क्लिनिक मिले। किसकी डिटेल्स चाहिए?",
         )
     location = say(
-        f"{name} is in {area}.", f"{name}, {area} में है।", f"{name} की लोकेशन {area} है।"
+        f"{name} is in {area}.", f"{name}, {area} में है।", f"{name}, {area} में है।"
     )
     if len(rows) > 1:
         return location + say(
-            " Choose a service or tell me a doctor’s name.",
-            " सेवा चुनें या डॉक्टर का नाम बताएँ।",
-            " सर्विस चुनें या डॉक्टर का नाम बताएं।",
+            " Which service or doctor are you looking for?",
+            " आपको किस सेवा या डॉक्टर की जानकारी चाहिए?",
+            " आप किस सर्विस या डॉक्टर के बारे में जानना चाहते हैं?",
         )
     people = ", ".join(person[local] for person in v["providers"].values())
     if people:

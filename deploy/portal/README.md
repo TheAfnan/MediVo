@@ -17,7 +17,19 @@ For a new request, the browser's final transcript is sent immediately. Intermedi
 
 Files and standard recordings use the authenticated Medivo service, which handles up to 25 seconds of mono PCM in memory. Server transcription can take tens of seconds on the free CPU. Browser dictation skips that process. The fallback recognizer skips long quiet edges, keeps internal pauses and reuses the language detection pass.
 
-Medivo prefers a matching installed voice marked local, prioritizing Indian English and Hindi. The server validates the patient and task before playback. If no matching device voice can start, the image uses Debian's eSpeak NG for a fast synthetic reply, with Piper as a secondary fallback. No paid speech API or browser model download is required. A sleeping instance can take longer to respond.
+**Medivo voice** is the default. English uses Piper Lessac. Hindi and Hinglish use Piper Priyamvada. The server reads dates, clock times and room numbers aloud in words, keeping the exact caption visible. The portal checks the signed-in patient, task version and swap offer before and after generating audio. It assembles common replies from the public voice library in memory. Unfamiliar sentences use the same voice in an isolated process and can take longer on free CPU. No reply text is sent to an external TTS provider. A matching installed local voice, when available, is an optional setting under **Reply voice**.
+
+### Rebuilding the voice library
+
+From the repository root with the pinned Python dependencies installed, run the following commands on a development machine.
+
+```sh
+python -m server.download_models --prompts-only
+OPENBLAS_NUM_THREADS=1 python -m deploy.portal.render_voices
+python -m pytest -q tests/test_narration.py
+```
+
+The generator enumerates fixed public templates, fictional clinic listings, individual digits, calendar dates and common times. It never queries the database or reads recordings. Only the server image contains the compressed clips in `server/voices/`. Each request returns just the authorised WAV. When a template changes the generator reuses exact matches and removes obsolete clips. After changing model versions or tuning, add `--rebuild`. Review the [voice credits and terms](../../licenses/README.md) before distribution.
 
 ## Checks
 

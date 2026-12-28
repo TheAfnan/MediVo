@@ -282,6 +282,21 @@ async function device() {
       },
     });
   });
+  await p.getByLabel("Speech language").selectOption("hi");
+  const voices = p.getByLabel("Reply voice");
+  await voices.waitFor();
+  assert.equal(await voices.inputValue(), "medivo");
+  await p.locator("#caption").fill("आँखों का विभाग कहाँ है");
+  const serverReply = p.waitForResponse((r) => r.url().endsWith("/speak"));
+  await p.locator(".send").click();
+  assert.equal(
+    (await (await serverReply).body()).subarray(0, 4).toString(),
+    "RIFF",
+  );
+  assert.deepEqual(await p.evaluate(() => window.played), []);
+  await p.getByRole("button", { name: "New request" }).click();
+  await voices.selectOption("device");
+  console.log("PASS neural playback by default with local voices installed");
   const phrases = [
     ["hi", "आँखों का विभाग कहाँ है", "hi-IN"],
     ["mix", "Eye clinic kaha hai", "hi-IN"],

@@ -82,7 +82,21 @@ def say(text, name):
     return piper_wav(text, name)
 
 
+def voice_settings(name):
+    from piper_tts.config import SynthesisConfig
+
+    return SynthesisConfig(
+        length_scale=1.03 if name == VOICES["hi"] else 1.025,
+        noise_scale=0.5,
+        noise_w_scale=0.52,
+        volume=0.88,
+        sentence_silence=0.15,
+    )
+
+
 def piper_wav(text, name):
+    from .narration import read_aloud
+
     global _loaded_name
     buf = io.BytesIO()
     with tts_lock, wave.open(buf, "wb") as out:
@@ -90,7 +104,9 @@ def piper_wav(text, name):
             # Keep only one Piper session on the 512 MB demo instance.
             voice.cache_clear()
             _loaded_name = name
-        voice(name).synthesize_wav(text, out)
+        voice(name).synthesize_wav(
+            read_aloud(text, name == VOICES["en"]), out, syn_config=voice_settings(name)
+        )
     return buf.getvalue()
 
 

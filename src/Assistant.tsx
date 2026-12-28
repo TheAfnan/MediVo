@@ -291,6 +291,20 @@ export function Assistant({
   } | null>(null);
   const [error, setError] = useState("");
   const [listen, setListen] = useState(true);
+  const [deviceVoice, setDeviceVoice] = useState(
+    () => hosted && portalStorage.getItem("mv-voice") === "device",
+  );
+  const [hasDeviceVoice, setHasDeviceVoice] = useState(false);
+  const replyLanguage =
+    draft?.lang ?? (selectedLanguage === "auto" ? lang : selectedLanguage);
+  useEffect(() => {
+    if (!hosted || !window.speechSynthesis) return;
+    const synth = window.speechSynthesis;
+    const refreshVoices = () => setHasDeviceVoice(!!localVoice(replyLanguage));
+    refreshVoices();
+    synth.addEventListener?.("voiceschanged", refreshVoices);
+    return () => synth.removeEventListener?.("voiceschanged", refreshVoices);
+  }, [replyLanguage]);
   const shouldSpeak = useRef(true);
   const [playing, setPlaying] = useState(false);
   const [elapsed, setElapsed] = useState(0);
@@ -406,8 +420,6 @@ export function Assistant({
   }
   useEffect(() => {
     alive.current = true;
-    // Chrome can populate the list asynchronously after the first lookup.
-    if (hosted) localVoice(lang);
     // An opaque flag only. A return always clears this patient session before accessing any data.
     portalStorage.setItem("mv-call", "active");
     const hideCall = () => {
@@ -589,7 +601,7 @@ export function Assistant({
           ctrl.signal,
           local,
         );
-      const voice = hosted && localVoice(v.lang);
+      const voice = deviceVoice && localVoice(v.lang);
       let r = await request(!!voice);
       if (
         voice &&
@@ -917,7 +929,7 @@ export function Assistant({
                 )}
               </div>
             )}
-            <div className="spread">
+            <div className="spread speechOptions">
               <label className="language">
                 <Languages size={17} />
                 {names[selectedLanguage]}
@@ -939,6 +951,33 @@ export function Assistant({
                   ))}
                 </select>
               </label>
+              {hosted && hasDeviceVoice && (
+                <label className="language">
+                  <Volume2 size={16} />
+                  {deviceVoice
+                    ? t("Device voice", "डिवाइस की आवाज़")
+                    : t("Medivo voice", "मेडिवो की आवाज़")}
+                  <ChevronDown size={15} />
+                  <select
+                    aria-label={t("Reply voice", "जवाब की आवाज़")}
+                    value={deviceVoice ? "device" : "medivo"}
+                    disabled={!idle}
+                    onChange={(e) => {
+                      stop();
+                      const choice = e.target.value;
+                      portalStorage.setItem("mv-voice", choice);
+                      setDeviceVoice(choice === "device");
+                    }}
+                  >
+                    <option value="medivo">
+                      {t("Medivo voice", "मेडिवो की आवाज़")}
+                    </option>
+                    <option value="device">
+                      {t("Device voice", "डिवाइस की आवाज़")}
+                    </option>
+                  </select>
+                </label>
+              )}
               {draft && (
                 <button
                   className="lightLink"

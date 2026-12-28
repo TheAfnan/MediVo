@@ -9,7 +9,12 @@ export const requestHeaders: Record<string, string> = {
 // partitioned cookies. Only lock flags are mirrored. Never persist personal
 // details, voice data or session credentials from JS.
 type Flag =
-  "mv-dictation" | "mv-language" | "mv-signout" | "mv-sync" | "mv-call";
+  | "mv-voice"
+  | "mv-dictation"
+  | "mv-language"
+  | "mv-signout"
+  | "mv-sync"
+  | "mv-call";
 const memory = new Map<Flag, string>();
 function lockFlag(k: Flag) {
   return embedded && (k === "mv-call" || k === "mv-signout");
