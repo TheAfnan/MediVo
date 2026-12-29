@@ -49,6 +49,11 @@ try {
     await screen("dash");
     await launch.click();
     await p.locator(".hospitalPanel").waitFor();
+    const finder = p.locator(".hospitalPanel");
+    const back = finder.getByRole("button", {
+      name: "All hospitals",
+      exact: true,
+    });
     const branch = p.locator(".branch");
     assert.equal(await branch.count(), 120);
     assert.equal(
@@ -59,16 +64,20 @@ try {
         .count(),
       16,
     );
-    const cities = p.getByRole("combobox", { name: "City", exact: true });
+    const cities = finder.getByRole("combobox", { name: "City", exact: true });
     await cities.selectOption("Lucknow");
     assert.equal(await branch.count(), 102);
-    await p.getByLabel("Confirmed eye test services only").check();
+    await finder.getByLabel("Confirmed eye test services only").check();
     assert.equal(await branch.count(), 7);
     await screen("lucknow");
-    await p.getByLabel("Area", { exact: true }).selectOption("Gomti Nagar");
+    await finder
+      .getByLabel("Area", { exact: true })
+      .selectOption("Gomti Nagar");
     assert.equal(await branch.count(), 2);
-    await p.getByLabel("Area", { exact: true }).selectOption("");
-    await p.getByLabel("Hospital type", { exact: true }).selectOption("public");
+    await finder.getByLabel("Area", { exact: true }).selectOption("");
+    await finder
+      .getByLabel("Hospital type", { exact: true })
+      .selectOption("public");
     assert.equal(await branch.count(), 1);
     await branch.first().click();
     await p.locator(".careSummary").waitFor();
@@ -78,18 +87,18 @@ try {
       /Uttar Pradesh/,
     );
     await screen("kgmu");
-    await p.getByRole("button", { name: "All hospitals", exact: true }).click();
+    await back.click();
     await cities.selectOption("Lucknow");
-    await p.getByLabel("Hospital or locality").fill("Aliganj");
+    await finder.getByLabel("Hospital or locality").fill("Aliganj");
     await branch.filter({ hasText: "Eye-Q Aliganj" }).click();
     await p.locator(".careSummary").waitFor();
     assert.equal(
       await p.locator(".portalButton").getAttribute("href"),
       "https://www.eyeqindia.com/book-an-appointment/",
     );
-    await p.getByRole("button", { name: "All hospitals", exact: true }).click();
+    await back.click();
     await cities.selectOption("Lucknow");
-    await p.getByLabel("Hospital or locality").fill("Fatima");
+    await finder.getByLabel("Hospital or locality").fill("Fatima");
     await branch.first().click();
     await p.locator(".careSummary").waitFor();
     assert.match(
@@ -97,16 +106,16 @@ try {
       /Insurer directory/,
     );
     assert.equal(await p.locator(".portalButton").count(), 0);
-    await p.getByRole("button", { name: "All hospitals", exact: true }).click();
+    await back.click();
     await screen("find");
-    await p
+    await finder
       .getByRole("combobox", { name: "City", exact: true })
       .selectOption("Jaipur");
-    await p
+    await finder
       .getByRole("combobox", { name: "Care", exact: true })
       .selectOption("Eye care");
     assert.equal(await branch.count(), 2);
-    await p.getByLabel("Hospital or locality").fill("Malviya");
+    await finder.getByLabel("Hospital or locality").fill("Malviya");
     assert.equal(await branch.count(), 1);
     await branch.first().click();
     await p.locator(".unpublished").waitFor();
@@ -124,16 +133,15 @@ try {
       await p.locator(".facilityNumber").getAttribute("href"),
       "tel:18001200477",
     );
-    await p.getByRole("button", { name: "All hospitals", exact: true }).click();
+    await back.click();
     await p.locator(".hoursToggle input").check();
     assert.equal(await branch.count(), 11);
-    const back = p.getByRole("button", { name: "All hospitals", exact: true });
     await branch.filter({ hasText: "SSKM" }).click();
     await p.locator(".unpublished").waitFor();
     assert.match(await p.locator(".opdWeek").innerText(), /9:00 am.*2:00 pm/);
     assert.equal(await p.locator(".opdForm").count(), 0);
     await back.click();
-    await p.getByLabel("Hospital or locality").fill("Goa");
+    await finder.getByLabel("Hospital or locality").fill("Goa");
     await branch.filter({ hasText: "Ayurveda" }).click();
     await p.locator(".tokenHours").waitFor();
     assert.equal(await portal.count(), 0);
@@ -156,7 +164,7 @@ try {
     await p.locator(".arrivalReport.within").waitFor();
     assert.match(await p.locator(".arrivalReport").innerText(), /90 min/);
     await back.click();
-    await p
+    await finder
       .getByRole("combobox", { name: "City", exact: true })
       .selectOption("Chandigarh");
     await branch.filter({ hasText: "GMCH" }).click();

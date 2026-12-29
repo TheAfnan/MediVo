@@ -38,12 +38,16 @@ const check = async (tag) => {
 try {
   await p.goto(base, { timeout: 90000 });
   await count(8);
-  const records = async () =>
-    (
-      await (
-        await p.request.get(base + "/api/me", { headers: { "x-medivo": "1" } })
-      ).json()
-    ).visits;
+  const records = () =>
+    p.evaluate(async () => {
+      const response = await fetch("/api/me", {
+        headers: { "x-medivo": "1" },
+        cache: "no-store",
+      });
+      if (!response.ok)
+        throw new Error("visit check failed " + response.status);
+      return (await response.json()).visits;
+    });
   const before = await records();
   assert.equal(await p.locator(".careHeading h2 span").textContent(), "102");
   const search = p.locator(".careSearch input");
