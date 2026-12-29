@@ -18,7 +18,8 @@ const b = await chromium.launch({
     "--use-file-for-fake-audio-capture=" + fixture + "%noloop",
   ],
 });
-const lucknow = process.env.TEST_PART === "lucknow";
+const care = process.env.TEST_PART === "care";
+const lucknow = care || process.env.TEST_PART === "lucknow";
 const booking = process.env.TEST_PART === "portal";
 const cities = process.env.TEST_PART === "cities";
 const opd = cities || process.env.TEST_PART === "opd";
@@ -37,6 +38,7 @@ for (const lang of ["en", "hi", "mix"]) {
   });
   try {
     const turns = [];
+    const tools = [];
     const external = [];
     const ids = [];
     if (booking) {
@@ -67,6 +69,7 @@ for (const lang of ["en", "hi", "mix"]) {
       const body = await r.json();
       if (cities && body.answer?.date) visitDay = body.answer.date;
       if (booking || lucknow) ids.push(body.answer?.ids);
+      if (care) tools.push(body.answer?.tool);
       turns.push([
         r.request().postDataJSON().text,
         opd ? body.answer?.plan?.status : body.answer?.stage,
@@ -81,21 +84,29 @@ for (const lang of ["en", "hi", "mix"]) {
     await p.getByLabel("Speech language").selectOption(lang);
     await p.exposeFunction("provideClip", () => {
       const stage = turns.at(-1)?.[1];
-      const complete =
-        opd || booking || lucknow ? turns.length >= 2 : stage === "scheduled";
-      const file = lucknow
-        ? "lucknow-" + lang + (turns.length ? "-pick" : "-exam")
-        : booking
-          ? "portal-" + lang + (turns.length ? "-open" : "-book")
-          : cities && !turns.length
-            ? "city-" + lang
-            : opd
-              ? "opd-" + lang + (turns.length ? "-arrive" : "-find")
-              : !turns.length
-                ? "follow-" + lang + "-reminder"
-                : stage === "pick"
-                  ? "call-second-" + (lang === "en" ? "en" : "hi")
-                  : "follow-" + lang + "-yes";
+      const clarify = care && tools.at(-1) === "save_check";
+      const complete = clarify
+        ? false
+        : opd || booking || lucknow
+          ? turns.length >= 2
+          : stage === "scheduled";
+      const file = clarify
+        ? "follow-" + lang + "-yes"
+        : lucknow
+          ? "lucknow-" +
+            lang +
+            (turns.length ? (care ? "-save" : "-pick") : "-exam")
+          : booking
+            ? "portal-" + lang + (turns.length ? "-open" : "-book")
+            : cities && !turns.length
+              ? "city-" + lang
+              : opd
+                ? "opd-" + lang + (turns.length ? "-arrive" : "-find")
+                : !turns.length
+                  ? "follow-" + lang + "-reminder"
+                  : stage === "pick"
+                    ? "call-second-" + (lang === "en" ? "en" : "hi")
+                    : "follow-" + lang + "-yes";
       const clip = fs.readFileSync("tests/fixtures/" + file + ".wav");
       const data = Buffer.concat([
         clip.subarray(0, 44),
@@ -186,13 +197,22 @@ for (const lang of ["en", "hi", "mix"]) {
         [
           ["localities", lang],
           ["detail", lang],
+          ...(care && tools[1] === "save_check" ? [["detail", lang]] : []),
         ],
       );
       assert.equal(ids[0].length, 7);
-      assert.deepEqual(ids[1], [lang === "mix" ? "lko-aliganj" : "lko-kgmu"]);
+      if (care) assert.equal(tools.at(-1), "save");
+      if (care)
+        assert.equal(
+          await p.locator(".detailActions button[aria-pressed=true]").count(),
+          1,
+        );
+      assert.deepEqual(ids[1], [
+        care || lang === "mix" ? "lko-aliganj" : "lko-kgmu",
+      ]);
       assert.match(
         await p.locator(".careSummary").innerText(),
-        lang === "mix" ? /Basic eye exams/ : /Refraction/,
+        care || lang === "mix" ? /Basic eye exams/ : /Refraction/,
       );
     } else if (opd) {
       if (cities)
@@ -240,11 +260,13 @@ for (const lang of ["en", "hi", "mix"]) {
     console.log(
       "PASS",
       lang,
-      lucknow
-        ? "one tap, real recognition, eye tests in Lucknow, spoken choice and mic released"
-        : opd
-          ? "One tap, real recognition, hospital found, arrival checked, tracks released"
-          : "one tap, real recognition, spoken replies, reminder scheduled, tracks released",
+      care
+        ? "one tap, voice search, second hospital saved and mic released"
+        : lucknow
+          ? "one tap, real recognition, eye tests in Lucknow, spoken choice and mic released"
+          : opd
+            ? "One tap, real recognition, hospital found, arrival checked, tracks released"
+            : "one tap, real recognition, spoken replies, reminder scheduled, tracks released",
     );
   } catch (e) {
     failures++;

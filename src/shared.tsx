@@ -304,6 +304,12 @@ export function Privacy() {
                 )}
           </p>
           <p>
+            {t(
+              "Saved hospital IDs, visit plans and checklists are kept in this browser. Anyone who opens this profile can view them. Remove them on shared devices. Directions open Google Maps with the hospital address.",
+              "सहेजे गए अस्पताल और योजनाएँ इस ब्राउज़र में रहते हैं। साझा डिवाइस पर इन्हें हटा दें। दिशा चुनने पर अस्पताल का पता गूगल मैप्स में खुलेगा।",
+            )}
+          </p>
+          <p>
             {hosted
               ? t(
                   "All profiles in this browser share a temporary demo clinic. Use Switch patient to test a swap. Visits reset when the server sleeps or restarts.",

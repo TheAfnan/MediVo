@@ -45,6 +45,7 @@ export type ScheduleAnswer = {
   margin?: number;
 };
 export type Start = {
+  facility?: string;
   intent:
     | "hospitals"
     | "book"

@@ -1,0 +1,1029 @@
+.carePortal {
+  background: #f7f9fb;
+  color: #102e4b;
+  --sea: #046e67;
+  --edge: #d9e4ea;
+}
+.carePortal .wrap {
+  width: min(91%, 1180px);
+}
+.carePortal .portalHeader .wrap {
+  height: 78px;
+}
+.careNav,
+.careNav button,
+.careSearch,
+.careVoice,
+.careKinds,
+.careKinds button,
+.careCity,
+.careResults h3,
+.careHeading,
+.careEvidence,
+.careMeta,
+.careFact,
+.careLinks,
+.careLinks label,
+.careLink,
+.careSave,
+.viewCare,
+.loadCare,
+.carePrimary,
+.careActions,
+.collectionTitle,
+.compareDock,
+.compareDock button,
+.openFilters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.careNav {
+  gap: clamp(14px, 2vw, 34px);
+  align-self: stretch;
+}
+.careNav button {
+  font-size: 15px;
+  font-weight: 600;
+  color: #455d73;
+  position: relative;
+  white-space: nowrap;
+  height: 100%;
+}
+.careNav button[aria-current],
+.careNav button:hover,
+.careLink:hover {
+  color: var(--sea);
+}
+.careNav button[aria-current]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 3px;
+  background: #037b72;
+  border-radius: 4px;
+}
+.careNav button span,
+.careHeading h2 span {
+  background: #dbefed;
+  color: #075f5a;
+  line-height: 22px;
+  padding: 0 7px;
+  font:
+    600 13px/22px "DM Sans Variable",
+    sans-serif;
+  border-radius: 7px;
+}
+.carePortal .navRight {
+  gap: 14px;
+}
+.carePortal .user {
+  gap: 9px;
+}
+.carePortal .userToggle {
+  font-size: 14px;
+}
+.careHero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 22px;
+  margin: 26px 0 20px;
+  background: #ddf5f1;
+  box-shadow: inset 0 0 0 1px #0846390a;
+}
+.careHero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/care.webp") right 30% / 77% auto no-repeat;
+  mask-image: linear-gradient(to right, transparent 25%, black 47%);
+}
+.heroCopy {
+  width: min(55%, 620px);
+  padding: 40px 0 40px clamp(24px, 3.4vw, 50px);
+}
+.careHome h1 {
+  font: 590 clamp(32px, 3.45vw, 49px)/1.18 var(--serif);
+  letter-spacing: -0.047em;
+  color: #092d4b;
+}
+.careCity {
+  display: inline-flex;
+  position: relative;
+  gap: 3px;
+  color: #006a62;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  border-bottom: 2px dotted #08726770;
+  letter-spacing: inherit;
+}
+.careCity select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+}
+.careCity:focus-within {
+  outline: 2px solid #175ca1;
+  outline-offset: 3px;
+}
+.careCity option {
+  font: 16px sans-serif;
+}
+.careSearch {
+  max-width: 520px;
+  border-radius: 15px;
+  background: white;
+  border: 1px solid #c1d9d6;
+  padding: 6px 7px 6px 18px;
+  height: 58px;
+  box-shadow: 0 6px 16px #1b63520c;
+  gap: 12px;
+  color: #52697c;
+  margin: 23px 0 18px;
+}
+.careSearch:focus-within {
+  outline: 2px solid #137e75;
+  outline-offset: 1px;
+}
+.careSearch input {
+  border: 0;
+  outline: 0;
+  min-width: 0;
+  flex: 1;
+  width: 100%;
+  background: none;
+  font-size: 16px;
+  padding: 0;
+  color: #142e47;
+  height: 100%;
+}
+.careSearch input::placeholder {
+  color: #536b7d;
+}
+.careSearch button {
+  border-radius: 10px;
+  background: #006e66;
+  color: white;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.careVoice {
+  gap: 15px;
+}
+.careVoice > span {
+  font-size: 14px;
+  color: #325766;
+}
+.careVoice .voiceLaunch {
+  margin: 0;
+  height: 46px;
+  border-radius: 12px;
+  background: #093b71;
+  box-shadow: none;
+  font-weight: 650;
+}
+.careVoice .voiceLaunch:hover {
+  background: #052852;
+}
+.careKinds {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.careKinds button {
+  min-height: 44px;
+  border: 1px solid var(--edge);
+  padding: 0 16px;
+  border-radius: 23px;
+  font-weight: 600;
+  font-size: 14px;
+  justify-content: center;
+  color: #24435a;
+  background: white;
+  flex: auto;
+}
+.careKinds button svg {
+  color: #006f67;
+  flex-shrink: 0;
+}
+.careKinds button:hover,
+.careKinds button[aria-pressed="true"] {
+  background: #e0f4f0;
+  color: #00645c;
+  border-color: #6ab4ac;
+}
+.careKinds .facilityLaunch {
+  width: auto;
+  margin: 0;
+  color: var(--sea);
+  background: transparent;
+  border-color: #a6ccc9;
+}
+.careResults {
+  scroll-margin: 18px;
+  outline: none;
+  margin: 32px 0;
+}
+.careHeading,
+.collectionTitle,
+.rowTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.careHeading {
+  margin-bottom: 18px;
+}
+.careHeading h2,
+.collectionTitle h1 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font:
+    700 23px/1.28 "DM Sans Variable",
+    "Noto Sans Devanagari Variable",
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.careHeading h2 span {
+  letter-spacing: 0;
+}
+.careEvidence {
+  color: #45647a;
+  font-size: 14px;
+}
+.careEvidence svg {
+  color: #007767;
+}
+.careGrid {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  gap: 24px;
+}
+.careFilters,
+.careRows {
+  border: 1px solid var(--edge);
+  border-radius: 17px;
+  background: #fff;
+}
+.careFilters {
+  padding: 22px;
+  display: grid;
+  gap: 17px;
+}
+.careFilters .spread button {
+  color: #007268;
+  font-size: 14px;
+  font-weight: 620;
+}
+.careResults h3 {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.careFilters label,
+.planForm label {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 620;
+}
+.careFilters select,
+.planForm input,
+.planForm select {
+  padding: 9px 10px;
+  color: #243e58;
+  border-radius: 10px;
+  border: 1px solid #cbd9e3;
+  background: white;
+  font-weight: 460;
+  min-height: 42px;
+  min-width: 0;
+  width: 100%;
+  font-size: 15px;
+}
+.careFilters .careTick,
+.planView label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: 500;
+}
+.careHome input[type="checkbox"],
+.planView input {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: #02796f;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.filterRail p,
+.deviceNote {
+  font-size: 13px;
+  color: #546a7e;
+  line-height: 1.5;
+  display: block;
+  margin: 14px 0;
+}
+.filterRail p {
+  padding: 0 12px;
+}
+.careRows:empty {
+  display: none;
+}
+.careRow {
+  display: flex;
+  gap: 18px;
+  padding: 22px 25px;
+}
+.careRow + .careRow {
+  border-top: 1px solid #dee6ec;
+}
+.careSymbol {
+  width: 53px;
+  height: 53px;
+  border-radius: 15px;
+  background: #f4edfa;
+  color: #675092;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.careSymbol svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.7;
+}
+.careSymbol.public {
+  background: #e8f2fe;
+  color: #175397;
+}
+.careSymbol.eye {
+  background: #e0f4f0;
+  color: #037569;
+}
+.careInfo {
+  flex: 1;
+  min-width: 0;
+}
+.rowTitle {
+  align-items: start;
+  gap: 12px;
+}
+.rowTitle > button:first-child {
+  font-size: 19px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+  text-align: left;
+  color: #102f52;
+  overflow-wrap: anywhere;
+}
+.rowTitle > button:first-child:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.careSave {
+  color: #4c6279;
+  width: 38px;
+  height: 38px;
+  justify-content: center;
+  border: 1px solid #dce5eb;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: white;
+}
+.rowTitle .careSave {
+  margin: -2px 0 -13px;
+}
+.careSave[aria-pressed="true"],
+.careSave:hover,
+.careLink[aria-pressed="true"] {
+  color: #046f65;
+  background: #e6f6f1;
+  border-color: #b4dad5;
+}
+.careMeta,
+.careFact,
+.careLinks {
+  font-size: 14px;
+  gap: 6px;
+  line-height: 1.45;
+  flex-wrap: wrap;
+  margin-top: 5px;
+  color: #50687d;
+}
+.careMeta {
+  padding-right: 36px;
+}
+.careMeta b {
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0 2px;
+}
+.careFact {
+  color: #096a62;
+  margin-top: 11px;
+  font-size: 13px;
+  font-weight: 590;
+}
+.careFact span {
+  color: #3a566c;
+  background: #f0f5f8;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-weight: 510;
+}
+.careLinks {
+  gap: 12px 24px;
+  margin-top: 13px;
+}
+.careLinks label {
+  cursor: pointer;
+  font-weight: 540;
+  font-size: 14px;
+}
+.careLink,
+.viewCare,
+.loadCare,
+.carePrimary,
+.openFilters {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--sea);
+  background: none;
+  text-decoration: none;
+  min-height: 34px;
+  justify-content: center;
+}
+.careLink:hover,
+.viewCare:hover {
+  text-decoration: underline;
+}
+.carePrimary,
+.careSearch button:hover {
+  background: #036960;
+  color: white;
+}
+.carePrimary {
+  padding: 11px 16px;
+  min-height: 42px;
+  border-radius: 10px;
+}
+.carePrimary:hover {
+  background: #00564e;
+}
+.viewCare {
+  margin-left: auto;
+  border: 1px solid #bdd2e5;
+  background: white;
+  color: #113f76;
+  border-radius: 9px;
+  padding: 7px 12px;
+}
+.viewCare:hover,
+.loadCare:hover {
+  background: #eff6fb;
+  text-decoration: none;
+}
+.loadCare {
+  width: 100%;
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  margin-top: 14px;
+  height: 43px;
+}
+.collectionTitle {
+  padding: 32px 0 18px;
+  border-bottom: 1px solid var(--edge);
+}
+.collectionTitle .deviceNote {
+  margin: 6px 0 0;
+}
+.collectionGrid,
+.collectionTitle {
+  width: min(100%, 920px);
+  margin: auto;
+}
+.noCare {
+  display: grid;
+  justify-items: center;
+  gap: 15px;
+  text-align: center;
+  padding: 48px 20px;
+  border: 1px dashed #ccd9de;
+  border-radius: 15px;
+  background: white;
+}
+.noCare p {
+  font-size: 15px;
+  color: #51667d;
+}
+.compareDock {
+  position: sticky;
+  z-index: 2;
+  bottom: 16px;
+  width: fit-content;
+  gap: 15px;
+  padding: 10px 16px 10px 22px;
+  border-radius: 15px;
+  background: #10395f;
+  color: white;
+  box-shadow: 0 4px 22px #092e552b;
+  margin: 0 auto 16px;
+  font-size: 14px;
+}
+.compareDock button {
+  font-weight: 650;
+  min-height: 40px;
+}
+.compareDock button:first-of-type {
+  background: white;
+  border-radius: 10px;
+  color: #0b4264;
+  padding: 0 14px;
+}
+dialog:has(.modalBody .careComparison) {
+  width: min(880px, 95vw);
+}
+.careComparison {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 18px 0;
+}
+.careComparison section {
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+  background: #f6f9fc;
+  border: 1px solid #d7e3ed;
+  padding: 14px;
+  border-radius: 12px;
+  margin: 0;
+  min-width: 0;
+}
+.hospitalPanel .careComparison section {
+  background: white;
+}
+.careComparison h4 {
+  font-size: 16px;
+  line-height: 1.3;
+  margin: 12px 0 0;
+}
+.careComparison strong {
+  font-size: 13px;
+  margin-top: 12px;
+  color: #006b61;
+}
+.carePortal .careComparison p {
+  margin: 4px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #405b71;
+}
+.careComparison .careLink {
+  margin-top: auto;
+  justify-content: start;
+}
+.careActions {
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.detailActions {
+  margin: 10px 0 16px;
+}
+.detailActions > .careLink {
+  background: white;
+  border: 1px solid #c3d8e1;
+  border-radius: 9px;
+  padding: 6px 10px;
+}
+.planForm,
+.planView {
+  display: grid;
+  gap: 11px;
+  border-radius: 12px;
+  border: 1px solid #c7e0dd;
+  background: #f1faf8;
+  padding: 16px;
+  min-width: 0;
+  width: 100%;
+  margin: 10px 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.carePortal .planForm p,
+.carePortal .planView p,
+.planForm .deviceNote {
+  font-size: 14px;
+  margin: 0;
+  color: #426276;
+}
+.planInputs {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+  min-width: 0;
+}
+.planInputs label {
+  min-width: 0;
+}
+.planView details {
+  border-block: 1px solid #cfe2df;
+  padding: 10px 0;
+}
+.planView summary {
+  cursor: pointer;
+  font-weight: 610;
+}
+.planView label {
+  padding: 10px 0 0;
+}
+.planForm [role="alert"] {
+  color: #af2929;
+}
+.openFilters {
+  display: none;
+}
+:lang(hi) .careHome :is(h1, h2, h3, button) {
+  letter-spacing: normal;
+}
+@media (max-width: 1090px) {
+  .carePortal .userToggle span:not(.avatar) {
+    display: none;
+  }
+  .careNav {
+    gap: 16px;
+  }
+  .careNav button {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .heroCopy {
+    padding-block: 30px;
+  }
+  .careHero:before {
+    background-size: 80% auto;
+  }
+  .careKinds button {
+    padding: 0 11px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .careGrid {
+    grid-template-columns: 235px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .careRow {
+    padding: 18px;
+    gap: 12px;
+  }
+  .careLinks {
+    gap: 7px 13px;
+  }
+  .careSymbol {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (max-width: 930px) {
+  .carePortal .portalHeader .wrap {
+    flex-wrap: wrap;
+    height: auto;
+  }
+  .carePortal .releaseBrand,
+  .carePortal .navRight {
+    height: 68px;
+  }
+  .careNav {
+    order: 3;
+    width: 100%;
+    height: 46px;
+    justify-content: space-between;
+  }
+  .careHero:before {
+    background-size: auto 108%;
+    background-position: 92% 35%;
+    mask-image: linear-gradient(to right, transparent 42%, black 62%);
+  }
+  .heroCopy {
+    width: 59%;
+    padding-left: 24px;
+  }
+  .careVoice .voiceLaunch {
+    font-size: 14px;
+    padding: 0 13px;
+  }
+  .careVoice > span {
+    font-size: 13px;
+  }
+  .careKinds {
+    gap: 7px;
+  }
+  .careKinds button {
+    min-height: 39px;
+    padding: 0 9px;
+  }
+  .careGrid {
+    display: block;
+  }
+  .careEvidence,
+  .filterRail {
+    display: none;
+  }
+  .filterRail.expanded {
+    display: block;
+  }
+  .openFilters {
+    display: flex;
+  }
+  .careFilters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding: 16px;
+  }
+  .careFilters .spread {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 670px) {
+  .carePortal .releaseBrand,
+  .carePortal .navRight {
+    height: 62px;
+  }
+  .carePortal .navRight {
+    gap: 4px;
+  }
+  .carePortal .user {
+    gap: 3px;
+  }
+  .careNav {
+    gap: 6px;
+  }
+  .careNav button {
+    font-size: 13px;
+  }
+  .careNav button svg {
+    display: none;
+  }
+  .careNav button span {
+    display: none;
+  }
+  .carePortal .wrap {
+    width: 92%;
+  }
+  .careHero {
+    margin: 16px 0;
+    border-radius: 17px;
+  }
+  .careHero:before {
+    background-size: auto 183px;
+    background-position: right top;
+    mask-image:
+      linear-gradient(to bottom, black 45%, transparent 73%),
+      linear-gradient(to right, transparent 32%, black 68%);
+    mask-composite: intersect;
+  }
+  .heroCopy {
+    width: 100%;
+    padding: 24px 18px 18px;
+  }
+  .careHome h1 {
+    font-size: 32px;
+    width: 61%;
+    line-height: 1.15;
+  }
+  .careCity {
+    font-size: 30px;
+    display: flex;
+    width: fit-content;
+  }
+  .careSearch {
+    margin: 26px 0 13px;
+    height: 50px;
+    padding: 4px 5px 4px 12px;
+    border-radius: 12px;
+    gap: 8px;
+  }
+  .careSearch button {
+    width: 39px;
+    height: 39px;
+  }
+  .careSearch input {
+    font-size: 14px;
+  }
+  .careVoice {
+    gap: 11px;
+  }
+  .careVoice .voiceLaunch {
+    flex-shrink: 0;
+    height: 42px;
+    font-size: 14px;
+  }
+  .careVoice > span {
+    font-size: 12px;
+  }
+  .careKinds {
+    gap: 7px 6px;
+  }
+  .careKinds button {
+    font-size: 13px;
+    padding: 0 10px;
+    min-height: 37px;
+  }
+  .careKinds .facilityLaunch {
+    flex: 1 auto;
+  }
+  .careKinds button svg {
+    width: 16px;
+  }
+  .careHeading {
+    margin-bottom: 11px;
+  }
+  .careHeading h2,
+  .collectionTitle h1 {
+    font-size: 19px;
+    gap: 6px;
+  }
+  .careResults {
+    margin: 20px 0;
+  }
+  .careRows {
+    border-radius: 14px;
+  }
+  .careRow {
+    padding: 16px;
+    display: block;
+  }
+  .careSymbol {
+    display: none;
+  }
+  .rowTitle > button:first-child {
+    font-size: 17px;
+  }
+  .careMeta,
+  .careFact,
+  .careLinks label,
+  .careLinks .careLink {
+    font-size: 13px;
+  }
+  .careLinks {
+    gap: 5px 16px;
+  }
+  .careLinks .viewCare {
+    border: 0;
+    padding: 0;
+    font-size: 13px;
+    gap: 2px;
+  }
+  .careLinks label,
+  .careLinks .careLink {
+    gap: 5px;
+  }
+  .careMeta {
+    padding-right: 28px;
+  }
+  .careComparison {
+    grid-auto-columns: minmax(155px, 1fr);
+    overflow: auto;
+  }
+  .careComparison section {
+    padding: 10px;
+  }
+  .collectionTitle {
+    flex-wrap: wrap;
+    padding: 15px 0;
+  }
+  .collectionTitle h1 {
+    width: auto;
+    font-family: inherit;
+  }
+  .collectionTitle .carePrimary {
+    padding: 8px 12px;
+    min-height: 38px;
+  }
+  .careFilters label,
+  .careFilters select {
+    font-size: 13px;
+  }
+  .planInputs {
+    grid-template-columns: 1fr;
+  }
+  .planForm,
+  .planView {
+    padding: 12px;
+  }
+}
+@media (max-width: 460px) {
+  .careNav {
+    height: 44px;
+  }
+  .careNav button {
+    font-size: 12px;
+  }
+  .carePortal .portalHeader .brand {
+    font-size: 24px;
+  }
+  .careHero:before {
+    background-size: auto 162px;
+    background-position: 84% top;
+  }
+  .careHome h1 {
+    font-size: 28px;
+  }
+  .careCity {
+    font-size: 27px;
+  }
+  .careLinks .viewCare {
+    margin-left: 0;
+  }
+  .careLinks {
+    gap: 4px 11px;
+    justify-content: space-between;
+  }
+  .careLinks .careLink,
+  .careLinks .viewCare,
+  .careLinks label {
+    font-size: 12px;
+  }
+  .careKinds button {
+    padding: 0 9px;
+  }
+  .careComparison {
+    grid-auto-columns: minmax(132px, 1fr);
+    gap: 7px;
+  }
+  .carePortal .careComparison p {
+    font-size: 13px;
+  }
+  .careComparison h4 {
+    font-size: 14px;
+  }
+}
+@media (max-width: 374px) {
+  .careNav button {
+    font-size: 11px;
+  }
+  .heroCopy {
+    padding: 19px 12px 14px;
+  }
+  .careVoice > span {
+    font-size: 11px;
+  }
+  .careVoice .voiceLaunch {
+    font-size: 13px;
+    padding: 0 10px;
+  }
+  .careHero:before {
+    background-position: 82% top;
+    background-size: auto 145px;
+  }
+  .careHeading h2 {
+    font-size: 16px;
+  }
+  .careHeading .openFilters {
+    font-size: 13px;
+  }
+  .careFilters {
+    grid-template-columns: 1fr;
+  }
+  .careComparison {
+    grid-auto-columns: 145px;
+  }
+  .compareDock {
+    gap: 10px;
+    font-size: 13px;
+  }
+  .careLinks .viewCare {
+    width: 100%;
+    border: 1px solid #bdd2e5;
+  }
+}
+.carePortal .releaseBrand {
+  flex-direction: row;
+  align-items: center;
+}
+@media (max-width: 670px) {
+  .careHero::before {
+    mask-image:
+      linear-gradient(to bottom, black 105px, transparent 159px),
+      linear-gradient(to right, transparent 30%, black 66%);
+  }
+}
+@media (max-width: 374px) {
+  .careHero::before {
+    mask-image:
+      linear-gradient(to bottom, black 88px, transparent 144px),
+      linear-gradient(to right, transparent 28%, black 70%);
+  }
+}

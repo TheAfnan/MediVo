@@ -1,3 +1,4 @@
+import { useCare } from "./CareKit";
 import {
   HospitalPanel,
   portalDestination,
@@ -275,6 +276,7 @@ export function Assistant({
 }) {
   const { t, lang } = useLocale(),
     message = useError();
+  const { save: saveHospital } = useCare();
   const [phase, setPhase] = useState<Status>("loading");
   const [panel, setPanel] = useState<"talk" | "tasks" | "trace">("talk");
   const [live, setLive] = useState(
@@ -357,6 +359,7 @@ export function Assistant({
   const checking =
     repeat && !["matched", "resolved", "review"].includes(repeat.status);
   const decision =
+    hospitals?.tool === "save_check" ||
     hospitals?.stage === "portal" ||
     schedule?.stage === "offer" ||
     follow?.stage === "offer" ||
@@ -489,6 +492,7 @@ export function Assistant({
       ? api<Turn>("voice/turn", {
           action: "begin",
           text: start.intent,
+          ...(start.facility ? { facility_id: start.facility } : {}),
           mode: lang,
           request_id: crypto.randomUUID(),
           ...(start.visit ? { visit_id: start.visit } : {}),
@@ -777,6 +781,20 @@ export function Assistant({
       root.current?.scrollTo(0, 0);
       lastAttempt.current = null;
       setDraft(result);
+      // Replaying or restoring a task must not re-save a removed bookmark.
+      if (
+        action === "send" &&
+        !resumeId &&
+        result?.answer?.kind === "hospitals"
+      ) {
+        const answer = result.answer as HospitalAnswer;
+        if (
+          answer.tool === "save" &&
+          answer.ids.length === 1 &&
+          answer.catalog.some((f) => f.id === answer.ids[0])
+        )
+          saveHospital(answer.ids[0], true);
+      }
       // Only navigate on a fresh instruction for the route we just offered.
       // Restore, sync, replay and background tabs must never open a site.
       if (

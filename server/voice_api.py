@@ -27,6 +27,7 @@ class Turn(BaseModel):
     action: Literal[
         "send", "miss", "reset", "staff", "new", "resume", "begin", "repeat", "hospital"
     ] = "send"
+    facility_id: str = Field(default="", max_length=80)
     opd_date: str = Field(default="", max_length=10)
     opd_time: str = Field(default="", max_length=5)
     request_id: UUID
@@ -143,6 +144,17 @@ def install(
             p = patient(c, r)
             return output(c, p["id"]) if p else fail(401, "signed_out")
 
+    @app.get("/api/hospitals")
+    def directory(r: Request):
+        # Browsing never creates a conversation or replaces a pending booking.
+        with db.connect() as c:
+            if not patient(c, r):
+                return fail(401, "signed_out")
+        return {
+            "catalog": hospitals.project({"ids": []})["catalog"],
+            "online": list(hospitals.portals.ROUTES),
+        }
+
     @app.get("/api/voice/exchange")
     def exchange_summary(r: Request):
         with db.connect() as c:
@@ -251,6 +263,12 @@ def install(
                 or body.attempt is not None
             ):
                 return fail(409, "changed")
+            if body.facility_id and (
+                body.action != "begin"
+                or body.text != "hospitals"
+                or body.facility_id not in hospitals.FACILITIES
+            ):
+                return fail(422, "invalid")
             if body.action == "begin" and (
                 body.text
                 not in (

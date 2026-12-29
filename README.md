@@ -2,9 +2,11 @@
 
 **Code Crude · GENISYS ’27 · PS 03 CareNavigator**
 
-**Phase 10D** · [Lucknow hospitals and eye tests](docs/phases/10d-lucknow.md) · [Official booking portals](docs/phases/10c-booking.md) · [Hospital finder and OPD planner](docs/phases/10b-hospitals.md) · [Incoming calls and deployment](docs/phases/09b-incoming-calls.md) · [Judge walkthrough](docs/judge-walkthrough.md) · [Install and run](RUN.md) · [Phase 8 results](docs/phase-8-review.md) · [Architecture](docs/architecture.md)
+**Phase 11** · [Find care, compare and plan a visit](docs/phases/11-care.md) · [Lucknow hospitals and eye tests](docs/phases/10d-lucknow.md) · [Official booking portals](docs/phases/10c-booking.md) · [Hospital finder and OPD planner](docs/phases/10b-hospitals.md) · [Incoming calls and deployment](docs/phases/09b-incoming-calls.md) · [Judge walkthrough](docs/judge-walkthrough.md) · [Install and run](RUN.md) · [Phase 8 results](docs/phase-8-review.md) · [Architecture](docs/architecture.md)
 
 Medivo helps a patient check official hospital listings and published OPD registration hours, find a clinic, plan around a bus departure and manage appointments in English, Hindi or Hinglish. The demonstration uses synthetic patients, a local calendar and a test SMS inbox. Human voice testing remains open.
+
+The patient portal opens on **Find care**. Search across the listed cities, compare hospitals and save a personal arrival plan with a calendar reminder. **Demo clinic** holds the practice appointments. Bookings are confirmed directly by hospitals.
 
 Try “Mujhe Lucknow mein eye test karwana hai, kaunsa hospital best hai?” Follow up with “Aliganj”, “Sarkari” or “Aur options”. Medivo matches published services and areas. It cannot compare clinical outcomes.
 
@@ -74,6 +76,7 @@ Open any phase for its scope, demo and pass conditions. Each phase builds on the
 | [10A and 10B · Hospital finder](docs/phases/10b-hospitals.md) | Search 18 locations and check published registration windows where available. |
 | [10C · Booking portals](docs/phases/10c-booking.md) | Follow an official booking, request or registration route by voice or touch. |
 | [10D · Lucknow](docs/phases/10d-lucknow.md) | Browse 102 local listings and narrow down seven providers that publish eye exam or refraction services. |
+| [11 · Patient directory and planner](docs/phases/11-care.md) | Compare, save, call or get directions. Plan a visit, manage a checklist and export a calendar reminder. |
 
 ## Scope and safety
 

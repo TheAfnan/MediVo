@@ -4,7 +4,7 @@ import re
 from datetime import date, datetime, timedelta
 
 from . import booking_portals as portals
-from . import intake, lucknow, lucknow_voice, time_check
+from . import care_tools, intake, lucknow, lucknow_voice, time_check
 from .db import IST
 from .hospital_data import (
     CLOSURES,
@@ -253,6 +253,14 @@ def run(prior, old, body):
         )
 
     if begin:
+        key = getattr(body, "facility_id", "")
+        if key:
+            if key not in FACILITIES:
+                return finish("missing")
+            a.update(
+                ids=[key], city=FACILITIES[key]["city"], care=FACILITIES[key]["care"]
+            )
+            return finish("detail")
         return finish("browse")
     if form:
         key = body.text
@@ -272,6 +280,21 @@ def run(prior, old, body):
         a.update(date=day.isoformat() if day else "", arrival=body.opd_time)
         return finish("detail")
 
+    if previous and (follow := care_tools.followup(s, old)):
+        tool, selected = follow
+        a.update(
+            ids=selected, tool=tool, city=old.get("city", ""), care=old.get("care", "")
+        )
+        if len(selected) == 1:
+            a.update(
+                city=FACILITIES[selected[0]]["city"],
+                care=FACILITIES[selected[0]]["care"],
+            )
+            return finish("detail")
+        if old.get("city") == lucknow.CITY:
+            a.update(guide=old.get("guide", "list"))
+            return finish("localities")
+        return finish("choose")
     if label:
         a.update(ids=[label], city=lucknow.CITY, care=FACILITIES[label]["care"])
         return finish("detail")
@@ -468,6 +491,8 @@ def describe(a, i):
         return clock(w[0]) + say(" to ", " से ", " से ") + clock(w[1])
 
     stage = a["stage"]
+    if a.get("tool"):
+        return care_tools.describe(a, i, portals.ROUTES)
     if stage in ("portal", "onsite"):
         return portals.guidance(a["ids"][0], i)
     if stage == "handoff":

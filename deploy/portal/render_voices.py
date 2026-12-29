@@ -274,6 +274,12 @@ def opd_entries(lang):
                 ["chennai", "coimbatore", "madurai"],
             ):
                 yield hospitals.describe({"stage": "choose", "ids": ids}, i)
+            for prompt in hospitals.care_tools.PROMPTS.values():
+                yield prompt[i]
+            for row in hospitals.FACILITIES.values():
+                yield row["hindi" if i else "name"]
+                if row.get("area"):
+                    yield row["area"][int(bool(i))]
             for prompt in hospitals.lucknow_voice.PROMPTS.values():
                 yield prompt[i]
             for key in hospitals.FACILITIES:

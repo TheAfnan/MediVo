@@ -1,3 +1,4 @@
+import { Comparison, Tools } from "./CareKit";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -17,7 +18,7 @@ import { useLocale } from "./shared";
 import "./hospitals.css";
 
 type Hours = [string, string];
-type Facility = {
+export type Facility = {
   id: string;
   name: string;
   area?: [string, string];
@@ -54,6 +55,7 @@ export type HospitalAnswer = {
   kind: "hospitals";
   stage: string;
   booking?: boolean;
+  tool?: string;
   guide?: "list" | "exam" | "fallback";
   area?: string;
   sector?: string;
@@ -71,7 +73,7 @@ export type HospitalAnswer = {
   pending?: unknown;
 };
 export type OpdInput = { opd_date: string; opd_time: string };
-const local: Record<string, string> = {
+export const local: Record<string, string> = {
   Lucknow: "लखनऊ",
   Cardiology: "हृदय रोग",
   Dermatology: "त्वचा रोग",
@@ -472,6 +474,13 @@ export function HospitalPanel({
                     : t("Hospital website", "अस्पताल की वेबसाइट")}
               </strong>
               <p>{t(...f.notes)}</p>
+              {!!f.services?.length && (
+                <div className="careFact">
+                  {f.services.map((service) => (
+                    <span key={service}>{translate(service)}</span>
+                  ))}
+                </div>
+              )}
             </div>
           )}
           <p className="hospitalAddress">
@@ -488,6 +497,14 @@ export function HospitalPanel({
               {t(...f.contact)} · {f.phone}
             </a>
           )}
+          <Tools
+            key={f.id}
+            tool={a.tool}
+            f={f}
+            leave={leave}
+            date={day}
+            arrival={arrival}
+          />
           {(!f.directory || a.portal) && (
             <BookingOption answer={a} facility={f} leave={leave} />
           )}
@@ -535,6 +552,13 @@ export function HospitalPanel({
                   )}
                 </div>
                 <p>{t(...f.notes)}</p>
+                {!!f.services?.length && (
+                  <div className="careFact">
+                    {f.services.map((service) => (
+                      <span key={service}>{translate(service)}</span>
+                    ))}
+                  </div>
+                )}
                 <form
                   className="opdForm"
                   onSubmit={(e) => {
@@ -628,6 +652,13 @@ export function HospitalPanel({
                   {t("Confirm your department’s day", "विभाग के दिन की पुष्टि करें")}
                 </strong>
                 <p>{t(...f.notes)}</p>
+                {!!f.services?.length && (
+                  <div className="careFact">
+                    {f.services.map((service) => (
+                      <span key={service}>{translate(service)}</span>
+                    ))}
+                  </div>
+                )}
               </>
             ) : (
               <>
@@ -671,6 +702,21 @@ export function HospitalPanel({
               </a>
             ))}
           </div>
+        </>
+      ) : a.tool === "compare" && !edited ? (
+        <>
+          <button className="lightLink" onClick={all}>
+            <ArrowLeft size={16} />
+            {t("All hospitals", "सभी अस्पताल")}
+          </button>
+          <h3>{t("Compare hospitals", "अस्पतालों की तुलना")}</h3>
+          <Comparison
+            rows={rows}
+            disabled={disabled}
+            open={(id) => {
+              if (!disabled) submit(id, { opd_date: "", opd_time: "" });
+            }}
+          />
         </>
       ) : (
         <>
