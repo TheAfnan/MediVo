@@ -50,7 +50,15 @@ try {
     await launch.click();
     await p.locator(".hospitalPanel").waitFor();
     const branch = p.locator(".branch");
-    assert.equal(await branch.count(), 9);
+    assert.equal(await branch.count(), 18);
+    assert.equal(
+      await p
+        .locator(".directoryFilters select")
+        .first()
+        .locator("option")
+        .count(),
+      15,
+    );
     await screen("find");
     await p
       .getByRole("combobox", { name: "City", exact: true })
@@ -70,7 +78,49 @@ try {
     );
     await p.getByRole("button", { name: "All hospitals", exact: true }).click();
     await p.locator(".hoursToggle input").check();
-    assert.equal(await branch.count(), 2);
+    assert.equal(await branch.count(), 11);
+    const back = p.getByRole("button", { name: "All hospitals", exact: true });
+    await branch.filter({ hasText: "SSKM" }).click();
+    await p.locator(".unpublished").waitFor();
+    assert.match(await p.locator(".opdWeek").innerText(), /9:00 am.*2:00 pm/);
+    assert.equal(await p.locator(".opdForm").count(), 0);
+    await back.click();
+    await p.getByLabel("Hospital or locality").fill("Goa");
+    await branch.filter({ hasText: "Ayurveda" }).click();
+    await p.locator(".tokenHours").waitFor();
+    const visit = p.locator(".opdForm input[type=date]");
+    const arrival = p.locator(".opdForm input[type=time]");
+    const y = parseInt(await visit.getAttribute("min"), 10) + 1;
+    const futureMonday = new Date(Date.UTC(y, 0, 4));
+    futureMonday.setUTCDate(
+      futureMonday.getUTCDate() + ((8 - futureMonday.getUTCDay()) % 7),
+    );
+    await visit.fill(futureMonday.toISOString().slice(0, 10));
+    await arrival.fill("12:15");
+    await p.locator(".checkArrival").click();
+    await p.locator(".arrivalReport.token_cutoff").waitFor();
+    assert.match(await p.locator(".arrivalReport").innerText(), /2:30 pm/);
+    await screen("tokens");
+    await arrival.fill("15:00");
+    await p.locator(".checkArrival").click();
+    await p.locator(".arrivalReport.within").waitFor();
+    assert.match(await p.locator(".arrivalReport").innerText(), /90 min/);
+    await back.click();
+    await p
+      .getByRole("combobox", { name: "City", exact: true })
+      .selectOption("Chandigarh");
+    await branch.filter({ hasText: "GMCH" }).click();
+    const summer = new Date(Date.UTC(y, 5, 1));
+    summer.setUTCDate(1 + ((8 - summer.getUTCDay()) % 7));
+    await visit.fill(summer.toISOString().slice(0, 10));
+    await p.locator(".seasonHours").waitFor();
+    assert.match(await p.locator(".opdWeek").innerText(), /7:00 am.*10:00 am/);
+    await arrival.fill("10:00");
+    await p.locator(".checkArrival").click();
+    await p.locator(".arrivalReport.late").waitFor();
+    await screen("summer");
+    await back.click();
+    await p.locator(".hoursToggle input").check();
     await branch.filter({ hasText: "Guru Nanak" }).click();
     await p.locator(".opdForm").waitFor();
     const date = p.locator(".opdForm input[type=date]");
@@ -96,7 +146,7 @@ try {
     console.log(
       "PASS",
       width,
-      "search, source links, unverified time, registration cutoff, next opening, trace",
+      "filters, sources, partial roster, token cutoff, split shifts, summer timing, next opening, trace",
     );
     await p.close();
   }

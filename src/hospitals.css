@@ -279,6 +279,8 @@
   background: #e7f6ef;
   color: #076049;
 }
+.arrivalReport.holiday,
+.arrivalReport.token_cutoff,
 .arrivalReport.late,
 .arrivalReport.unlisted {
   background: #fff2e1;
@@ -355,4 +357,26 @@
   .opdForm {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.opdWeek > div > span {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  margin-left: auto;
+}
+.opdWeek .tokenHours {
+  padding-top: 8px;
+  border-top: 1px solid #dae6f0;
+  color: #405f7e;
+  font-size: 14px;
+}
+.tokenHours span > span {
+  display: block;
+}
+.seasonHours {
+  display: block;
+  color: #00685c;
+  font-size: 14px;
+  font-weight: 650;
+  margin-bottom: 6px;
 }

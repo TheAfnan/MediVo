@@ -5,10 +5,27 @@ from datetime import date, datetime, timedelta
 
 from . import intake, time_check
 from .db import IST
-from .hospital_data import FACILITIES, REGISTRATION
+from .hospital_data import (
+    CLOSURES,
+    COUNTER_ONLY,
+    EXTRA_SHIFT,
+    FACILITIES,
+    GOA_TOKENS,
+    REGISTRATION,
+    SUMMER,
+)
 from .scheduling import select_index
 
 CITIES = {
+    "Rishikesh": r"\b(?:rishi ?kesh|hrishikesh)\b|ऋषिकेश|रिशिकेश|रिषिकेश|ऋषि केश",
+    "Bilaspur (HP)": r"\bbilas ?pur\b|बिलासपुर|बिलास पुर",
+    "Chandigarh": r"\bchandi ?garh?\b|(?:चंडी|चण्डी) ?गढ़?",
+    "Deoghar": r"\b(?:deo|dev) ?ghar\b|देवघर|देओघर|देव घर",
+    "Mangalagiri": r"\bmangala? ?giri\b|मंगला? ?गिर[िी]",
+    "Shillong": r"\bshil+ong\b|शिल(?:्ल)?[ाॉोौ]ंग",
+    "Tezpur": r"\bte[zs] ?pur\b|तेज़?पुर|तेज पुर",
+    "Dhargal (Goa)": r"\b(?:goa|dhargal|pernem)\b|गोवा|धारगल|पेडणे",
+    "Kolkata": r"\b(?:kolk[ao]ta|calcutta)\b|कोलकाता|कलकत्ता",
     "New Delhi": r"\b(?:delhi|dilli|dehli)\b|दिल्ली|देहली|दिली",
     "Jaipur": r"\bjai ?pur\b|जयपुर|जय पुर",
     "Chennai": r"\b(?:chennai|madras)\b|चेन्नई|चेन्नै|चैन्नई",
@@ -16,6 +33,8 @@ CITIES = {
     "Madurai": r"\bmadurai\b|मदुरै|मदुरई|मदुराई",
 }
 CARE = {
+    "Mental health": r"mental health|psychiatr|मानसिक स्वास्थ्य|मेंटल हेल्थ",
+    "Ayurveda": r"ayurved|आयुर्वेद|आयुर्वेदिक",
     "Eye care": r"\b(?:eye[s]?|i(?= hospital)|ophthalmology|aankh\w*|ankh\w*)\b|आ[ंँ]?ख|नेत्र|आई (?:केयर|हॉस्पिटल|अस्पताल|क्लिनिक|सेंटर|सेन्टर)",
     "Dental care": r"\b(?:dental|teeth|tooth|dentist|daant\w*|dant\w*)\b|द[ा]?[ंँ]त|डेंटल|डेन्टल",
     "Multispeciality": r"multi ?special|मल्टी ?स्पेश",
@@ -23,18 +42,23 @@ CARE = {
 BRANCH = {
     "gnec": r"\bgnec\b|guru ?nan[au]k|गुरु ?नानक|गुरू ?नानक",
     "maids": r"\bmaids\b|maul?ana a[sz]a[d]?|maulana|मौलाना|मौला ना आजाद|मेड्स|मेडस|एम ए आई डी एस",
-    "aiims": r"\b(?:aiims|aims|all india institute)\b|एम्स",
+    "chandigarh": r"\bg ?m ?c ?h\b|जी ?एम ?सी ?एच",
+    "shillong": r"\b(?:neigrihms|neigrims)\b|नीग्रिम्स|नेग्रिम्स",
+    "tezpur": r"\b(?:lgbrimh|lgb regional|lokopriya gopinath)\b|एल जी बी|लोकप्रिय गोपीनाथ",
+    "goa": r"\b(?:aiia|all india institute of ayurveda)\b|अखिल भारतीय आयुर्वेद संस्थान",
+    "sskm": r"\b(?:s ?s ?k ?m|ipgme ?r|ipgmer)\b|एस ?एस ?के ?एम",
     "malviya": r"mal[av]+[iy]+a|malviya|calgiri|मालवीय|मालविय|मालवीया",
     "vaishali": r"vaishali|वैशाली|amrapali|आम्रपाली",
     "manipal": r"manipal|vidh?yadhar|मणिपाल|मनिपाल|विद्याधर",
 }
 CHAINS = {
+    "AIIMS": r"\b(?:aiims|aims|a i i m s|all india institute of medical sciences)\b|एम्स|ऐम्स|एमस\b",
     "Centre for Sight": r"cent(?:er|re) for (?:sight|site)|सेंटर (?:फॉर|फ़ॉर|फोर) साइट",
     "Aravind": r"aravind|arvind|अरविंद|अरविन्द|अरविंड",
 }
 HOSPITAL = r"hospital|अस्पताल|हॉस्पिटल|हास्पिटल|aspata+l|asptal|opd\b|\bo p d\b|ओ ?पी ?डी|पंजीकरण|रजिस्ट्रेशन|registration"
 CHANGE = r"\b(?:book|booking|reserve|reschedule|cancel|swap|appoint(?:ment)?|confirm)\b|बुक|अपॉइंट|अपॉइन्ट|रद्द|कैंसल|स्वैप|कन्फर्म|पुष्टि"
-UNSUPPORTED = r"\b(?:udaipur|mumbai|pune|patna|kolkata|agra|goa|bengaluru|bangalore|hyderabad|jodhpur|lucknow|noida|gurgaon|gurugram|kota|indore|surat|ahmedabad|chandigarh|bhopal|apollo|fortis|sms)\b|उदयपुर|मुंबई|मुम्बई|पुणे|पटना|लखनऊ|बेंगलुरु|जोधपुर|अपोलो|फोर्टिस"
+UNSUPPORTED = r"\b(?:udaipur|mumbai|pune|patna|agra|bengaluru|bangalore|hyderabad|jodhpur|lucknow|noida|gurgaon|gurugram|kota|indore|surat|ahmedabad|chhattisgarh|chattisgarh|bhopal|apollo|fortis|sms)\b|उदयपुर|मुंबई|मुम्बई|पुणे|पटना|लखनऊ|बेंगलुरु|जोधपुर|अपोलो|फोर्टिस|छत्तीसगढ़"
 WEEK = ["सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार"]
 
 
@@ -46,31 +70,67 @@ def minutes(t):
     return 60 * int(t[:2]) + int(t[-2:])
 
 
+def windows(key, day):
+    """Public counter intervals on one local calendar day, in start order."""
+    if (day.month, day.day) in CLOSURES.get(key, ()):
+        return []
+    first = REGISTRATION[key][day.weekday()]
+    if not first:
+        return []
+    if key in SUMMER and (5, 15) <= (day.month, day.day) <= (7, 14):
+        return [SUMMER[key]]
+    return (
+        [first, EXTRA_SHIFT[key]]
+        if key in EXTRA_SHIFT and day.weekday() < 5
+        else [first]
+    )
+
+
 def plan(key, day, arrival):
-    """Compare against published counter hours only. Closing time is exclusive."""
-    schedule = REGISTRATION.get(key)
-    if not schedule:
+    """Check one arrival. Never infer weekdays, holidays, tickets or availability."""
+    if key in COUNTER_ONLY:
+        return {"status": "confirm_day", "window": COUNTER_ONLY[key]}
+    if key not in REGISTRATION:
         return {"status": "unknown"}
     if not day:
         return {"status": "weekly"}
     d = date.fromisoformat(day)
-    window = schedule[d.weekday()]
-    result = {"status": "hours" if window else "unlisted", "window": window}
-    if window and arrival:
-        until = minutes(window[1]) - minutes(arrival)
-        wait = minutes(window[0]) - minutes(arrival)
-        result.update(
-            status="early" if wait > 0 else "late" if until <= 0 else "within",
-            minutes=wait if wait > 0 else abs(until),
-        )
-    if result["status"] in ("unlisted", "late"):
-        for i in range(1, 8):
-            next_day = d + timedelta(days=i)
-            if next_day.year > 9998:
-                break
-            if periods := schedule[next_day.weekday()]:
-                result.update(nextDate=next_day.isoformat(), nextWindow=periods)
-                break
+    shifts = windows(key, d)
+    result = {"status": "unlisted", "window": None}
+    if (d.month, d.day) in CLOSURES.get(key, ()):
+        result["status"] = "holiday"
+    if shifts:
+        result.update(status="hours", window=shifts[0], windows=shifts)
+        if not arrival:
+            return result
+        at = minutes(arrival)
+        for n, w in enumerate(shifts):
+            start, end = map(minutes, w)
+            if at < start:
+                result.update(status="early", window=w, minutes=start - at)
+                if n:
+                    result.update(nextDate=day, nextWindow=w)
+                return result
+            if at < end:
+                result.update(status="within", window=w, minutes=end - at)
+                if key == "goa" and d.weekday() < 5 and at >= minutes(GOA_TOKENS[n][1]):
+                    result.update(status="token_cutoff", tokenClose=GOA_TOKENS[n][1])
+                    if n + 1 < len(shifts):
+                        result.update(nextDate=day, nextWindow=shifts[n + 1])
+                        return result
+                    break
+                return result
+        else:
+            result.update(
+                status="late", window=shifts[-1], minutes=at - minutes(shifts[-1][1])
+            )
+    for i in range(1, 9):
+        next_day = d + timedelta(days=i)
+        if next_day.year > 9998:
+            break
+        if periods := windows(key, next_day):
+            result.update(nextDate=next_day.isoformat(), nextWindow=periods[0])
+            break
     return result
 
 
@@ -80,7 +140,16 @@ def project(answer):
         **answer,
         "today": datetime.now(IST).date().isoformat(),
         "catalog": [
-            dict(row, id=k, week=REGISTRATION.get(k)) for k, row in FACILITIES.items()
+            dict(
+                row,
+                id=k,
+                week=REGISTRATION.get(k),
+                summer=SUMMER.get(k),
+                extra=EXTRA_SHIFT.get(k),
+                counter=COUNTER_ONLY.get(k),
+                tokens=GOA_TOKENS if k == "goa" else None,
+            )
+            for k, row in FACILITIES.items()
         ],
     }
 
@@ -186,6 +255,10 @@ def run(prior, old, body):
     ):
         a["care"] = cares[0] if cares else ""
         return finish("browse")
+    if previous and old.get("chain") and not old.get("ids") and not (names or chains):
+        chains = [old["chain"]]
+    if chains:
+        a["chain"] = chains[0]
     choice = select_index(s) if previous else None
     prev_ids = old.get("ids", []) if previous else []
     focused = previous and not any((cities, names, chains, cares))
@@ -263,7 +336,8 @@ def run(prior, old, body):
         if day:
             a["date"] = day
         # Parse explicit arrival times with the same spoken clock as visit verification.
-        clock = re.sub(r"\bi am\b", "i", s)
+        clock = re.sub(r"(?:sector|सेक्टर) (?:32|thirty two|बत्तीस)", "", s)
+        clock = re.sub(r"\bi am\b", "i", clock)
         clock = re.sub(r"\b(?:and|do)\b(?! baje)", " ", clock)
         parsed = time_check.parse(clock, today, a.get("pending"))
         if "time" in parsed:
@@ -308,10 +382,16 @@ def describe(a, i):
 
     stage = a["stage"]
     if stage == "browse":
+        if a.get("chain") == "AIIMS":
+            return say(
+                "Which AIIMS? Delhi, Rishikesh, Bilaspur in Himachal, Deoghar or Mangalagiri?",
+                "कौन सा एम्स? दिल्ली, ऋषिकेश, हिमाचल में बिलासपुर, देवघर या मंगलगिरि?",
+                "किस सिटी में एम्स? दिल्ली, ऋषिकेश, हिमाचल में बिलासपुर, देवघर या मंगलगिरि?",
+            )
         return say(
-            "Which city? I cover Jaipur, Delhi, Chennai, Coimbatore and Madurai.",
-            "कौन सा शहर? जयपुर, दिल्ली, चेन्नई, कोयंबटूर या मदुरै?",
-            "किस सिटी में? जयपुर, दिल्ली, चेन्नई, कोयंबटूर या मदुरै?",
+            "Which city or hospital? For example, Chandigarh or AIIMS Rishikesh.",
+            "शहर या अस्पताल का नाम बताइए। जैसे चंडीगढ़ या एम्स ऋषिकेश।",
+            "सिटी या हॉस्पिटल बताइए। जैसे चंडीगढ़ या एम्स ऋषिकेश।",
         )
     if stage == "readonly":
         return say(
@@ -361,6 +441,17 @@ def describe(a, i):
     if stage == "address":
         return name + row["location" if i else "address"] + "."
     p = a["plan"]
+    if p["status"] == "confirm_day":
+        return (
+            name
+            + say("General registration, ", "सामान्य पंजीकरण, ", "जनरल रजिस्ट्रेशन, ")
+            + duration(p["window"])
+            + say(
+                ". Confirm the department day before travelling.",
+                "। जाने से पहले विभाग का दिन पूछ लें।",
+                "। पहले डिपार्टमेंट का दिन कन्फर्म करें।",
+            )
+        )
     if p["status"] == "unknown":
         return name + say(
             "I could not verify OPD registration hours. Please call the hospital before travelling.",
@@ -369,18 +460,34 @@ def describe(a, i):
         )
     if a.get("pending"):
         return say("Do you mean AM or PM?", "सुबह या दोपहर के बाद?", "ए एम या पी एम?")
+    if k in ("bilaspur", "mangalagiri", "deoghar"):
+        name += say("General OPD. ", "सामान्य ओपीडी। ", "जनरल ओपीडी। ")
     if not a["date"]:
-        times = duration(REGISTRATION[k][0])
-        schedule = (
-            say("Monday to Saturday, ", "सोमवार से शनिवार, ", "मंडे से सैटरडे, ") + times
+        week = REGISTRATION[k]
+        same = week[5] == week[0] and k not in EXTRA_SHIFT
+        days = (
+            say("Monday to Saturday, ", "सोमवार से शनिवार, ", "मंडे से सैटरडे, ")
+            if same
+            else say("Monday to Friday, ", "सोमवार से शुक्रवार, ", "मंडे से फ्राइडे, ")
         )
-        if k == "gnec":
-            schedule = (
-                say("Monday to Friday, ", "सोमवार से शुक्रवार, ", "मंडे से फ्राइडे, ")
-                + times
-                + say(". Saturday until ", "। शनिवार को ", "। सैटरडे को ")
-                + clock(REGISTRATION[k][5][1])
-                + say("", " तक", " तक")
+        schedule = days + duration(week[0])
+        if k in EXTRA_SHIFT:
+            schedule += say(" and ", " और ", " और ") + duration(EXTRA_SHIFT[k])
+        if not same:
+            schedule += say(". Saturday, ", "। शनिवार, ", "। सैटरडे, ") + duration(
+                week[5]
+            )
+        if k in SUMMER:
+            schedule += say(
+                ". From 15 May through 14 July, ",
+                "। पंद्रह मई से चौदह जुलाई तक, ",
+                "। पंद्रह मई से चौदह जुलाई तक, ",
+            ) + duration(SUMMER[k])
+        if k == "goa":
+            schedule += say(
+                ". Weekday tokens close at noon and four PM. Confirm Saturday tokens by phone",
+                "। सोमवार से शुक्रवार टोकन दोपहर बारह और शाम चार बजे बंद होते हैं। शनिवार के टोकन फ़ोन पर पूछें",
+                "। वीकडे टोकन दोपहर बारह और शाम चार बजे बंद होते हैं। सैटरडे के टोकन कॉल करके पूछें",
             )
         return (
             name
@@ -391,6 +498,12 @@ def describe(a, i):
         )
     day = date.fromisoformat(a["date"])
     weekday = WEEK[day.weekday()] if i else day.strftime("%A")
+    if p["status"] == "holiday":
+        return name + say(
+            "The OPD is closed for a national holiday. Please choose another date.",
+            "राष्ट्रीय अवकाश पर ओपीडी बंद है। दूसरी तारीख़ बताइए।",
+            "नेशनल हॉलिडे पर ओपीडी बंद है। दूसरी डेट बताइए।",
+        )
     if not p["window"]:
         return name + say(
             "No Sunday registration is listed. Check with the hospital before travelling.",
@@ -402,12 +515,23 @@ def describe(a, i):
         + weekday
         + say(" registration, ", " का पंजीकरण, ", " रजिस्ट्रेशन, ")
         + duration(p["window"])
+        + (
+            say(" and ", " और ", " और ") + duration(p["windows"][1])
+            if p["status"] == "hours" and len(p.get("windows", [])) > 1
+            else ""
+        )
         + ". "
     )
     status = p["status"]
     if status == "hours":
         return prefix + say(
             "What time will you arrive?", "आप कितने बजे पहुँचेंगे?", "कितने बजे पहुँचेंगे?"
+        )
+    if status == "token_cutoff":
+        return prefix + say(
+            "Token distribution has ended for this shift. Call the hospital before travelling.",
+            "इस पाली के टोकन बंद हो गए हैं। जाने से पहले अस्पताल को फ़ोन करें।",
+            "इस शिफ्ट के टोकन बंद हो गए हैं। पहले हॉस्पिटल को कॉल करें।",
         )
     if status == "late":
         return prefix + say(

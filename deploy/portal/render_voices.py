@@ -258,6 +258,7 @@ def opd_entries(lang):
         for i in [0] if lang == "en" else [1, 2]:
             for stage in ("browse", "missing", "clarify", "invalid", "readonly"):
                 yield hospitals.describe({"stage": stage}, i)
+            yield hospitals.describe({"stage": "browse", "chain": "AIIMS"}, i)
             for ids in (
                 ["malviya", "vaishali"],
                 ["malviya", "vaishali", "manipal"],
@@ -273,9 +274,17 @@ def opd_entries(lang):
                     continue
                 a["stage"] = "detail"
                 yield hospitals.describe(dict(a, pending=True), i)
-                for n in range(7):
-                    day = (date(2024, 1, 1) + timedelta(days=n)).isoformat()
-                    for time in ("", "07:00", "09:00", "13:00"):
+                dates = [date(2024, 1, 1) + timedelta(days=n) for n in range(7)]
+                if key in hospitals.SUMMER:
+                    dates.extend(date(2024, 6, 3) + timedelta(days=n) for n in range(6))
+                if key in hospitals.CLOSURES:
+                    dates.append(date(2024, 1, 26))
+                for d in dates:
+                    day = d.isoformat()
+                    times = ["", "06:00", "09:00", "18:00"]
+                    if key in hospitals.EXTRA_SHIFT:
+                        times.extend(["12:10", "13:00", "15:00", "16:10"])
+                    for time in times:
                         a.update(date=day, plan=hospitals.plan(key, day, time))
                         yield hospitals.describe(a, i)
 

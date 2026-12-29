@@ -18,7 +18,13 @@ const b = await chromium.launch({
     "--use-file-for-fake-audio-capture=" + fixture + "%noloop",
   ],
 });
-const opd = process.env.TEST_PART === "opd";
+const cities = process.env.TEST_PART === "cities";
+const opd = cities || process.env.TEST_PART === "opd";
+const matches = {
+  en: [/GMCH Sector 32, Chandigarh/, /60 min before/],
+  hi: [/AIIMS Rishikesh/, /90 min before/],
+  mix: [/Institute of Ayurveda, Goa/, /150 min before/],
+};
 let failures = 0;
 for (const lang of ["en", "hi", "mix"]) {
   const p = await b.newPage({
@@ -29,6 +35,7 @@ for (const lang of ["en", "hi", "mix"]) {
   });
   try {
     const turns = [];
+    let visitDay;
     let uploads = 0;
     p.on("pageerror", (e) => {
       console.log(e.message);
@@ -40,6 +47,7 @@ for (const lang of ["en", "hi", "mix"]) {
     p.on("response", async (r) => {
       if (!r.url().endsWith("/voice/turn")) return;
       const body = await r.json();
+      if (cities && body.answer?.date) visitDay = body.answer.date;
       turns.push([
         r.request().postDataJSON().text,
         opd ? body.answer?.plan?.status : body.answer?.stage,
@@ -55,13 +63,16 @@ for (const lang of ["en", "hi", "mix"]) {
     await p.exposeFunction("provideClip", () => {
       const stage = turns.at(-1)?.[1];
       const complete = opd ? turns.length >= 2 : stage === "scheduled";
-      const file = opd
-        ? "opd-" + lang + (turns.length ? "-arrive" : "-find")
-        : !turns.length
-          ? "follow-" + lang + "-reminder"
-          : stage === "pick"
-            ? "call-second-" + (lang === "en" ? "en" : "hi")
-            : "follow-" + lang + "-yes";
+      const file =
+        cities && !turns.length
+          ? "city-" + lang
+          : opd
+            ? "opd-" + lang + (turns.length ? "-arrive" : "-find")
+            : !turns.length
+              ? "follow-" + lang + "-reminder"
+              : stage === "pick"
+                ? "call-second-" + (lang === "en" ? "en" : "hi")
+                : "follow-" + lang + "-yes";
       const clip = fs.readFileSync("tests/fixtures/" + file + ".wav");
       const data = Buffer.concat([
         clip.subarray(0, 44),
@@ -103,20 +114,31 @@ for (const lang of ["en", "hi", "mix"]) {
     );
     assert.equal(await p.locator(".studio .error").count(), 0);
     if (opd) {
+      if (cities)
+        assert.ok(visitDay && new Date(visitDay + "T00:00Z").getUTCDay() === 6);
+      const summer =
+        cities &&
+        lang === "en" &&
+        visitDay.slice(5) >= "05-15" &&
+        visitDay.slice(5) <= "07-14";
       assert.deepEqual(
         turns.map((x) => x.slice(1)),
         [
           ["weekly", lang],
-          ["within", lang],
+          [summer ? "late" : "within", lang],
         ],
       );
       assert.match(
         await p.locator(".hospitalPanel h3").innerText(),
-        /Guru Nanak/,
+        cities ? matches[lang][0] : /Guru Nanak/,
       );
       assert.match(
         await p.locator(".arrivalReport").innerText(),
-        /60 min before/,
+        summer
+          ? /At closing time/
+          : cities
+            ? matches[lang][1]
+            : /60 min before/,
       );
     } else
       assert.deepEqual(

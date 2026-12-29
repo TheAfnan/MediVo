@@ -1,11 +1,11 @@
-"""Phase 10A. Same signed-in portal endpoints used for speech and forms."""
+"""Phases 10A and 10B. Same signed-in portal endpoints used for speech and forms."""
 
 from datetime import date, timedelta
 from urllib.parse import urlparse
 
 import pytest
 
-from server.hospital_data import FACILITIES, REGISTRATION
+from server.hospital_data import COUNTER_ONLY, FACILITIES, REGISTRATION
 from server.hospitals import plan
 from tests import test_public_portal as portal
 from tests.test_public_portal import enter, visitor
@@ -22,7 +22,7 @@ def patient(site):
 
 
 def test_sources():
-    assert len(FACILITIES) == 9 and len({r["city"] for r in FACILITIES.values()}) == 5
+    assert len(FACILITIES) == 18 and len({r["city"] for r in FACILITIES.values()}) == 14
     for key, r in FACILITIES.items():
         assert r["address"] and r["hindi"] and r["sources"]
         for url in r["sources"].values():
@@ -34,8 +34,17 @@ def test_sources():
                 "maids.delhi.gov.in",
                 "aravind.org",
                 "www.aiims.edu",
+                "aiimsrishikesh.edu.in",
+                "www.aiimsbilaspur.edu.in",
+                "www.aiimsdeoghar.edu.in",
+                "www.aiimsmangalagiri.edu.in",
+                "gmch.gov.in",
+                "neigrihms.gov.in",
+                "www.lgbrimh.gov.in",
+                "aiiagoa.org",
+                "ipgmer.gov.in",
             }
-        if key not in REGISTRATION:
+        if key not in REGISTRATION and key not in COUNTER_ONLY:
             assert plan(key, "2027-01-02", "09:00") == {"status": "unknown"}
 
 
@@ -176,7 +185,7 @@ def test_followups(site):
 def test_form(site):
     p = patient(site)
     d = turn(p, "hospitals", action="begin")
-    assert len(d["answer"]["catalog"]) == 9
+    assert len(d["answer"]["catalog"]) == 18
     assert ask(p, "gnec", action="hospital").status_code == 409
     day = (date.today() + timedelta(days=4)).isoformat()
     for key, at, stage in [
@@ -213,3 +222,232 @@ def test_offline_hospital_prompts(lang):
         assert ("eleven in the morning" if mode == 0 else "सुबह ग्यारह बजे") in parts
         wav = voice_bank.assembled(message, lang)
         assert wav and wav.startswith(b"RIFF") and len(wav) > 44100
+
+
+@pytest.mark.parametrize(
+    "key,weekday,saturday",
+    [
+        ("bilaspur", ("08:00", "12:00"), ("08:00", "11:00")),
+        ("rishikesh", ("08:00", "11:30"), ("08:00", "11:30")),
+        ("deoghar", ("08:30", "14:00"), ("08:30", "12:00")),
+        ("mangalagiri", ("08:00", "11:30"), ("08:00", "10:30")),
+        ("chandigarh", ("08:00", "11:00"), ("08:00", "11:00")),
+        ("shillong", ("08:30", "14:00"), ("08:30", "11:00")),
+        ("tezpur", ("07:00", "14:00"), ("07:00", "14:00")),
+        ("goa", ("08:30", "12:30"), ("08:30", "12:30")),
+    ],
+)
+def test_counters(key, weekday, saturday):
+    from server.hospitals import windows
+
+    monday = date(2027, 1, 4)
+    for i in range(6):
+        day = monday + timedelta(days=i)
+        first = weekday if i < 5 else saturday
+        assert windows(key, day)[0] == first
+        assert plan(key, day.isoformat(), first[0])["status"] == "within"
+        assert plan(key, day.isoformat(), first[1])["status"] == (
+            "early" if key == "goa" and i < 5 else "late"
+        )
+    sun = plan(key, "2027-01-10", "09:00")
+    assert sun["status"] == "unlisted" and sun["nextDate"] == "2027-01-11"
+
+
+@pytest.mark.parametrize(
+    "day,at,status,start",
+    [
+        ("2027-05-14", "10:15", "within", "08:00"),
+        ("2027-05-15", "10:00", "late", "07:00"),
+        ("2027-07-14", "07:00", "within", "07:00"),
+        ("2027-07-15", "07:00", "early", "08:00"),
+    ],
+)
+def test_gmch_season(day, at, status, start):
+    result = plan("chandigarh", day, at)
+    assert result["status"] == status and result["window"][0] == start
+    assert plan("chandigarh", "2027-05-14", "11:01")["nextWindow"] == ("07:00", "10:00")
+    assert plan("chandigarh", "2027-07-14", "10:01")["nextWindow"] == ("08:00", "11:00")
+
+
+@pytest.mark.parametrize(
+    "at,status",
+    [
+        ("08:00", "early"),
+        ("11:59", "within"),
+        ("12:00", "token_cutoff"),
+        ("12:29", "token_cutoff"),
+        ("12:30", "early"),
+        ("14:29", "early"),
+        ("14:30", "within"),
+        ("15:59", "within"),
+        ("16:00", "token_cutoff"),
+        ("16:30", "late"),
+    ],
+)
+def test_split_counter(at, status):
+    result = plan("goa", "2027-01-04", at)
+    assert result["status"] == status
+    if "12:00" <= at < "14:30":
+        assert result["nextDate"] == "2027-01-04" and result["nextWindow"] == (
+            "14:30",
+            "16:30",
+        )
+    if at >= "16:00":
+        assert result["nextDate"] == "2027-01-05"
+    assert plan("goa", "2027-01-09", "14:30")["nextDate"] == "2027-01-11"
+
+
+def test_closures_and_partial_roster():
+    for day in ["2027-01-26", "2027-08-15", "2027-10-02"]:
+        assert plan("tezpur", day, "09:15")["status"] == "holiday"
+    assert plan("tezpur", "2027-01-25", "14:10")["nextDate"] == "2027-01-27"
+    assert plan("tezpur", "2027-10-01", "14:00")["nextDate"] == "2027-10-04"
+    assert plan("sskm", "2027-01-05", "11:30") == {
+        "status": "confirm_day",
+        "window": ("09:00", "14:00"),
+    }
+
+
+@pytest.mark.parametrize(
+    "key,en,hi,mix",
+    [
+        (
+            "rishikesh",
+            "AIIMS Rishikesh",
+            "ऋषिकेश में एम्स का समय बताइए",
+            "Rishikesh mein AIIMS ka time batao",
+        ),
+        (
+            "bilaspur",
+            "AIIMS Bilaspur",
+            "बिलासपुर एम्स का समय",
+            "Bilaspur mein hospital dikhao",
+        ),
+        ("deoghar", "Deoghar hospital", "एम्स देवघर", "Deoghar mein OPD kab hai"),
+        (
+            "mangalagiri",
+            "AIIMS Mangalagiri",
+            "मंगलगिरि में एम्स",
+            "Mangalagiri ka OPD time",
+        ),
+        (
+            "chandigarh",
+            "Find a hospital in Chandigarh",
+            "चंडीगढ़ में अस्पताल",
+            "Chandigarh mein GMCH sector 32 ka time",
+        ),
+        (
+            "shillong",
+            "Shillong hospital",
+            "शिलांग में अस्पताल बताओ",
+            "Shillong ka OPD time",
+        ),
+        (
+            "tezpur",
+            "Mental health hospital in Tezpur",
+            "तेज़पुर में अस्पताल",
+            "Tezpur ka OPD time batao",
+        ),
+        (
+            "goa",
+            "Ayurveda hospital in Goa",
+            "गोवा में आयुर्वेद अस्पताल",
+            "गोवा में आयुर्वेद हॉस्पिटल दिखाओ",
+        ),
+        (
+            "sskm",
+            "SSKM Hospital Kolkata",
+            "कोलकाता में अस्पताल",
+            "Kolkata mein hospital dikhao",
+        ),
+    ],
+)
+def test_city_dialogues(key, en, hi, mix):
+    from types import SimpleNamespace
+
+    from server import hospitals
+
+    for mode, query, arrive in zip(
+        ("en", "hi", "mix"),
+        (en, hi, mix),
+        ("Saturday at ten AM", "शनिवार सुबह दस बजे", "Saturday subah das baje"),
+        strict=True,
+    ):
+        prev = {}
+        for text in [query, arrive]:
+            body = SimpleNamespace(action="send", text=text, mode=mode)
+            reply = hospitals.run(prev.get("draft", {}), prev.get("answer", {}), body)
+            assert reply, query
+            prev = reply[0]
+            assert prev["answer"]["ids"] == [key], (text, prev)
+            assert prev["draft"]["lang"] == mode
+        assert prev["answer"]["arrival"] == "10:00"
+        assert prev["answer"]["plan"]["status"] == (
+            "confirm_day" if key == "sskm" else "within"
+        )
+
+
+@pytest.mark.parametrize(
+    "mode,find,city,sat,blocked",
+    [
+        (
+            "en",
+            "Find an AIIMS hospital",
+            "Bilaspur",
+            "Saturday at 11 AM",
+            "Please book it",
+        ),
+        ("hi", "एम्स का समय बताइए", "बिलासपुर", "शनिवार सुबह ग्यारह बजे", "बुक करें"),
+        (
+            "mix",
+            "AIIMS ka time batao",
+            "Bilaspur mein",
+            "Saturday subah 11 baje",
+            "Book kar do",
+        ),
+    ],
+)
+def test_aiims_clarify_then_plan(site, mode, find, city, sat, blocked):
+    p = patient(site)
+    start = check(p)
+    d = turn(p, find, mode=mode, first_dictation=True)
+    assert d["answer"]["stage"] == "browse" and not d["answer"]["ids"]
+    d = turn(p, city, d, mode=mode)
+    assert d["answer"]["ids"] == ["bilaspur"]
+    d = turn(p, sat, d, mode=mode)
+    assert d["answer"]["plan"]["status"] == "late"
+    d = turn(p, blocked, d, mode=mode)
+    assert d["answer"]["stage"] == "readonly" and check(p) == start
+    d = turn(p, "AIIMS Bilaspur Chhattisgarh", d, mode=mode)
+    assert d["answer"]["stage"] == "missing"
+
+
+@pytest.mark.parametrize("lang", ["en", "hi", "mix"])
+def test_spoken_exceptions_do_not_use_default_registration(lang):
+    from server import hospitals, voice_bank
+
+    i = ("en", "hi", "mix").index(lang)
+
+    def spoken(k, day, at):
+        a = {"stage": "detail", "ids": [k], "date": day, "plan": plan(k, day, at)}
+        answer = hospitals.describe(a, i)
+        assert voice_bank.assembled(answer, "en" if i == 0 else "hi"), answer
+        return answer
+
+    summer = spoken("chandigarh", "2027-06-07", "10:01")
+    assert "7:00" in summer and "10:00" in summer and "11:00" not in summer
+    assert ("national holiday", "राष्ट्रीय अवकाश", "नेशनल हॉलिडे")[i] in spoken(
+        "tezpur", "2027-10-02", "09:00"
+    )
+    assert ("Tokens", "टोकन", "टोकन")[i].lower() in spoken("goa", "", "").lower()
+    assert ("Token distribution", "टोकन", "टोकन")[i] in spoken(
+        "goa", "2027-01-04", "12:15"
+    )
+    assert "2:30" in spoken("goa", "2027-01-04", "14:45")
+    assert ("department day", "विभाग", "डिपार्टमेंट")[i] in spoken(
+        "sskm", "2027-01-05", "11:30"
+    )
+    for key in ("mangalagiri", "bilaspur", "deoghar"):
+        assert ("General OPD", "सामान्य ओपीडी", "जनरल ओपीडी")[i] in spoken(
+            key, "2027-01-05", "10:00"
+        )

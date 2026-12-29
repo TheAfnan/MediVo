@@ -2,7 +2,7 @@
 
 **Code Crude · GENISYS ’27 · PS 03 CareNavigator**
 
-**Phase 10A** · [Hospital finder and OPD planner](docs/phases/10a-hospitals.md) · [Incoming calls and deployment](docs/phases/09b-incoming-calls.md) · [Judge walkthrough](docs/judge-walkthrough.md) · [Install and run](RUN.md) · [Phase 8 results](docs/phase-8-review.md) · [Architecture](docs/architecture.md)
+**Phase 10B** · [Hospital finder and OPD planner](docs/phases/10b-hospitals.md) · [Incoming calls and deployment](docs/phases/09b-incoming-calls.md) · [Judge walkthrough](docs/judge-walkthrough.md) · [Install and run](RUN.md) · [Phase 8 results](docs/phase-8-review.md) · [Architecture](docs/architecture.md)
 
 Medivo helps a patient check official hospital listings and published OPD registration hours, find a clinic, plan around a bus departure and manage appointments in English, Hindi or Hinglish. The demonstration uses synthetic patients, a local calendar and a test SMS inbox. Human voice testing remains open.
 

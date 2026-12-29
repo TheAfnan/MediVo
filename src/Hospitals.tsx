@@ -31,10 +31,16 @@ type Facility = {
   checked: string;
   sources: Record<string, string>;
   week: (Hours | null)[] | null;
+  summer: Hours | null;
+  extra: Hours | null;
+  counter: Hours | null;
+  tokens: Hours[] | null;
 };
 type Plan = {
   status: string;
   window?: Hours;
+  windows?: Hours[];
+  tokenClose?: string;
   minutes?: number;
   nextDate?: string;
   nextWindow?: Hours;
@@ -43,6 +49,7 @@ export type HospitalAnswer = {
   kind: "hospitals";
   stage: string;
   catalog: Facility[];
+  chain?: string;
   ids: string[];
   city: string;
   care: string;
@@ -55,6 +62,17 @@ export type HospitalAnswer = {
 export type OpdInput = { opd_date: string; opd_time: string };
 const local: Record<string, string> = {
   Jaipur: "जयपुर",
+  Rishikesh: "ऋषिकेश",
+  "Bilaspur (HP)": "बिलासपुर (हिमाचल)",
+  Chandigarh: "चंडीगढ़",
+  Deoghar: "देवघर",
+  Mangalagiri: "मंगलगिरि",
+  Shillong: "शिलांग",
+  Tezpur: "तेज़पुर",
+  "Dhargal (Goa)": "धारगल (गोवा)",
+  Kolkata: "कोलकाता",
+  Ayurveda: "आयुर्वेद",
+  "Mental health": "मानसिक स्वास्थ्य",
   "New Delhi": "नई दिल्ली",
   Chennai: "चेन्नई",
   Madurai: "मदुरै",
@@ -110,7 +128,7 @@ export function HospitalPanel({
   const translate = (text: string) => (hi && local[text] ? local[text] : text);
   const [city, setCity] = useState(a.city),
     [care, setCare] = useState(a.care),
-    [query, setQuery] = useState("");
+    [query, setQuery] = useState(a.stage === "browse" ? a.chain || "" : "");
   const [timed, setTimed] = useState(false);
   const [details, setDetails] = useState(a.ids.length === 1 ? a.ids[0] : "");
   const [day, setDay] = useState(a.date || a.today),
@@ -125,13 +143,28 @@ export function HospitalPanel({
       year: "numeric",
     });
   const f = a.catalog.find((r) => r.id === details);
+  const summer = !!(
+    f?.summer &&
+    day.slice(5) >= "05-15" &&
+    day.slice(5) <= "07-14"
+  );
   const results = a.catalog.filter(
     (r) =>
       (!initial || a.ids.includes(r.id)) &&
       (!city || r.city === city) &&
       (!care || r.care === care) &&
-      (!timed || r.week) &&
-      [r.name, r.hindi, r.city, translate(r.city), r.address, r.location, r.id]
+      (!timed || r.week || r.counter) &&
+      [
+        r.name,
+        r.hindi,
+        r.city,
+        local[r.city],
+        r.address,
+        r.location,
+        r.id,
+        r.care,
+        local[r.care],
+      ]
         .join(" ")
         .toLowerCase()
         .includes(query.toLowerCase().trim()),
@@ -175,6 +208,16 @@ export function HospitalPanel({
               n + " min after registration closes",
               "पंजीकरण बंद होने के " + n + " मिनट बाद",
             );
+      case "holiday":
+        return t(
+          "OPD closed for a national holiday",
+          "राष्ट्रीय अवकाश पर ओपीडी बंद है",
+        );
+      case "token_cutoff":
+        return t(
+          "Token distribution has ended for this shift",
+          "इस पाली के टोकन बंद हो गए हैं",
+        );
       case "unlisted":
         return t(
           "No registration listed for this day",
@@ -232,15 +275,40 @@ export function HospitalPanel({
             {f.week ? (
               <>
                 <div className="opdWeek">
-                  {[
-                    [t("Mon–Fri", "सोम–शुक्र"), f.week[0]],
-                    [t("Sat", "शनि"), f.week[5]],
-                  ].map(([day, hours]) => (
-                    <div key={String(day)}>
-                      <b>{String(day)}</b>
-                      <span>{range(hours as Hours)}</span>
+                  {summer && (
+                    <small className="seasonHours">
+                      {t(
+                        "Summer hours · 15 May – 14 July",
+                        "गर्मियों का समय · 15 मई – 14 जुलाई",
+                      )}
+                    </small>
+                  )}
+                  <div>
+                    <b>{t("Mon–Fri", "सोम–शुक्र")}</b>
+                    <span>
+                      {range(summer ? f.summer! : f.week[0]!)}
+                      {f.extra && (
+                        <>
+                          <br />
+                          {range(f.extra)}
+                        </>
+                      )}
+                    </span>
+                  </div>
+                  <div>
+                    <b>{t("Sat", "शनि")}</b>
+                    <span>{range(summer ? f.summer! : f.week[5]!)}</span>
+                  </div>
+                  {f.tokens && (
+                    <div className="tokenHours">
+                      <b>{t("Tokens · Mon–Fri", "टोकन · सोम–शुक्र")}</b>
+                      <span>
+                        {f.tokens.map((w) => (
+                          <span key={w[0]}>{range(w)}</span>
+                        ))}
+                      </span>
                     </div>
-                  ))}
+                  )}
                 </div>
                 <p>{t(...f.notes)}</p>
                 <form
@@ -297,7 +365,16 @@ export function HospitalPanel({
                     </p>
                     {p.window && (
                       <p>
-                        {t("Registration", "पंजीकरण")} · {range(p.window)}
+                        {t("Registration", "पंजीकरण")} ·{" "}
+                        {p.status === "hours" && p.windows
+                          ? p.windows.map(range).join(" / ")
+                          : range(p.window)}
+                      </p>
+                    )}
+                    {p.tokenClose && (
+                      <p>
+                        {t("Tokens closed at", "टोकन बंद हुए")}{" "}
+                        {clock(p.tokenClose)}
                       </p>
                     )}
                     {p.nextDate && p.nextWindow && (
@@ -314,6 +391,19 @@ export function HospitalPanel({
                     </p>
                   </div>
                 )}
+              </>
+            ) : f.counter ? (
+              <>
+                <div className="opdWeek">
+                  <div>
+                    <b>{t("General OPD", "सामान्य ओपीडी")}</b>
+                    <span>{range(f.counter)}</span>
+                  </div>
+                </div>
+                <strong className="unpublished">
+                  {t("Confirm your department’s day", "विभाग के दिन की पुष्टि करें")}
+                </strong>
+                <p>{t(...f.notes)}</p>
               </>
             ) : (
               <>
@@ -370,11 +460,15 @@ export function HospitalPanel({
                 }}
               >
                 <option value="">{t("All cities", "सभी शहर")}</option>
-                {[...new Set(a.catalog.map((r) => r.city))].map((c) => (
-                  <option value={c} key={c}>
-                    {translate(c)}
-                  </option>
-                ))}
+                {[...new Set(a.catalog.map((r) => r.city))]
+                  .sort((a, b) =>
+                    translate(a).localeCompare(translate(b), hi ? "hi" : "en"),
+                  )
+                  .map((c) => (
+                    <option value={c} key={c}>
+                      {translate(c)}
+                    </option>
+                  ))}
               </select>
             </label>
             <label>
@@ -437,8 +531,8 @@ export function HospitalPanel({
                 className="branch"
                 onClick={() =>
                   submit(r.id, {
-                    opd_date: a.date,
-                    opd_time: a.date ? a.arrival : "",
+                    opd_date: edited ? "" : a.date,
+                    opd_time: !edited && a.date ? a.arrival : "",
                   })
                 }
               >
@@ -447,10 +541,12 @@ export function HospitalPanel({
                   <small>
                     {translate(r.city)} · {translate(r.care)}
                   </small>
-                  {r.week && (
+                  {(r.week || r.counter) && (
                     <em>
                       <CalendarClock size={14} />
-                      {t("Plan OPD visit", "ओपीडी का समय जाँचें")}
+                      {r.counter
+                        ? t("View counter hours", "काउंटर का समय")
+                        : t("Plan OPD visit", "ओपीडी का समय जाँचें")}
                     </em>
                   )}
                 </span>
