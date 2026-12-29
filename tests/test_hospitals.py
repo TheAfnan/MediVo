@@ -22,7 +22,9 @@ def patient(site):
 
 
 def test_sources():
-    assert len(FACILITIES) == 18 and len({r["city"] for r in FACILITIES.values()}) == 14
+    assert (
+        len(FACILITIES) == 120 and len({r["city"] for r in FACILITIES.values()}) == 15
+    )
     for key, r in FACILITIES.items():
         assert r["address"] and r["hindi"] and r["sources"]
         for url in r["sources"].values():
@@ -43,6 +45,23 @@ def test_sources():
                 "www.lgbrimh.gov.in",
                 "aiiagoa.org",
                 "ipgmer.gov.in",
+                "www.kgmu.org",
+                "www.eyeqindia.com",
+                "www.asgeyehospital.com",
+                "www.drrmlims.ac.in",
+                "www.dragarwal.com",
+                "lucknoweyecentre.com",
+                "suneyehospital.com",
+                "www.chandanhospital.in",
+                "www.maxhealthcare.in",
+                "lucknow.nic.in",
+                "sgpgims.org.in",
+                "www.charakhospital.org",
+                "www.medanta.org",
+                "regencyhealthcare.in",
+                "www.cloudninecare.com",
+                "www.iffcotokio.co.in",
+                "ors.gov.in",
             }
         if key not in REGISTRATION and key not in COUNTER_ONLY:
             assert plan(key, "2027-01-02", "09:00") == {"status": "unknown"}
@@ -186,7 +205,7 @@ def test_followups(site):
 def test_form(site):
     p = patient(site)
     d = turn(p, "hospitals", action="begin")
-    assert len(d["answer"]["catalog"]) == 18
+    assert len(d["answer"]["catalog"]) == len(FACILITIES)
     assert ask(p, "gnec", action="hospital").status_code == 409
     day = (date.today() + timedelta(days=4)).isoformat()
     for key, at, stage in [

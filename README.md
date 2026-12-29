@@ -2,9 +2,11 @@
 
 **Code Crude · GENISYS ’27 · PS 03 CareNavigator**
 
-**Phase 10C** · [Official booking portals](docs/phases/10c-booking.md) · [Hospital finder and OPD planner](docs/phases/10b-hospitals.md) · [Incoming calls and deployment](docs/phases/09b-incoming-calls.md) · [Judge walkthrough](docs/judge-walkthrough.md) · [Install and run](RUN.md) · [Phase 8 results](docs/phase-8-review.md) · [Architecture](docs/architecture.md)
+**Phase 10D** · [Lucknow hospitals and eye tests](docs/phases/10d-lucknow.md) · [Official booking portals](docs/phases/10c-booking.md) · [Hospital finder and OPD planner](docs/phases/10b-hospitals.md) · [Incoming calls and deployment](docs/phases/09b-incoming-calls.md) · [Judge walkthrough](docs/judge-walkthrough.md) · [Install and run](RUN.md) · [Phase 8 results](docs/phase-8-review.md) · [Architecture](docs/architecture.md)
 
 Medivo helps a patient check official hospital listings and published OPD registration hours, find a clinic, plan around a bus departure and manage appointments in English, Hindi or Hinglish. The demonstration uses synthetic patients, a local calendar and a test SMS inbox. Human voice testing remains open.
+
+Try “Mujhe Lucknow mein eye test karwana hai, kaunsa hospital best hai?” Follow up with “Aliganj”, “Sarkari” or “Aur options”. Medivo matches published services and areas. It cannot compare clinical outcomes.
 
 For a real visit, use **Find a hospital** or say “Book an appointment at AIIMS Delhi”. Check the hospital, say “Open portal” and complete the remaining steps with the provider. Only the hospital can confirm your booking. Keep OTPs on the official site or app.
 
@@ -71,6 +73,7 @@ Open any phase for its scope, demo and pass conditions. Each phase builds on the
 | [9B · Incoming calls](docs/phases/09b-incoming-calls.md) | Use a phone keypad for clinic directions and verified visits. Rehearse the language and PIN prompts in the browser. |
 | [10A and 10B · Hospital finder](docs/phases/10b-hospitals.md) | Search 18 locations and check published registration windows where available. |
 | [10C · Booking portals](docs/phases/10c-booking.md) | Follow an official booking, request or registration route by voice or touch. |
+| [10D · Lucknow](docs/phases/10d-lucknow.md) | Browse 102 local listings and narrow down seven providers that publish eye exam or refraction services. |
 
 ## Scope and safety
 

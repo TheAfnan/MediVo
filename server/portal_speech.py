@@ -9,6 +9,7 @@ import threading
 from . import speech
 from .db import ROOT
 from .intake import language
+from .lucknow import hearing_variants
 
 # A free instance can hold either the native recognizer or Piper. Process exit
 # reliably releases all native allocations. Neither child writes user audio.
@@ -88,6 +89,7 @@ def caption(output, mode):
     )
     text = re.sub(r"(?<!\S)गन्ता(?=\s|$)", "घंटा", text)
     text = re.sub(r"(?<!\S)मुजे(?=\s|$)", "मुझे", text)
+    text = hearing_variants(text)
     out = language(text)
     if out == "en" and code == "hi" and not re.search("[a-zA-Z]", text):
         out = "hi"

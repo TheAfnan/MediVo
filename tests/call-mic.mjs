@@ -18,6 +18,7 @@ const b = await chromium.launch({
     "--use-file-for-fake-audio-capture=" + fixture + "%noloop",
   ],
 });
+const lucknow = process.env.TEST_PART === "lucknow";
 const booking = process.env.TEST_PART === "portal";
 const cities = process.env.TEST_PART === "cities";
 const opd = cities || process.env.TEST_PART === "opd";
@@ -65,7 +66,7 @@ for (const lang of ["en", "hi", "mix"]) {
       if (!r.url().endsWith("/voice/turn")) return;
       const body = await r.json();
       if (cities && body.answer?.date) visitDay = body.answer.date;
-      if (booking) ids.push(body.answer?.ids);
+      if (booking || lucknow) ids.push(body.answer?.ids);
       turns.push([
         r.request().postDataJSON().text,
         opd ? body.answer?.plan?.status : body.answer?.stage,
@@ -81,18 +82,20 @@ for (const lang of ["en", "hi", "mix"]) {
     await p.exposeFunction("provideClip", () => {
       const stage = turns.at(-1)?.[1];
       const complete =
-        opd || booking ? turns.length >= 2 : stage === "scheduled";
-      const file = booking
-        ? "portal-" + lang + (turns.length ? "-open" : "-book")
-        : cities && !turns.length
-          ? "city-" + lang
-          : opd
-            ? "opd-" + lang + (turns.length ? "-arrive" : "-find")
-            : !turns.length
-              ? "follow-" + lang + "-reminder"
-              : stage === "pick"
-                ? "call-second-" + (lang === "en" ? "en" : "hi")
-                : "follow-" + lang + "-yes";
+        opd || booking || lucknow ? turns.length >= 2 : stage === "scheduled";
+      const file = lucknow
+        ? "lucknow-" + lang + (turns.length ? "-pick" : "-exam")
+        : booking
+          ? "portal-" + lang + (turns.length ? "-open" : "-book")
+          : cities && !turns.length
+            ? "city-" + lang
+            : opd
+              ? "opd-" + lang + (turns.length ? "-arrive" : "-find")
+              : !turns.length
+                ? "follow-" + lang + "-reminder"
+                : stage === "pick"
+                  ? "call-second-" + (lang === "en" ? "en" : "hi")
+                  : "follow-" + lang + "-yes";
       const clip = fs.readFileSync("tests/fixtures/" + file + ".wav");
       const data = Buffer.concat([
         clip.subarray(0, 44),
@@ -174,10 +177,24 @@ for (const lang of ["en", "hi", "mix"]) {
         window.inputs.length >= 5 ||
         document.querySelector(".studio .error"),
       null,
-      { timeout: opd ? 100000 : 55000 },
+      { timeout: opd || lucknow ? 110000 : 55000 },
     );
     assert.equal(await p.locator(".studio .error").count(), 0);
-    if (opd) {
+    if (lucknow) {
+      assert.deepEqual(
+        turns.map((x) => x.slice(1)),
+        [
+          ["localities", lang],
+          ["detail", lang],
+        ],
+      );
+      assert.equal(ids[0].length, 7);
+      assert.deepEqual(ids[1], [lang === "mix" ? "lko-aliganj" : "lko-kgmu"]);
+      assert.match(
+        await p.locator(".careSummary").innerText(),
+        lang === "mix" ? /Basic eye exams/ : /Refraction/,
+      );
+    } else if (opd) {
       if (cities)
         assert.ok(visitDay && new Date(visitDay + "T00:00Z").getUTCDay() === 6);
       const summer =
@@ -223,9 +240,11 @@ for (const lang of ["en", "hi", "mix"]) {
     console.log(
       "PASS",
       lang,
-      opd
-        ? "One tap, real recognition, hospital found, arrival checked, tracks released"
-        : "one tap, real recognition, spoken replies, reminder scheduled, tracks released",
+      lucknow
+        ? "one tap, real recognition, eye tests in Lucknow, spoken choice and mic released"
+        : opd
+          ? "One tap, real recognition, hospital found, arrival checked, tracks released"
+          : "one tap, real recognition, spoken replies, reminder scheduled, tracks released",
     );
   } catch (e) {
     failures++;

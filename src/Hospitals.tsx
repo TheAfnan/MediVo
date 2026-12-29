@@ -20,6 +20,11 @@ type Hours = [string, string];
 type Facility = {
   id: string;
   name: string;
+  area?: [string, string];
+  exam?: boolean;
+  public?: boolean;
+  directory?: boolean;
+  services?: string[];
   hindi: string;
   city: string;
   care: string;
@@ -49,6 +54,10 @@ export type HospitalAnswer = {
   kind: "hospitals";
   stage: string;
   booking?: boolean;
+  guide?: "list" | "exam" | "fallback";
+  area?: string;
+  sector?: string;
+  nearby?: boolean;
   portal?: BookingRoute | null;
   catalog: Facility[];
   chain?: string;
@@ -63,6 +72,18 @@ export type HospitalAnswer = {
 };
 export type OpdInput = { opd_date: string; opd_time: string };
 const local: Record<string, string> = {
+  Lucknow: "लखनऊ",
+  Cardiology: "हृदय रोग",
+  Dermatology: "त्वचा रोग",
+  Nephrology: "गुर्दा रोग",
+  Paediatrics: "बाल रोग",
+  "Other facilities": "अन्य स्वास्थ्य केंद्र",
+  "Women's health": "महिला स्वास्थ्य",
+  ENT: "कान नाक गला",
+  "General hospital": "सामान्य अस्पताल",
+  "Cancer care": "कैंसर",
+  Urology: "मूत्र रोग",
+  Orthopaedics: "हड्डी रोग",
   Jaipur: "जयपुर",
   Rishikesh: "ऋषिकेश",
   "Bilaspur (HP)": "बिलासपुर (हिमाचल)",
@@ -101,7 +122,7 @@ export function HospitalLaunch({ open }: { open: () => void }) {
       </span>
       <span className="sourceStamp">
         <BadgeCheck size={17} />
-        {t("Official sources", "आधिकारिक स्रोत")}
+        {t("View sources", "स्रोत देखें")}
       </span>
       <ChevronRight size={20} />
     </button>
@@ -115,6 +136,13 @@ function range(w: Hours) {
   return clock(w[0]) + " – " + clock(w[1]);
 }
 const bookingHosts = {
+  provider: [
+    "www.eyeqindia.com",
+    "www.asgeyehospital.com",
+    "www.dragarwal.com",
+    "www.maxhealthcare.in",
+    "care.medanta.org",
+  ],
   ors: "ors.gov.in",
   doctors: "www.manipalhospitals.com",
   request: "www.centreforsight.net",
@@ -136,7 +164,7 @@ export function portalDestination(answer: HospitalAnswer) {
   const url = new URL(route.url);
   if (
     url.protocol === "https:" &&
-    url.host === bookingHosts[route.kind] &&
+    [bookingHosts[route.kind]].flat().includes(url.host) &&
     !url.username &&
     !url.password
   )
@@ -166,6 +194,14 @@ function BookingOption({
     );
   const group = facility.name.startsWith("AIIMS") ? "AIIMS" : route.state;
   const [title, detail, action] = {
+    provider: [
+      t("Hospital appointment page", "अस्पताल का अपॉइंटमेंट पेज"),
+      t(
+        "Select the Lucknow branch. Wait for confirmation from the provider.",
+        "लखनऊ की शाखा चुनें। अस्पताल से पुष्टि का इंतज़ार करें।",
+      ),
+      t("Open hospital site", "अस्पताल की साइट खोलें"),
+    ],
     ors: [
       t("Government OPD booking", "सरकारी ओपीडी बुकिंग"),
       t(
@@ -234,7 +270,7 @@ function BookingOption({
         >
           {action} <ArrowUpRight size={18} />
         </a>
-        <span>{bookingHosts[route.kind].replace(/^www\./, "")}</span>
+        <span>{new URL(url).hostname.replace(/^www\./, "")}</span>
       </div>
       <small>
         {t(
@@ -266,6 +302,27 @@ export function HospitalPanel({
     [care, setCare] = useState(a.care),
     [query, setQuery] = useState(a.stage === "browse" ? a.chain || "" : "");
   const [timed, setTimed] = useState(false);
+  const [area, setArea] = useState(a.area || "");
+  const [exam, setExam] = useState(a.guide === "exam");
+  const [sector, setSector] = useState(a.sector || "");
+  const lucknow = city === "Lucknow";
+  const areas = [
+    ...new Map(
+      a.catalog
+        .filter((r) => r.city === city && r.area && r.area[0] !== city)
+        .map((r) => [r.area![0], t(...r.area!)]),
+    ).entries(),
+  ].sort((a, b) => a[1].localeCompare(b[1], hi ? "hi" : "en"));
+  function clearLocal() {
+    setArea("");
+    setExam(false);
+    setSector("");
+  }
+  function localChange() {
+    setTimed(false);
+    change();
+  }
+
   const [details, setDetails] = useState(a.ids.length === 1 ? a.ids[0] : "");
   const [day, setDay] = useState(a.date || a.today),
     [arrival, setArrival] = useState(a.arrival);
@@ -284,11 +341,21 @@ export function HospitalPanel({
     day.slice(5) >= "05-15" &&
     day.slice(5) <= "07-14"
   );
-  const results = a.catalog.filter(
+  // The first three rows must match spoken option numbers, also after “more”.
+  const byId = new Map(a.catalog.map((row) => [row.id, row]));
+  const rows = initial ? a.ids.flatMap((id) => byId.get(id) || []) : a.catalog;
+  const results = rows.filter(
     (r) =>
-      (!initial || a.ids.includes(r.id)) &&
+      (!area ||
+        r.area?.[0] === area ||
+        (area === "Gomti Nagar" && r.area?.[0] === "Gomti Nagar Extension")) &&
+      (!exam || r.exam) &&
+      (!sector ||
+        (sector === "public"
+          ? r.public
+          : r.public === false && !r.directory)) &&
       (!city || r.city === city) &&
-      (!care || r.care === care) &&
+      (!care || r.care === care || r.services?.includes(care)) &&
       (!timed || r.week || r.counter) &&
       [
         r.name,
@@ -297,6 +364,9 @@ export function HospitalPanel({
         local[r.city],
         r.address,
         r.location,
+        ...(r.area || []),
+        ...(r.services || []),
+        r.exam ? "eye test vision test refraction आँखों की जाँच चश्मा आई टेस्ट" : "",
         r.id,
         r.care,
         local[r.care],
@@ -311,6 +381,7 @@ export function HospitalPanel({
     setEdited(true);
   };
   function all() {
+    clearLocal();
     setCity("");
     setCare("");
     setDetails("");
@@ -371,7 +442,7 @@ export function HospitalPanel({
       <div className="finderTop">
         <span>
           <BadgeCheck size={18} />
-          {t("Official hospital sources", "आधिकारिक अस्पताल स्रोत")}
+          {t("Hospital sources", "अस्पताल के स्रोत")}
         </span>
         <button
           type="button"
@@ -390,6 +461,19 @@ export function HospitalPanel({
             {t("All hospitals", "सभी अस्पताल")}
           </button>
           <h3>{displayName(f)}</h3>
+          {f.area && (
+            <div className="careSummary">
+              <strong>
+                {t(...f.area)} ·{" "}
+                {f.public
+                  ? t("Government", "सरकारी")
+                  : f.directory
+                    ? t("Insurer directory", "बीमा कंपनी की सूची")
+                    : t("Hospital website", "अस्पताल की वेबसाइट")}
+              </strong>
+              <p>{t(...f.notes)}</p>
+            </div>
+          )}
           <p className="hospitalAddress">
             <MapPin size={17} />
             {f.address}
@@ -404,7 +488,9 @@ export function HospitalPanel({
               {t(...f.contact)} · {f.phone}
             </a>
           )}
-          <BookingOption answer={a} facility={f} leave={leave} />
+          {(!f.directory || a.portal) && (
+            <BookingOption answer={a} facility={f} leave={leave} />
+          )}
           <div className="opdBlock">
             <h4>
               <CalendarClock size={19} />
@@ -551,7 +637,7 @@ export function HospitalPanel({
                     "पंजीकरण समय की पुष्टि नहीं हुई",
                   )}
                 </strong>
-                <p>{t(...f.notes)}</p>
+                {!f.area && <p>{t(...f.notes)}</p>}
               </>
             )}
           </div>
@@ -588,7 +674,13 @@ export function HospitalPanel({
         </>
       ) : (
         <>
-          <h3>{t("Hospital finder", "अस्पताल खोजें")}</h3>
+          <h3>
+            {lucknow
+              ? exam
+                ? t("Eye tests in Lucknow", "लखनऊ में आँखों की जाँच")
+                : t("Lucknow hospitals", "लखनऊ के अस्पताल")
+              : t("Hospital finder", "अस्पताल खोजें")}
+          </h3>
           <p>
             {a.stage === "missing" && !edited
               ? t(
@@ -600,10 +692,25 @@ export function HospitalPanel({
                     "No booking was made. Contact the hospital directly.",
                     "बुकिंग नहीं हुई। अस्पताल से संपर्क करें।",
                   )
-                : t(
-                    "Choose a hospital for booking options and registration hours.",
-                    "बुकिंग और पंजीकरण समय देखने के लिए अस्पताल चुनें।",
-                  )}
+                : lucknow
+                  ? a.guide === "fallback" && !edited
+                    ? t(
+                        "Test availability unverified here. Call these centres before visiting.",
+                        "यहाँ जाँच की पुष्टि नहीं हुई। आने से पहले केंद्र से पूछें।",
+                      )
+                    : exam
+                      ? t(
+                          "These providers list eye exams or refraction. Choose by area or hospital type.",
+                          "इन अस्पतालों में आँखों या चश्मे के नंबर की जाँच होती है। इलाका या अस्पताल का प्रकार चुनें।",
+                        )
+                      : t(
+                          "Hospital websites, government listings and an insurer directory. Confirm services before travel.",
+                          "अस्पताल की वेबसाइट, सरकारी स्रोत और बीमा कंपनी की सूची। जाने से पहले सेवा की पुष्टि करें।",
+                        )
+                  : t(
+                      "Choose a hospital for booking options and registration hours.",
+                      "बुकिंग और पंजीकरण समय देखने के लिए अस्पताल चुनें।",
+                    )}
           </p>
           <div className="directoryFilters">
             <label>
@@ -612,6 +719,8 @@ export function HospitalPanel({
                 aria-label={t("City", "शहर")}
                 value={city}
                 onChange={(e) => {
+                  clearLocal();
+                  if (e.target.value === "Lucknow") setTimed(false);
                   setCity(e.target.value);
                   change();
                 }}
@@ -634,18 +743,62 @@ export function HospitalPanel({
                 aria-label={t("Care", "विभाग")}
                 value={care}
                 onChange={(e) => {
+                  if (e.target.value !== "Eye care") setExam(false);
                   setCare(e.target.value);
                   change();
                 }}
               >
                 <option value="">{t("All types", "सभी विभाग")}</option>
-                {[...new Set(a.catalog.map((r) => r.care))].map((c) => (
+                {[
+                  ...new Set(
+                    a.catalog.flatMap((r) => [r.care, ...(r.services || [])]),
+                  ),
+                ].map((c) => (
                   <option value={c} key={c}>
                     {translate(c)}
                   </option>
                 ))}
               </select>
             </label>
+            {lucknow && (
+              <>
+                <label>
+                  {t("Area", "इलाका")}
+                  <select
+                    value={area}
+                    aria-label={t("Area", "इलाका")}
+                    onChange={(e) => {
+                      setArea(e.target.value);
+                      localChange();
+                    }}
+                  >
+                    <option value="">{t("All areas", "सभी इलाके")}</option>
+                    {areas.map(([key, value]) => (
+                      <option value={key} key={key}>
+                        {value}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  {t("Hospital type", "अस्पताल का प्रकार")}
+                  <select
+                    value={sector}
+                    aria-label={t("Hospital type", "अस्पताल का प्रकार")}
+                    onChange={(e) => {
+                      setSector(e.target.value);
+                      localChange();
+                    }}
+                  >
+                    <option value="">{t("All listings", "सभी केंद्र")}</option>
+                    <option value="public">{t("Government", "सरकारी")}</option>
+                    <option value="private">
+                      {t("Private · direct sources", "निजी · प्रत्यक्ष स्रोत")}
+                    </option>
+                  </select>
+                </label>
+              </>
+            )}
             <label className="facilitySearch">
               <Search size={18} />
               <input
@@ -660,28 +813,47 @@ export function HospitalPanel({
               />
             </label>
           </div>
-          <label className="hoursToggle">
-            <input
-              type="checkbox"
-              checked={timed}
-              onChange={(e) => {
-                setTimed(e.target.checked);
-                change();
-              }}
-            />
-            {t(
-              "Published OPD registration times only",
-              "केवल प्रकाशित पंजीकरण समय",
-            )}
-          </label>
+          {lucknow ? (
+            <label className="hoursToggle">
+              <input
+                type="checkbox"
+                checked={exam}
+                onChange={(e) => {
+                  setExam(e.target.checked);
+                  if (e.target.checked) setCare("Eye care");
+                  localChange();
+                }}
+              />
+              {t("Confirmed eye test services only", "सिर्फ़ पुष्ट नेत्र जाँच सेवाएँ")}
+            </label>
+          ) : (
+            <label className="hoursToggle">
+              <input
+                type="checkbox"
+                checked={timed}
+                onChange={(e) => {
+                  setTimed(e.target.checked);
+                  change();
+                }}
+              />
+              {t(
+                "Published OPD registration times only",
+                "केवल प्रकाशित पंजीकरण समय",
+              )}
+            </label>
+          )}
           <div className="matchCount">
             <span role="status">
-              {results.length} / {a.catalog.length} {t("locations", "स्थान")}
+              {results.length} /{" "}
+              {city
+                ? a.catalog.filter((r) => r.city === city).length
+                : a.catalog.length}{" "}
+              {t("locations", "स्थान")}
             </span>
             <button onClick={all}>{t("Clear filters", "फ़िल्टर हटाएँ")}</button>
           </div>
           <div className="branchList">
-            {results.map((r) => (
+            {results.map((r, index) => (
               <button
                 key={r.id}
                 disabled={disabled}
@@ -694,10 +866,36 @@ export function HospitalPanel({
                 }
               >
                 <span>
-                  <strong>{displayName(r)}</strong>
+                  <strong>
+                    {a.stage === "localities" &&
+                      initial &&
+                      index < 3 &&
+                      !a.nearby && (
+                        <span className="spokenChoice">{index + 1}</span>
+                      )}
+                    {displayName(r)}
+                  </strong>
                   <small>
-                    {translate(r.city)} · {translate(r.care)}
+                    {r.area && city ? t(...r.area) : translate(r.city)} ·{" "}
+                    {translate(r.care)}
+                    {r.public && t(" · Government", " · सरकारी")}
                   </small>
+                  {r.exam && (
+                    <em>
+                      <CheckCircle2 size={14} />
+                      {r.id === "lko-kgmu"
+                        ? t("Refraction · Mon to Sat", "चश्मे का नंबर · सोम से शनि")
+                        : t("Eye exams listed", "नेत्र जाँच उपलब्ध")}
+                    </em>
+                  )}
+                  {r.directory && (
+                    <small className="directoryLabel">
+                      {t(
+                        "Insurer directory · confirm services",
+                        "बीमा कंपनी की सूची · सेवा की पुष्टि करें",
+                      )}
+                    </small>
+                  )}
                   {(r.week || r.counter) && (
                     <em>
                       <CalendarClock size={14} />

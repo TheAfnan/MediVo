@@ -14,6 +14,11 @@ ORS_SOURCES = {
         "Delhi",
         "https://www.aiims.edu/index.php/en/2015-01-23-06-34-59/2021-02-02-05-34-28",
     ),
+    "lko-kgmu": ("Uttar Pradesh", "https://www.kgmu.org/"),
+    **{
+        f"lko-{k}": ("Uttar Pradesh", ORS)
+        for k in ("civil", "avanti", "jhalkari", "rlb")
+    },
     "gnec": ("Delhi", ORS),  # Listed under Delhi on the ORS selector.
     "maids": ("Delhi", "https://maids.delhi.gov.in/maids/contact-us"),
     "rishikesh": ("Uttarakhand", "https://aiimsrishikesh.edu.in/a1_1/"),
@@ -43,6 +48,19 @@ ROUTES = {
         k: route("ors", ORS, source, state)
         for k, (state, source) in ORS_SOURCES.items()
     },
+    "lko-sam": route("request", FACILITIES["lko-sam"]["sources"]["Hospital source"]),
+    **{
+        key: route("provider", url, FACILITIES[key]["sources"]["Hospital source"])
+        for key, url in {
+            "lko-aliganj": "https://www.eyeqindia.com/book-an-appointment/",
+            "lko-rajaji": "https://www.eyeqindia.com/book-an-appointment/",
+            "lko-nirala": "https://www.asgeyehospital.com/book-your-appointment/",
+            "lko-asg-gomti": "https://www.asgeyehospital.com/book-your-appointment/",
+            "lko-agarwal": "https://www.dragarwal.com/eye-hospital/lucknow-up/",
+            "lko-max": "https://www.maxhealthcare.in/book-an-appointment",
+            "lko-medanta": "https://care.medanta.org/landing",
+        }.items()
+    },
     "manipal": route(
         "doctors",
         "https://www.manipalhospitals.com/jaipur/doctors-list/",
@@ -63,8 +81,7 @@ ROUTES = {
         "https://onlinehmis.wbhealth.gov.in/",
     ),
 }
-# No verified booking web page for AIIA Goa. See FACILITIES
-# for their registration counter / reception contact.
+# Other listings have no verified booking link.
 PORTAL = re.compile(
     r"\b(?:portal|real booking|booking link|online booking|real appointment|official booking|ors|o r s|hospital website)\b|पोर्टल|पोरटल|ओ ?आर ?एस|ऑनलाइन बुकिंग|बुकिंग लिंक|ऑफिशियल बुकिंग|असली अपॉइंट"
 )
@@ -91,10 +108,14 @@ def guidance(key, i):
     """Every spoken route explicitly identifies the selected facility."""
     facility = FACILITIES[key]
     name = facility["hindi" if i else "name"]
+    if key.startswith("lko-"):
+        from .lucknow_voice import label
+
+        name = label(key, i).rstrip(".।") + ".\n"
     if key not in ROUTES:
         return (
             name
-            + ". "
+            + ("" if name.endswith("\n") else ". ")
             + (
                 "No online booking link verified. Check registration details or contact the hospital. Nothing was booked.",
                 "ऑनलाइन बुकिंग लिंक सत्यापित नहीं है। अस्पताल से पंजीकरण की जानकारी लें। बुकिंग नहीं हुई।",
@@ -107,6 +128,11 @@ def guidance(key, i):
             "Select the hospital and department on the government ORS portal.",
             "सरकारी ओ आर एस पोर्टल पर अस्पताल और विभाग चुनें।",
             "गवर्नमेंट ओ आर एस पोर्टल पर हॉस्पिटल और डिपार्टमेंट चुनें।",
+        ),
+        "provider": (
+            "Use the provider's appointment page. Check the Lucknow branch and wait for confirmation.",
+            "अस्पताल के पेज पर लखनऊ की शाखा जाँचें और पुष्टि का इंतज़ार करें।",
+            "अपॉइंटमेंट पेज पर लखनऊ ब्रांच चेक करें और कन्फर्मेशन का वेट करें।",
         ),
         "doctors": (
             "Choose a doctor on Manipal's website.",
@@ -139,4 +165,4 @@ def guidance(key, i):
         "बुकिंग नहीं हुई। पोर्टल खोलो बोलें या लिंक दबाएँ। अपना कोड किसी को न बताएँ।",
         "बुकिंग नहीं हुई। पोर्टल खोलो बोलें या लिंक टैप करें। अपना कोड शेयर मत करें।",
     )[i]
-    return f"{name}. {detail} {action}"
+    return name + ("" if name.endswith("\n") else ". ") + detail + " " + action

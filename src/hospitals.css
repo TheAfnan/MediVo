@@ -441,3 +441,33 @@
     width: 100%;
   }
 }
+.careSummary {
+  padding: 2px 0 3px 12px;
+  border-left: 3px solid #208476;
+  margin: 12px 0;
+  color: #09594e;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.hospitalPanel .careSummary p {
+  margin: 4px 0 0;
+}
+.spokenChoice {
+  display: inline-grid;
+  place-items: center;
+  background: #e6f1fb;
+  color: #124682;
+  border-radius: 50%;
+  width: 23px;
+  height: 23px;
+  margin-right: 7px;
+  font-size: 13px;
+}
+.branch .directoryLabel {
+  font-size: 12px;
+  color: #5e5660;
+}
+.branch > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

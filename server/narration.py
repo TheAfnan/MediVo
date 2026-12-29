@@ -229,6 +229,12 @@ def clock_words(value, en):
 
 def pieces(text, en):
     """Yield (phrase, trailing pause in ms), retaining entire static prompts."""
+    if "\n" in text:
+        for line in text.splitlines():
+            parts = list(pieces(line, en))
+            for idx, (phrase, pause) in enumerate(parts):
+                yield phrase, max(pause, 155) if idx == len(parts) - 1 else pause
+        return
     end = 0
     for match in _TOKENS[en].finditer(text):
         before = text[end : match.start()].strip()

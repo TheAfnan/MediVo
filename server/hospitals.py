@@ -4,7 +4,7 @@ import re
 from datetime import date, datetime, timedelta
 
 from . import booking_portals as portals
-from . import intake, time_check
+from . import intake, lucknow, lucknow_voice, time_check
 from .db import IST
 from .hospital_data import (
     CLOSURES,
@@ -18,6 +18,7 @@ from .hospital_data import (
 from .scheduling import select_index
 
 CITIES = {
+    lucknow.CITY: lucknow.CITY_WORD,
     "Rishikesh": r"\b(?:rishi ?kesh|hrishikesh)\b|ऋषिकेश|रिशिकेश|रिषिकेश|ऋषि केश",
     "Bilaspur (HP)": r"\bbilas ?pur\b|बिलासपुर|बिलास पुर",
     "Chandigarh": r"\bchandi ?garh?\b|(?:चंडी|चण्डी) ?गढ़?",
@@ -58,7 +59,7 @@ CHAINS = {
     "Aravind": r"aravind|arvind|अरविंद|अरविन्द|अरविंड",
 }
 HOSPITAL = r"hospital|अस्पताल|हॉस्पिटल|हास्पिटल|aspata+l|asptal|opd\b|\bo p d\b|ओ ?पी ?डी|पंजीकरण|रजिस्ट्रेशन|registration"
-UNSUPPORTED = r"\b(?:udaipur|bombay|mumbai|pune|patna|agra|bengaluru|bangalore|hyderabad|jodhpur|lucknow|noida|gurgaon|gurugram|kota|indore|surat|ahmedabad|chhattisgarh|chattisgarh|bhopal|apollo|fortis|sms)\b|उदयपुर|मुंबई|मुम्बई|पुणे|पटना|लखनऊ|बेंगलुरु|जोधपुर|अपोलो|फोर्टिस|छत्तीसगढ़"
+UNSUPPORTED = r"\b(?:udaipur|bombay|mumbai|pune|patna|agra|bengaluru|bangalore|hyderabad|jodhpur|noida|gurgaon|gurugram|kota|indore|surat|ahmedabad|chhattisgarh|chattisgarh|bhopal|apollo|fortis|sms)\b|उदयपुर|मुंबई|मुम्बई|पुणे|पटना|बेंगलुरु|जोधपुर|अपोलो|फोर्टिस|छत्तीसगढ़"
 WEEK = ["सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार"]
 
 
@@ -164,16 +165,27 @@ def run(prior, old, body):
     if begin and body.text != "hospitals":
         return
     form = body.action == "hospital"
-    s = intake.norm(body.text)
-    if not form and intake.safety(s):
+    s = intake.norm(lucknow.hearing_variants(body.text))
+    label = lucknow.CITY_LABELS.get(s) if body.action == "send" else None
+    # Only the entire city + facility label can disambiguate names like
+    # "Human Care Hospital". Any additional request still goes to safety.
+    reason = intake.safety(s) if not form else None
+    if reason and (not label or reason == "emergency"):
         return
     previous = old.get("kind") == "hospitals" and not begin
     cities, names, cares, chains = [
         matches(group, s) for group in (CITIES, BRANCH, CARE, CHAINS)
     ]
+    context = old if previous else {}
+    local = lucknow.active(s, cities, context, cares)
+    if local:
+        if re.search(lucknow.EYE_WORD, s) and lucknow.EYE not in cares:
+            cares.append(lucknow.EYE)
+        cares.extend(matches(lucknow.EXTRA_CARE, s))
     request = bool(portals.REQUEST.search(s) or portals.PORTAL.search(s))
     explicit = bool(
-        portals.PORTAL.search(s)
+        local
+        or portals.PORTAL.search(s)
         or (
             request
             and (
@@ -194,9 +206,22 @@ def run(prior, old, body):
     lang = body.mode
     if lang == "auto":
         lang = intake.language(s)
-        if re.search(r"हॉस्पिटल|सैटरडे|सेटरडे|संडे|डेंटल|रजिस्ट्रेशन", s):
+        if re.search(
+            r"आई ?टेस्ट|आई ?चेक|आइ ?टेस्ट|हॉस्पिटल|सैटरडे|सेटरडे|संडे|डेंटल|रजिस्ट्रेशन", s
+        ) or (
+            local
+            and re.search(
+                r"\b(?:sa?are|sabhi|dikhao|krdo|kardo|sarka?ari|karwana|kaunsa|konsa|btao|aur)\b",
+                s,
+            )
+        ):
             lang = "mix"
-        elif previous and not explicit and len(s.split()) <= 3 and lang == "en":
+        elif (
+            previous
+            and (not explicit or (local and not cities))
+            and len(s.split()) <= 3
+            and lang == "en"
+        ):
             lang = prior.get("lang", lang)
     today = datetime.now(IST).date()
     a = {
@@ -247,11 +272,20 @@ def run(prior, old, body):
         a.update(date=day.isoformat() if day else "", arrival=body.opd_time)
         return finish("detail")
 
-    if re.search(UNSUPPORTED, s):
+    if label:
+        a.update(ids=[label], city=lucknow.CITY, care=FACILITIES[label]["care"])
+        return finish("detail")
+    check_city = re.sub(lucknow.BRANDS["apollomedics"], "", s) if local else s
+    if re.search(UNSUPPORTED, check_city):
         return finish("missing")
     # The directory never touches the practice calendar. Opening a hospital
     # site requires a separate explicit command for the same selected branch.
-    if portals.MANAGE.search(s):
+    manage_text = (
+        re.sub(r"\bcheck my (?=(?:eyes?|eyesight|vision|glasses)\b)", "check ", s)
+        if local
+        else s
+    )
+    if portals.MANAGE.search(manage_text):
         return finish("readonly")
     offered = previous and old.get("stage") == "portal" and len(old.get("ids", [])) == 1
     if offered and portals.OPEN.fullmatch(s) and body.task_id and body.version:
@@ -274,6 +308,18 @@ def run(prior, old, body):
         a["booking"] = True
     if any(len(g) > 1 for g in (cities, names, cares, chains)):
         return finish("clarify")
+    if local and not names and (not chains or chains == ["Centre for Sight"]):
+        return finish(
+            lucknow.select(
+                s,
+                a,
+                context,
+                cares,
+                select_index(s) if previous else None,
+                request or choosing,
+                portals.ROUTES,
+            )
+        )
     # A new search without a recognisable city must never inherit the last
     # branch, even when only one facility covers the requested speciality.
     searching = re.search(r"hospital|अस्पताल|हॉस्पिटल|हास्पिटल|aspata+l|asptal", s)
@@ -436,6 +482,10 @@ def describe(a, i):
             "पोर्टल नहीं खोला। बुकिंग नहीं हुई।",
             "पोर्टल ओपन नहीं हुआ। बुकिंग नहीं हुई।",
         )
+    if stage == "localities" or (
+        stage in ("detail", "phone", "address") and a["ids"][0].startswith("lko-")
+    ):
+        return lucknow_voice.describe(a, i)
     if stage == "browse":
         if a.get("chain") == "AIIMS":
             return say(

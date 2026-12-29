@@ -62,7 +62,7 @@ def test_every_route_and_recording(key, mode):
     )
     link = hospitals.project(a)["portal"]
     assert a["ids"] == [key]
-    if key == "goa":
+    if key == "goa" or (key.startswith("lko-") and key not in routes.ROUTES):
         assert link is None and a["stage"] == "onsite"
     else:
         assert a["stage"] == "portal"
@@ -77,6 +77,11 @@ def test_every_route_and_recording(key, mode):
             "aravind.org",
             "www.aiimsbilaspur.edu.in",
             "onlinehmis.wbhealth.gov.in",
+            "www.eyeqindia.com",
+            "www.asgeyehospital.com",
+            "www.dragarwal.com",
+            "www.maxhealthcare.in",
+            "care.medanta.org",
         }
         assert link["source"].startswith("https://")
         assert link["checked"]

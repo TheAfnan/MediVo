@@ -44,6 +44,29 @@ function bestWords(result: Result, english: boolean) {
   const booking =
     /\b(book|schedule|appointment|reschedule|bring|prepare)\b/.test(base);
   const reminder = /\b(?:remind|reminder)\b/.test(base);
+  // Only a provider-supplied alternative for a hospital search may resolve
+  // "an eye test" vs "night test". Leave scheduling and time requests alone.
+  if (
+    !booking &&
+    !reminder &&
+    /\bhospitals?\b/.test(base) &&
+    /\bnight test\b/.test(base) &&
+    !/\b(?:tonight|overnight|late|midnight|evening|after|before|at|pm|am|cancel|confirm|open)\b/.test(
+      base,
+    )
+  ) {
+    const alternative = Array.from(result)
+      .slice(1)
+      .find((option) => {
+        const other = normalize(option.transcript);
+        return (
+          /\b(?:an )?eye test\b/.test(other) &&
+          other.replace(/\b(?:an )?eye test\b/, "night test") === base &&
+          (option.confidence ?? 0) >= (first.confidence ?? 0) - 0.12
+        );
+      });
+    if (alternative) return alternative.transcript.trim();
+  }
   const comparable = (text: string) => {
     if (reminder) text = text.replace(/\bmy with you\b/g, "my review");
     if (location)
@@ -79,7 +102,9 @@ export function liveDictation(
     ? navigator.language
     : "en-IN";
   recognition.lang = lang === "en" ? english : "hi-IN";
-  recognition.continuous = false;
+  // Hindi recognition can split the loanword "आई" from "टेस्ट".
+  // Still end on the first complete utterance, including all decisions.
+  recognition.continuous = lang !== "en";
   recognition.interimResults = true;
   recognition.maxAlternatives = lang === "en" ? 5 : 1;
   let closed = false;
@@ -88,6 +113,7 @@ export function liveDictation(
   let final = "";
   let unsure = false;
   let timeout: number;
+  let continuation: number | undefined;
   const stop = () => {
     if (closed || stopping) return;
     stopping = true;
@@ -110,6 +136,7 @@ export function liveDictation(
     if (closed) return;
     closed = true;
     window.clearTimeout(timeout);
+    window.clearTimeout(continuation);
     signal.removeEventListener("abort", abort);
     recognition.onstart =
       recognition.onerror =
@@ -151,6 +178,11 @@ export function liveDictation(
       return;
     }
     update(text);
+    if (list.length > 1 && continuation !== undefined) {
+      clearTimeout(continuation);
+      continuation = undefined;
+      final = "";
+    }
     if (list.length && list.every((x) => x.isFinal)) {
       // Some engines always report 0 or omit confidence. A genuinely
       // low score on a decision should cause a read-back instead.
@@ -159,6 +191,17 @@ export function liveDictation(
         return score != null && score > 0 && score < 0.55;
       });
       final = text;
+      if (
+        recognition.continuous &&
+        list.length === 1 &&
+        /(?:लखन[ऊौ]|lucknow)\s+(?:में|मे|mein|me)\s+(?:आई|आइ|eye)[।?.!]*$/i.test(
+          text,
+        )
+      ) {
+        clearTimeout(continuation);
+        continuation = window.setTimeout(() => finish(), 2500);
+        return;
+      }
       finish();
     }
   };

@@ -274,6 +274,8 @@ def opd_entries(lang):
                 ["chennai", "coimbatore", "madurai"],
             ):
                 yield hospitals.describe({"stage": "choose", "ids": ids}, i)
+            for prompt in hospitals.lucknow_voice.PROMPTS.values():
+                yield prompt[i]
             for key in hospitals.FACILITIES:
                 a = {"ids": [key], "date": "", "plan": hospitals.plan(key, "", "")}
                 for stage in ("detail", "address", "phone", "portal"):

@@ -50,15 +50,54 @@ try {
     await launch.click();
     await p.locator(".hospitalPanel").waitFor();
     const branch = p.locator(".branch");
-    assert.equal(await branch.count(), 18);
+    assert.equal(await branch.count(), 120);
     assert.equal(
       await p
         .locator(".directoryFilters select")
         .first()
         .locator("option")
         .count(),
-      15,
+      16,
     );
+    const cities = p.getByRole("combobox", { name: "City", exact: true });
+    await cities.selectOption("Lucknow");
+    assert.equal(await branch.count(), 102);
+    await p.getByLabel("Confirmed eye test services only").check();
+    assert.equal(await branch.count(), 7);
+    await screen("lucknow");
+    await p.getByLabel("Area", { exact: true }).selectOption("Gomti Nagar");
+    assert.equal(await branch.count(), 2);
+    await p.getByLabel("Area", { exact: true }).selectOption("");
+    await p.getByLabel("Hospital type", { exact: true }).selectOption("public");
+    assert.equal(await branch.count(), 1);
+    await branch.first().click();
+    await p.locator(".careSummary").waitFor();
+    assert.match(await p.locator(".careSummary").innerText(), /Refraction/);
+    assert.match(
+      await p.locator(".bookingOption").innerText(),
+      /Uttar Pradesh/,
+    );
+    await screen("kgmu");
+    await p.getByRole("button", { name: "All hospitals", exact: true }).click();
+    await cities.selectOption("Lucknow");
+    await p.getByLabel("Hospital or locality").fill("Aliganj");
+    await branch.filter({ hasText: "Eye-Q Aliganj" }).click();
+    await p.locator(".careSummary").waitFor();
+    assert.equal(
+      await p.locator(".portalButton").getAttribute("href"),
+      "https://www.eyeqindia.com/book-an-appointment/",
+    );
+    await p.getByRole("button", { name: "All hospitals", exact: true }).click();
+    await cities.selectOption("Lucknow");
+    await p.getByLabel("Hospital or locality").fill("Fatima");
+    await branch.first().click();
+    await p.locator(".careSummary").waitFor();
+    assert.match(
+      await p.locator(".careSummary").innerText(),
+      /Insurer directory/,
+    );
+    assert.equal(await p.locator(".portalButton").count(), 0);
+    await p.getByRole("button", { name: "All hospitals", exact: true }).click();
     await screen("find");
     await p
       .getByRole("combobox", { name: "City", exact: true })

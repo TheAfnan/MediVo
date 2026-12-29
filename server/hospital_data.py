@@ -3,6 +3,8 @@ Times below are OPD registration windows in IST, never opening hours or stock.
 The order of weekdays is Monday to Sunday. None = no published window.
 """
 
+from .lucknow_data import FACILITIES as LUCKNOW
+
 # Default daily windows. Further shifts and dated overrides are kept
 # separately so a midday break is never modelled as an open counter.
 REGISTRATION = {
@@ -396,3 +398,5 @@ FACILITIES = {
         "checked": "2026-12-29",
     },
 }
+
+FACILITIES.update(LUCKNOW)
