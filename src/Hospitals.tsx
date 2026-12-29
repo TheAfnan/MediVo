@@ -48,6 +48,8 @@ type Plan = {
 export type HospitalAnswer = {
   kind: "hospitals";
   stage: string;
+  booking?: boolean;
+  portal?: BookingRoute | null;
   catalog: Facility[];
   chain?: string;
   ids: string[];
@@ -92,8 +94,8 @@ export function HospitalLaunch({ open }: { open: () => void }) {
         <strong>{t("Find a hospital", "अस्पताल खोजें")}</strong>
         <small>
           {t(
-            "Check OPD registration hours and plan your arrival",
-            "ओपीडी पंजीकरण और पहुँचने का समय जाँचें",
+            "Official booking options and OPD registration hours",
+            "आधिकारिक बुकिंग और ओपीडी पंजीकरण का समय देखें",
           )}
         </small>
       </span>
@@ -112,16 +114,150 @@ function clock(time: string) {
 function range(w: Hours) {
   return clock(w[0]) + " – " + clock(w[1]);
 }
+const bookingHosts = {
+  ors: "ors.gov.in",
+  doctors: "www.manipalhospitals.com",
+  request: "www.centreforsight.net",
+  app: "www.aiimsbilaspur.edu.in",
+  preregister: "aravind.org",
+  state: "onlinehmis.wbhealth.gov.in",
+};
+type BookingRoute = {
+  kind: keyof typeof bookingHosts;
+  url: string;
+  source: string;
+  state: string | null;
+  checked: string;
+};
+
+export function portalDestination(answer: HospitalAnswer) {
+  const route = answer.portal;
+  if (!route || answer.ids.length !== 1 || !URL.canParse(route.url)) return;
+  const url = new URL(route.url);
+  if (
+    url.protocol === "https:" &&
+    url.host === bookingHosts[route.kind] &&
+    !url.username &&
+    !url.password
+  )
+    return url.href;
+}
+
+function BookingOption({
+  answer,
+  facility,
+  leave,
+}: {
+  answer: HospitalAnswer;
+  facility: Facility;
+  leave: () => void;
+}) {
+  const { t } = useLocale();
+  const route = answer.portal;
+  const url = portalDestination(answer);
+  if (!route || !url || facility.id !== answer.ids[0])
+    return (
+      <p className="counterOnly">
+        {t(
+          "Online booking link unverified. Check with the hospital before visiting.",
+          "ऑनलाइन बुकिंग लिंक की पुष्टि नहीं हुई। आने से पहले अस्पताल से पूछें।",
+        )}
+      </p>
+    );
+  const group = facility.name.startsWith("AIIMS") ? "AIIMS" : route.state;
+  const [title, detail, action] = {
+    ors: [
+      t("Government OPD booking", "सरकारी ओपीडी बुकिंग"),
+      t(
+        "Choose " +
+          group +
+          " on ORS, then this hospital, department and an available date.",
+        "ORS पर " + group + " चुनें। फिर यह अस्पताल, विभाग और उपलब्ध तारीख चुनें।",
+      ),
+      t("Open ORS", "ORS खोलें"),
+    ],
+    doctors: [
+      t("Book with Manipal", "मणिपाल में बुकिंग"),
+      t(
+        "Choose a Jaipur doctor to check appointment options.",
+        "अपॉइंटमेंट देखने के लिए जयपुर का डॉक्टर चुनें।",
+      ),
+      t("Choose a doctor", "डॉक्टर चुनें"),
+    ],
+    request: [
+      t("Request an appointment", "अपॉइंटमेंट का अनुरोध"),
+      t(
+        "Use “Book an appointment” on this branch’s page. Wait for the centre to confirm.",
+        "शाखा के पेज पर “Book an appointment” चुनें। केंद्र से पुष्टि का इंतज़ार करें।",
+      ),
+      t("Open branch page", "शाखा का पेज खोलें"),
+    ],
+    app: [
+      t("Book in Swasthya", "स्वास्थ्य ऐप में बुकिंग"),
+      t(
+        "Get the official AIIMS Bilaspur app to book your visit.",
+        "अपॉइंटमेंट के लिए एम्स बिलासपुर का आधिकारिक ऐप लें।",
+      ),
+      t("Get the app", "ऐप देखें"),
+    ],
+    preregister: [
+      t("New patient registration", "नए मरीज़ का पंजीकरण"),
+      t(
+        "Pre-register with Aravind’s Dhrishti app. This step does not reserve a time.",
+        "अरविंद के दृष्टि ऐप से पहले पंजीकरण करें। इससे समय आरक्षित नहीं होता।",
+      ),
+      t("View Dhrishti", "दृष्टि ऐप देखें"),
+    ],
+    state: [
+      t("West Bengal OPD tickets", "पश्चिम बंगाल ओपीडी टिकट"),
+      t(
+        "After sign-in, check whether SSKM and your department are listed.",
+        "लॉग इन के बाद देखें कि एसएसकेएम और आपका विभाग सूची में हैं या नहीं।",
+      ),
+      t("Check state portal", "राज्य पोर्टल देखें"),
+    ],
+  }[route.kind];
+  return (
+    <section className="bookingOption" aria-label={title}>
+      <h4>
+        <BadgeCheck size={19} />
+        {title}
+      </h4>
+      <p>{detail}</p>
+      <div>
+        <a
+          className="portalButton"
+          href={url}
+          onClick={leave}
+          rel="noreferrer noopener"
+          referrerPolicy="no-referrer"
+        >
+          {action} <ArrowUpRight size={18} />
+        </a>
+        <span>{bookingHosts[route.kind].replace(/^www\./, "")}</span>
+      </div>
+      <small>
+        {t(
+          "Your Medivo call ends here. Enter any OTP only on the official site or app.",
+          "मेडिवो कॉल यहीं खत्म होगी। ओटीपी सिर्फ़ आधिकारिक साइट या ऐप पर डालें।",
+        )}
+      </small>
+    </section>
+  );
+}
+
 export function HospitalPanel({
   answer: a,
   disabled,
   submit,
   mic,
+  leave,
 }: {
   answer: HospitalAnswer;
   disabled: boolean;
   submit: (key: string, details: OpdInput) => void;
   mic: () => void;
+  leave: () => void;
 }) {
   const { t, lang, date } = useLocale();
   const hi = lang === "hi";
@@ -261,12 +397,14 @@ export function HospitalPanel({
           {f.phone && (
             <a
               className="facilityNumber"
+              onClick={leave}
               href={"tel:" + f.phone.replaceAll(" ", "")}
             >
               <Phone size={15} />
               {t(...f.contact)} · {f.phone}
             </a>
           )}
+          <BookingOption answer={a} facility={f} leave={leave} />
           <div className="opdBlock">
             <h4>
               <CalendarClock size={19} />
@@ -421,8 +559,27 @@ export function HospitalPanel({
             <small>
               {t("Sources checked", "स्रोत जाँचे गए")} · {pretty(f.checked)}
             </small>
+            {a.portal &&
+              a.portal.source !== a.portal.url &&
+              !Object.values(f.sources).includes(a.portal.source) && (
+                <a
+                  href={a.portal.source}
+                  onClick={leave}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t("Booking source", "बुकिंग का स्रोत")}
+                  <ArrowUpRight size={14} />
+                </a>
+              )}
             {Object.entries(f.sources).map(([name, url]) => (
-              <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+              <a
+                key={url}
+                onClick={leave}
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 {name}
                 <ArrowUpRight size={14} />
               </a>
@@ -444,8 +601,8 @@ export function HospitalPanel({
                     "बुकिंग नहीं हुई। अस्पताल से संपर्क करें।",
                   )
                 : t(
-                    "Select a branch to check registration or call directly.",
-                    "पंजीकरण जाँचने या फ़ोन करने के लिए शाखा चुनें।",
+                    "Choose a hospital for booking options and registration hours.",
+                    "बुकिंग और पंजीकरण समय देखने के लिए अस्पताल चुनें।",
                   )}
           </p>
           <div className="directoryFilters">
@@ -566,8 +723,8 @@ export function HospitalPanel({
       )}
       <p className="directoryNote">
         {t(
-          "Selected listings only. Contact the hospital for appointments.",
-          "चुनिंदा अस्पताल। बुकिंग के लिए अस्पताल से संपर्क करें।",
+          "Only the hospital can confirm your appointment.",
+          "अपॉइंटमेंट की पुष्टि सिर्फ़ अस्पताल कर सकता है।",
         )}
       </p>
     </section>

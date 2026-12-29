@@ -71,6 +71,15 @@ try {
     assert.equal(await branch.count(), 1);
     await branch.first().click();
     await p.locator(".unpublished").waitFor();
+    const portal = p.locator(".portalButton");
+    assert.equal(
+      await portal.getAttribute("href"),
+      "https://www.centreforsight.net/eye-hospitals-in-india/jaipur/jaipur-malviya-nagar",
+    );
+    assert.match(
+      await p.locator(".bookingOption").innerText(),
+      /Wait for the centre/,
+    );
     assert.equal(await p.locator(".opdForm").count(), 0);
     assert.equal(
       await p.locator(".facilityNumber").getAttribute("href"),
@@ -88,6 +97,8 @@ try {
     await p.getByLabel("Hospital or locality").fill("Goa");
     await branch.filter({ hasText: "Ayurveda" }).click();
     await p.locator(".tokenHours").waitFor();
+    assert.equal(await portal.count(), 0);
+    assert.equal(await p.locator(".counterOnly").count(), 1);
     const visit = p.locator(".opdForm input[type=date]");
     const arrival = p.locator(".opdForm input[type=time]");
     const y = parseInt(await visit.getAttribute("min"), 10) + 1;
@@ -110,6 +121,14 @@ try {
       .getByRole("combobox", { name: "City", exact: true })
       .selectOption("Chandigarh");
     await branch.filter({ hasText: "GMCH" }).click();
+    await portal.waitFor();
+    assert.equal(
+      await portal.getAttribute("href"),
+      "https://ors.gov.in/orsportal/selectAppointment",
+    );
+    assert.match(await p.locator(".bookingOption").innerText(), /Chandigarh/);
+    await portal.scrollIntoViewIfNeeded();
+    await screen("portal");
     const summer = new Date(Date.UTC(y, 5, 1));
     summer.setUTCDate(1 + ((8 - summer.getUTCDay()) % 7));
     await visit.fill(summer.toISOString().slice(0, 10));

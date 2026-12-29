@@ -145,7 +145,7 @@ FACILITIES = {
             "Ask the switchboard for the relevant department.",
             "अपने विभाग का पंजीकरण समय अस्पताल से पूछें।",
         ],
-        "sources": {"Hospital website": "https://www.aiims.edu/index.php/en/"},
+        "sources": {"Hospital website": "https://www.aiims.edu/index.php/en"},
         "checked": "2026-12-28",
     },
     "chennai": {

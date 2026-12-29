@@ -256,7 +256,15 @@ def opd_entries(lang):
 
     def prompts():
         for i in [0] if lang == "en" else [1, 2]:
-            for stage in ("browse", "missing", "clarify", "invalid", "readonly"):
+            for stage in (
+                "browse",
+                "missing",
+                "clarify",
+                "invalid",
+                "readonly",
+                "declined",
+                "handoff",
+            ):
                 yield hospitals.describe({"stage": stage}, i)
             yield hospitals.describe({"stage": "browse", "chain": "AIIMS"}, i)
             for ids in (
@@ -268,7 +276,7 @@ def opd_entries(lang):
                 yield hospitals.describe({"stage": "choose", "ids": ids}, i)
             for key in hospitals.FACILITIES:
                 a = {"ids": [key], "date": "", "plan": hospitals.plan(key, "", "")}
-                for stage in ("detail", "address", "phone"):
+                for stage in ("detail", "address", "phone", "portal"):
                     yield hospitals.describe(dict(a, stage=stage), i)
                 if key not in hospitals.REGISTRATION:
                     continue

@@ -273,7 +273,7 @@ export function Dashboard({
                 onClick={() => begin({ intent: "book" })}
               >
                 <CalendarPlus size={19} />
-                {t("Book a visit", "मुलाकात बुक करें")}
+                {t("Book a demo visit", "डेमो मुलाकात बुक करें")}
               </button>
             </div>
           </div>

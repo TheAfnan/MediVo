@@ -2,9 +2,11 @@
 
 **Code Crude · GENISYS ’27 · PS 03 CareNavigator**
 
-**Phase 10B** · [Hospital finder and OPD planner](docs/phases/10b-hospitals.md) · [Incoming calls and deployment](docs/phases/09b-incoming-calls.md) · [Judge walkthrough](docs/judge-walkthrough.md) · [Install and run](RUN.md) · [Phase 8 results](docs/phase-8-review.md) · [Architecture](docs/architecture.md)
+**Phase 10C** · [Official booking portals](docs/phases/10c-booking.md) · [Hospital finder and OPD planner](docs/phases/10b-hospitals.md) · [Incoming calls and deployment](docs/phases/09b-incoming-calls.md) · [Judge walkthrough](docs/judge-walkthrough.md) · [Install and run](RUN.md) · [Phase 8 results](docs/phase-8-review.md) · [Architecture](docs/architecture.md)
 
 Medivo helps a patient check official hospital listings and published OPD registration hours, find a clinic, plan around a bus departure and manage appointments in English, Hindi or Hinglish. The demonstration uses synthetic patients, a local calendar and a test SMS inbox. Human voice testing remains open.
+
+For a real visit, use **Find a hospital** or say “Book an appointment at AIIMS Delhi”. Check the hospital, say “Open portal” and complete the remaining steps with the provider. Only the hospital can confirm your booking. Keep OTPs on the official site or app.
 
 The two previously missed clips now pass on the original audio. [Listen to the comparison](evidence/phase8-report.html) by downloading the report and opening it in a browser.
 
@@ -67,6 +69,8 @@ Open any phase for its scope, demo and pass conditions. Each phase builds on the
 | [8 · Testing and competition release](docs/phases/08-release.md) | Run the full story, challenge the system with failure cases and reproduce the results from a clean setup. |
 | [9A · Keypad phone](docs/phases/09a-keypad.md) | Hear appointments, book, move or cancel a visit and request staff help using the numeric keypad. |
 | [9B · Incoming calls](docs/phases/09b-incoming-calls.md) | Use a phone keypad for clinic directions and verified visits. Rehearse the language and PIN prompts in the browser. |
+| [10A and 10B · Hospital finder](docs/phases/10b-hospitals.md) | Search 18 locations and check published registration windows where available. |
+| [10C · Booking portals](docs/phases/10c-booking.md) | Follow an official booking, request or registration route by voice or touch. |
 
 ## Scope and safety
 

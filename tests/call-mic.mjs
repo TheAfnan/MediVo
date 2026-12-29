@@ -18,6 +18,7 @@ const b = await chromium.launch({
     "--use-file-for-fake-audio-capture=" + fixture + "%noloop",
   ],
 });
+const booking = process.env.TEST_PART === "portal";
 const cities = process.env.TEST_PART === "cities";
 const opd = cities || process.env.TEST_PART === "opd";
 const matches = {
@@ -35,6 +36,22 @@ for (const lang of ["en", "hi", "mix"]) {
   });
   try {
     const turns = [];
+    const external = [];
+    const ids = [];
+    if (booking) {
+      // Inspect the actual top-level navigation and stop before reaching ORS.
+      await p.route("https://ors.gov.in/**", async (route) => {
+        const r = route.request();
+        external.push({
+          url: r.url(),
+          method: r.method(),
+          navigation: r.isNavigationRequest(),
+          referrer: (await r.allHeaders()).referer,
+          body: r.postData(),
+        });
+        await route.fulfill({ status: 204 });
+      });
+    }
     let visitDay;
     let uploads = 0;
     p.on("pageerror", (e) => {
@@ -48,6 +65,7 @@ for (const lang of ["en", "hi", "mix"]) {
       if (!r.url().endsWith("/voice/turn")) return;
       const body = await r.json();
       if (cities && body.answer?.date) visitDay = body.answer.date;
+      if (booking) ids.push(body.answer?.ids);
       turns.push([
         r.request().postDataJSON().text,
         opd ? body.answer?.plan?.status : body.answer?.stage,
@@ -62,9 +80,11 @@ for (const lang of ["en", "hi", "mix"]) {
     await p.getByLabel("Speech language").selectOption(lang);
     await p.exposeFunction("provideClip", () => {
       const stage = turns.at(-1)?.[1];
-      const complete = opd ? turns.length >= 2 : stage === "scheduled";
-      const file =
-        cities && !turns.length
+      const complete =
+        opd || booking ? turns.length >= 2 : stage === "scheduled";
+      const file = booking
+        ? "portal-" + lang + (turns.length ? "-open" : "-book")
+        : cities && !turns.length
           ? "city-" + lang
           : opd
             ? "opd-" + lang + (turns.length ? "-arrive" : "-find")
@@ -104,6 +124,50 @@ for (const lang of ["en", "hi", "mix"]) {
       };
     });
     await p.locator(".record").click();
+    if (booking) {
+      const until = Date.now() + 80000;
+      while (
+        (!external.length || turns.length < 2) &&
+        Date.now() < until &&
+        !(await p.locator(".studio .error").count()) &&
+        !(turns.length >= 2 && turns.at(-1)[1] !== "handoff")
+      )
+        await p.waitForTimeout(200);
+      const key = { en: "chandigarh", hi: "rishikesh", mix: "aiims" }[lang];
+      assert.deepEqual(
+        turns.map((t) => t.slice(1)),
+        [
+          ["portal", lang],
+          ["handoff", lang],
+        ],
+      );
+      assert.deepEqual(ids, [[key], [key]]);
+      assert.equal(uploads, 0);
+      // A paused cross-origin navigation blocks page.evaluate in Chrome.
+      // A 204 leaves the original document alive so its tracks can be checked.
+      assert.ok(
+        await p.evaluate(
+          () =>
+            window.inputs.length >= 2 &&
+            window.inputs.every((t) => t.readyState === "ended"),
+        ),
+      );
+      assert.deepEqual(external, [
+        {
+          url: "https://ors.gov.in/orsportal/selectAppointment",
+          method: "GET",
+          navigation: true,
+          referrer: undefined,
+          body: null,
+        },
+      ]);
+      console.log(
+        "PASS",
+        lang,
+        "one tap, two spoken turns, mic off before official portal, no referrer or data",
+      );
+      continue;
+    }
     await p.waitForFunction(
       () =>
         (window.inputs.length >= 3 && window.complete) ||

@@ -347,7 +347,7 @@ def install(
 
             if (
                 (
-                    prior_answer.get("stage") == "offer"
+                    prior_answer.get("stage") in ("offer", "portal")
                     or prior_answer.get("kind") == "swap"
                     and body.swap_token is not None
                 )

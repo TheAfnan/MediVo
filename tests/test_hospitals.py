@@ -120,7 +120,8 @@ def test_hospital_call(site, mode, question, when, after, deny):
         assert r.json()["message"] == d["message"]
     stale = d
     d = turn(p, deny, d, mode=mode)
-    assert d["answer"]["stage"] == "readonly"
+    assert d["answer"]["stage"] == "portal"
+    assert d["answer"]["portal"]["kind"] == "ors"
     assert ask(p, deny, stale, mode=mode).status_code == 409
     assert check(p) == original
 
@@ -417,7 +418,8 @@ def test_aiims_clarify_then_plan(site, mode, find, city, sat, blocked):
     d = turn(p, sat, d, mode=mode)
     assert d["answer"]["plan"]["status"] == "late"
     d = turn(p, blocked, d, mode=mode)
-    assert d["answer"]["stage"] == "readonly" and check(p) == start
+    assert d["answer"]["stage"] == "portal" and check(p) == start
+    assert d["answer"]["portal"]["kind"] == "app"
     d = turn(p, "AIIMS Bilaspur Chhattisgarh", d, mode=mode)
     assert d["answer"]["stage"] == "missing"
 

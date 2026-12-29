@@ -3,6 +3,7 @@
 import re
 from datetime import date, datetime, timedelta
 
+from . import booking_portals as portals
 from . import intake, time_check
 from .db import IST
 from .hospital_data import (
@@ -57,8 +58,7 @@ CHAINS = {
     "Aravind": r"aravind|arvind|अरविंद|अरविन्द|अरविंड",
 }
 HOSPITAL = r"hospital|अस्पताल|हॉस्पिटल|हास्पिटल|aspata+l|asptal|opd\b|\bo p d\b|ओ ?पी ?डी|पंजीकरण|रजिस्ट्रेशन|registration"
-CHANGE = r"\b(?:book|booking|reserve|reschedule|cancel|swap|appoint(?:ment)?|confirm)\b|बुक|अपॉइंट|अपॉइन्ट|रद्द|कैंसल|स्वैप|कन्फर्म|पुष्टि"
-UNSUPPORTED = r"\b(?:udaipur|mumbai|pune|patna|agra|bengaluru|bangalore|hyderabad|jodhpur|lucknow|noida|gurgaon|gurugram|kota|indore|surat|ahmedabad|chhattisgarh|chattisgarh|bhopal|apollo|fortis|sms)\b|उदयपुर|मुंबई|मुम्बई|पुणे|पटना|लखनऊ|बेंगलुरु|जोधपुर|अपोलो|फोर्टिस|छत्तीसगढ़"
+UNSUPPORTED = r"\b(?:udaipur|bombay|mumbai|pune|patna|agra|bengaluru|bangalore|hyderabad|jodhpur|lucknow|noida|gurgaon|gurugram|kota|indore|surat|ahmedabad|chhattisgarh|chattisgarh|bhopal|apollo|fortis|sms)\b|उदयपुर|मुंबई|मुम्बई|पुणे|पटना|लखनऊ|बेंगलुरु|जोधपुर|अपोलो|फोर्टिस|छत्तीसगढ़"
 WEEK = ["सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार"]
 
 
@@ -139,6 +139,9 @@ def project(answer):
     return {
         **answer,
         "today": datetime.now(IST).date().isoformat(),
+        "portal": portals.ROUTES.get(answer["ids"][0])
+        if len(answer["ids"]) == 1
+        else None,
         "catalog": [
             dict(
                 row,
@@ -168,8 +171,20 @@ def run(prior, old, body):
     cities, names, cares, chains = [
         matches(group, s) for group in (CITIES, BRANCH, CARE, CHAINS)
     ]
+    request = bool(portals.REQUEST.search(s) or portals.PORTAL.search(s))
     explicit = bool(
-        names
+        portals.PORTAL.search(s)
+        or (
+            request
+            and (
+                cities
+                or re.search(UNSUPPORTED, s)
+                or re.search(
+                    r"\b(?:real|official|online)\b|ऑनलाइन|असली|सरकारी वेबसाइट", s
+                )
+            )
+        )
+        or names
         or chains
         or re.search(HOSPITAL, s)
         or (cities and (cares or re.search(r"clinic|क्लिनिक", s)))
@@ -234,11 +249,31 @@ def run(prior, old, body):
 
     if re.search(UNSUPPORTED, s):
         return finish("missing")
+    # The directory never touches the practice calendar. Opening a hospital
+    # site requires a separate explicit command for the same selected branch.
+    if portals.MANAGE.search(s):
+        return finish("readonly")
+    offered = previous and old.get("stage") == "portal" and len(old.get("ids", [])) == 1
+    if offered and portals.OPEN.fullmatch(s) and body.task_id and body.version:
+        k = old["ids"][0]
+        if k in portals.ROUTES:
+            a.update(ids=[k], city=FACILITIES[k]["city"], care=FACILITIES[k]["care"])
+            return finish("handoff")
+    if portals.DECLINE.search(s):
+        if offered:
+            a.update(ids=old["ids"], city=old["city"], care=old["care"])
+            return finish("declined")
+        if request:
+            return finish("readonly")
+    choosing = (
+        previous
+        and old.get("booking")
+        and old.get("stage") in ("browse", "choose", "clarify")
+    )
+    if request or choosing:
+        a["booking"] = True
     if any(len(g) > 1 for g in (cities, names, cares, chains)):
         return finish("clarify")
-    # Keep real-facility requests isolated, including a later "book it".
-    if re.search(CHANGE, s):
-        return finish("readonly")
     # A new search without a recognisable city must never inherit the last
     # branch, even when only one facility covers the requested speciality.
     searching = re.search(r"hospital|अस्पताल|हॉस्पिटल|हास्पिटल|aspata+l|asptal", s)
@@ -319,6 +354,12 @@ def run(prior, old, body):
         strict=True,
     ):
         s = re.sub(word, weekday[0], s)
+    if a.get("booking"):
+        if not a["ids"]:
+            return finish("browse")
+        if len(ids) > 1:
+            return finish("choose")
+        return finish("portal" if ids[0] in portals.ROUTES else "onsite")
     if choice is None:
         day = intake.extract_date(s, today)
         if (
@@ -381,6 +422,20 @@ def describe(a, i):
         return clock(w[0]) + say(" to ", " से ", " से ") + clock(w[1])
 
     stage = a["stage"]
+    if stage in ("portal", "onsite"):
+        return portals.guidance(a["ids"][0], i)
+    if stage == "handoff":
+        return say(
+            "Use the official link to finish. No appointment has been made.",
+            "आधिकारिक लिंक पर आगे बढ़ें। बुकिंग नहीं हुई है।",
+            "ऑफिशियल लिंक पर आगे बढ़ें। कोई स्लॉट बुक नहीं हुआ है।",
+        )
+    if stage == "declined":
+        return say(
+            "The portal is still closed. Nothing was booked.",
+            "पोर्टल नहीं खोला। बुकिंग नहीं हुई।",
+            "पोर्टल ओपन नहीं हुआ। बुकिंग नहीं हुई।",
+        )
     if stage == "browse":
         if a.get("chain") == "AIIMS":
             return say(
@@ -395,9 +450,9 @@ def describe(a, i):
         )
     if stage == "readonly":
         return say(
-            "I can check published hours only. Contact the hospital for appointments. Nothing was booked.",
-            "यहाँ केवल समय देख सकते हैं। बुकिंग नहीं हुई। अस्पताल से संपर्क करें।",
-            "यहाँ सिर्फ़ टाइमिंग देख सकते हैं। बुकिंग नहीं हुई। हॉस्पिटल से संपर्क करें।",
+            "Contact the hospital to manage a real appointment. Nothing was changed.",
+            "अपॉइंटमेंट के लिए अस्पताल से संपर्क करें। कोई बदलाव नहीं हुआ।",
+            "अपॉइंटमेंट मैनेज करने के लिए हॉस्पिटल से संपर्क करें। कोई चेंज नहीं हुआ।",
         )
     if stage == "missing":
         return say(

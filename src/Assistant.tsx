@@ -1,4 +1,9 @@
-import { HospitalPanel, type HospitalAnswer, type OpdInput } from "./Hospitals";
+import {
+  HospitalPanel,
+  portalDestination,
+  type HospitalAnswer,
+  type OpdInput,
+} from "./Hospitals";
 import { callControl, type CallLanguage } from "./call";
 import { hosted, liveDictation, supportsLive } from "./dictation";
 import { FollowPanel, type FollowAnswer } from "./Follow";
@@ -352,6 +357,7 @@ export function Assistant({
   const checking =
     repeat && !["matched", "resolved", "review"].includes(repeat.status);
   const decision =
+    hospitals?.stage === "portal" ||
     schedule?.stage === "offer" ||
     follow?.stage === "offer" ||
     (swap && ["offered", "preferences"].includes(swap.stage));
@@ -771,6 +777,29 @@ export function Assistant({
       root.current?.scrollTo(0, 0);
       lastAttempt.current = null;
       setDraft(result);
+      // Only navigate on a fresh instruction for the route we just offered.
+      // Restore, sync, replay and background tabs must never open a site.
+      if (
+        action === "send" &&
+        !resumeId &&
+        !document.hidden &&
+        (!spoken || call.current) &&
+        hospitals?.stage === "portal" &&
+        result?.answer?.kind === "hospitals"
+      ) {
+        const next = result.answer as HospitalAnswer;
+        const destination = portalDestination(next);
+        if (
+          next.stage === "handoff" &&
+          next.ids[0] === hospitals.ids[0] &&
+          destination &&
+          destination === portalDestination(hospitals)
+        ) {
+          cancel();
+          window.location.assign(destination);
+          return;
+        }
+      }
       if (
         result?.repeat ||
         changedVisit(result) ||
@@ -1561,6 +1590,7 @@ export function Assistant({
             <HospitalPanel
               key={draft!.task_id + ":" + draft!.version}
               answer={hospitals}
+              leave={cancel}
               disabled={!idle || inCall}
               submit={(key, form) =>
                 void send("hospital", key, undefined, true, undefined, form)
