@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
 from . import calendar_service as cal
-from . import exchange, follow_dialog, recovery, speech, time_check
+from . import exchange, follow_dialog, hospitals, recovery, speech, time_check
 from .answers import message
 from .db import secret_file
 from .intake import INTENTS, REPLIES, safety
@@ -25,8 +25,10 @@ class Turn(BaseModel):
     text: str = Field(default="", max_length=400)
     mode: Locale = "auto"
     action: Literal[
-        "send", "miss", "reset", "staff", "new", "resume", "begin", "repeat"
+        "send", "miss", "reset", "staff", "new", "resume", "begin", "repeat", "hospital"
     ] = "send"
+    opd_date: str = Field(default="", max_length=10)
+    opd_time: str = Field(default="", max_length=5)
     request_id: UUID
     first_dictation: bool = False
     task_id: UUID | None = None
@@ -95,7 +97,9 @@ def install(
             from .planner import Context, fresh
 
             answer = db.unpack(data["answer"])
-            if answer.get("kind") == "follow":
+            if answer.get("kind") == "hospitals":
+                state["answer"] = hospitals.project(answer)
+            elif answer.get("kind") == "follow":
                 state["answer"] = follow_dialog.project(c, db, owner, answer)
             elif answer.get("kind") == "swap":
                 state["answer"] = exchange.project(c, db, owner, answer)
@@ -250,6 +254,7 @@ def install(
             if body.action == "begin" and (
                 body.text
                 not in (
+                    "hospitals",
                     "book",
                     "cancel",
                     "reschedule",
@@ -393,7 +398,14 @@ def install(
                     return output(c, uid)
                 # Clinical requests or requests for a human go to the existing safety branch.
                 body = body.model_copy(update={"action": "send"})
-            if body.action == "begin" and body.text == "check":
+            if body.action == "hospital" and (
+                not body.task_id
+                or not body.version
+                or prior_answer.get("kind") != "hospitals"
+            ):
+                return fail(409, "changed")
+            planned = hospitals.run(previous, prior_answer, body)
+            if not planned and body.action == "begin" and body.text == "check":
                 cal.settings(c)
                 v = next(
                     (
@@ -419,7 +431,7 @@ def install(
                     },
                     True,
                 )
-            else:
+            elif not planned:
                 planned = follow_dialog.run(
                     c, db, uid, previous, prior_answer, body
                 ) or time_check.start(c, db, uid, previous, prior_answer, body)

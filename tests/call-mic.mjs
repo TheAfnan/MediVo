@@ -18,6 +18,7 @@ const b = await chromium.launch({
     "--use-file-for-fake-audio-capture=" + fixture + "%noloop",
   ],
 });
+const opd = process.env.TEST_PART === "opd";
 let failures = 0;
 for (const lang of ["en", "hi", "mix"]) {
   const p = await b.newPage({
@@ -41,7 +42,7 @@ for (const lang of ["en", "hi", "mix"]) {
       const body = await r.json();
       turns.push([
         r.request().postDataJSON().text,
-        body.answer?.stage,
+        opd ? body.answer?.plan?.status : body.answer?.stage,
         body.lang,
       ]);
       console.log(lang, turns.at(-1));
@@ -53,22 +54,25 @@ for (const lang of ["en", "hi", "mix"]) {
     await p.getByLabel("Speech language").selectOption(lang);
     await p.exposeFunction("provideClip", () => {
       const stage = turns.at(-1)?.[1];
-      const file = !turns.length
-        ? "follow-" + lang + "-reminder"
-        : stage === "pick"
-          ? "call-second-" + (lang === "en" ? "en" : "hi")
-          : "follow-" + lang + "-yes";
+      const complete = opd ? turns.length >= 2 : stage === "scheduled";
+      const file = opd
+        ? "opd-" + lang + (turns.length ? "-arrive" : "-find")
+        : !turns.length
+          ? "follow-" + lang + "-reminder"
+          : stage === "pick"
+            ? "call-second-" + (lang === "en" ? "en" : "hi")
+            : "follow-" + lang + "-yes";
       const clip = fs.readFileSync("tests/fixtures/" + file + ".wav");
       const data = Buffer.concat([
         clip.subarray(0, 44),
         Buffer.alloc(22400),
-        stage === "scheduled" ? Buffer.alloc(0) : clip.subarray(44),
+        complete ? Buffer.alloc(0) : clip.subarray(44),
         Buffer.alloc(128000),
       ]);
       data.writeUInt32LE(data.length - 8, 4);
       data.writeUInt32LE(data.length - 44, 40);
       fs.writeFileSync(fixture, data);
-      return stage === "scheduled";
+      return complete;
     });
     await p.evaluate(() => {
       const play = AudioBufferSourceNode.prototype.start;
@@ -95,17 +99,34 @@ for (const lang of ["en", "hi", "mix"]) {
         window.inputs.length >= 5 ||
         document.querySelector(".studio .error"),
       null,
-      { timeout: 55000 },
+      { timeout: opd ? 100000 : 55000 },
     );
     assert.equal(await p.locator(".studio .error").count(), 0);
-    assert.deepEqual(
-      turns.map((x) => x.slice(1)),
-      [
-        ...(turns[0]?.[1] === "pick" ? [["pick", lang]] : []),
-        ["offer", lang],
-        ["scheduled", lang],
-      ],
-    );
+    if (opd) {
+      assert.deepEqual(
+        turns.map((x) => x.slice(1)),
+        [
+          ["weekly", lang],
+          ["within", lang],
+        ],
+      );
+      assert.match(
+        await p.locator(".hospitalPanel h3").innerText(),
+        /Guru Nanak/,
+      );
+      assert.match(
+        await p.locator(".arrivalReport").innerText(),
+        /60 min before/,
+      );
+    } else
+      assert.deepEqual(
+        turns.map((x) => x.slice(1)),
+        [
+          ...(turns[0]?.[1] === "pick" ? [["pick", lang]] : []),
+          ["offer", lang],
+          ["scheduled", lang],
+        ],
+      );
     assert.equal(uploads, 0);
     await p.locator(".endCall").click();
     assert.ok(
@@ -116,7 +137,9 @@ for (const lang of ["en", "hi", "mix"]) {
     console.log(
       "PASS",
       lang,
-      "one tap, real recognition, spoken replies, reminder scheduled, tracks released",
+      opd
+        ? "One tap, real recognition, hospital found, arrival checked, tracks released"
+        : "one tap, real recognition, spoken replies, reminder scheduled, tracks released",
     );
   } catch (e) {
     failures++;

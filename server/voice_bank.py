@@ -17,7 +17,7 @@ def key(lang, phrase):
     return hashlib.sha256((lang + "|" + phrase).encode()).hexdigest() + ".ogg"
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=4)
 def archive(lang):
     return zipfile.ZipFile(LIBRARY / (lang + ".zip"))
 
@@ -33,12 +33,18 @@ def assembled(text, lang):
     buffer = io.BytesIO()
     try:
         library = archive(lang)
-        if not segments or any(k not in library.NameToInfo for k, _ in segments):
+        if not segments:
             return None
+        sources = {}
+        for k, _ in segments:
+            source = library if k in library.NameToInfo else archive("opd-" + lang)
+            if k not in source.NameToInfo:
+                return None
+            sources[k] = source
         with wave.open(buffer, "wb") as out:
             out.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
             for k, pause in segments:
-                with sf.SoundFile(io.BytesIO(library.read(k))) as audio:
+                with sf.SoundFile(io.BytesIO(sources[k].read(k))) as audio:
                     if (
                         audio.channels != 1
                         or audio.samplerate != RATE

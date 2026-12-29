@@ -1,0 +1,479 @@
+import { useState } from "react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  BadgeCheck,
+  CalendarClock,
+  CheckCircle2,
+  ChevronRight,
+  Clock3,
+  Hospital,
+  MapPin,
+  Mic,
+  Phone,
+  Search,
+} from "lucide-react";
+import { useLocale } from "./shared";
+import "./hospitals.css";
+
+type Hours = [string, string];
+type Facility = {
+  id: string;
+  name: string;
+  hindi: string;
+  city: string;
+  care: string;
+  address: string;
+  location: string;
+  phone: string;
+  contact: [string, string];
+  notes: [string, string];
+  checked: string;
+  sources: Record<string, string>;
+  week: (Hours | null)[] | null;
+};
+type Plan = {
+  status: string;
+  window?: Hours;
+  minutes?: number;
+  nextDate?: string;
+  nextWindow?: Hours;
+};
+export type HospitalAnswer = {
+  kind: "hospitals";
+  stage: string;
+  catalog: Facility[];
+  ids: string[];
+  city: string;
+  care: string;
+  today: string;
+  date: string;
+  arrival: string;
+  plan?: Plan;
+  pending?: unknown;
+};
+export type OpdInput = { opd_date: string; opd_time: string };
+const local: Record<string, string> = {
+  Jaipur: "जयपुर",
+  "New Delhi": "नई दिल्ली",
+  Chennai: "चेन्नई",
+  Madurai: "मदुरै",
+  Coimbatore: "कोयंबटूर",
+  "Eye care": "नेत्र",
+  "Dental care": "दंत",
+  Multispeciality: "मल्टीस्पेशलिटी",
+};
+export function HospitalLaunch({ open }: { open: () => void }) {
+  const { t } = useLocale();
+  return (
+    <button className="facilityLaunch" onClick={open}>
+      <span className="hospitalMark">
+        <Hospital size={24} />
+      </span>
+      <span>
+        <strong>{t("Find a hospital", "अस्पताल खोजें")}</strong>
+        <small>
+          {t(
+            "Check OPD registration hours and plan your arrival",
+            "ओपीडी पंजीकरण और पहुँचने का समय जाँचें",
+          )}
+        </small>
+      </span>
+      <span className="sourceStamp">
+        <BadgeCheck size={17} />
+        {t("Official sources", "आधिकारिक स्रोत")}
+      </span>
+      <ChevronRight size={20} />
+    </button>
+  );
+}
+function clock(time: string) {
+  const [h, m] = time.split(":");
+  return String(+h % 12 || 12) + ":" + m + (+h < 12 ? " am" : " pm");
+}
+function range(w: Hours) {
+  return clock(w[0]) + " – " + clock(w[1]);
+}
+export function HospitalPanel({
+  answer: a,
+  disabled,
+  submit,
+  mic,
+}: {
+  answer: HospitalAnswer;
+  disabled: boolean;
+  submit: (key: string, details: OpdInput) => void;
+  mic: () => void;
+}) {
+  const { t, lang, date } = useLocale();
+  const hi = lang === "hi";
+  const translate = (text: string) => (hi && local[text] ? local[text] : text);
+  const [city, setCity] = useState(a.city),
+    [care, setCare] = useState(a.care),
+    [query, setQuery] = useState("");
+  const [timed, setTimed] = useState(false);
+  const [details, setDetails] = useState(a.ids.length === 1 ? a.ids[0] : "");
+  const [day, setDay] = useState(a.date || a.today),
+    [arrival, setArrival] = useState(a.arrival);
+  const [initial, setInitial] = useState(a.ids.length > 0);
+  const [edited, setEdited] = useState(false);
+  const pretty = (value: string) =>
+    date(value + "T12:00:00+05:30", {
+      day: "numeric",
+      weekday: "short",
+      month: "short",
+      year: "numeric",
+    });
+  const f = a.catalog.find((r) => r.id === details);
+  const results = a.catalog.filter(
+    (r) =>
+      (!initial || a.ids.includes(r.id)) &&
+      (!city || r.city === city) &&
+      (!care || r.care === care) &&
+      (!timed || r.week) &&
+      [r.name, r.hindi, r.city, translate(r.city), r.address, r.location, r.id]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.toLowerCase().trim()),
+  );
+  const p = !edited && f?.id === a.ids[0] ? a.plan : undefined;
+  const change = () => {
+    setInitial(false);
+    setEdited(true);
+  };
+  function all() {
+    setCity("");
+    setCare("");
+    setDetails("");
+    setQuery("");
+    setInitial(false);
+    setTimed(false);
+    setEdited(true);
+  }
+  function displayName(r: Facility) {
+    return hi ? r.hindi : r.name;
+  }
+  const title = (s: string, n: number) => {
+    switch (s) {
+      case "early":
+        return t(
+          n + " min before registration opens",
+          "पंजीकरण शुरू होने से " + n + " मिनट पहले",
+        );
+      case "within":
+        return t(
+          n + " min before registration closes",
+          "पंजीकरण बंद होने से " + n + " मिनट पहले",
+        );
+      case "late":
+        return n === 0
+          ? t(
+              "At closing time. Arrive earlier.",
+              "पंजीकरण बंद होने का समय है। पहले पहुँचें।",
+            )
+          : t(
+              n + " min after registration closes",
+              "पंजीकरण बंद होने के " + n + " मिनट बाद",
+            );
+      case "unlisted":
+        return t(
+          "No registration listed for this day",
+          "इस दिन का पंजीकरण समय उपलब्ध नहीं है",
+        );
+      default:
+        return t("Published registration window", "प्रकाशित पंजीकरण समय");
+    }
+  };
+  return (
+    <section
+      className="hospitalPanel clinicResult"
+      aria-label={t("Hospital finder", "अस्पताल खोजें")}
+    >
+      <div className="finderTop">
+        <span>
+          <BadgeCheck size={18} />
+          {t("Official hospital sources", "आधिकारिक अस्पताल स्रोत")}
+        </span>
+        <button
+          type="button"
+          className="lightLink finderMic"
+          onClick={mic}
+          disabled={disabled}
+        >
+          <Mic size={16} />
+          {t("Use voice", "बोलें")}
+        </button>
+      </div>
+      {f ? (
+        <>
+          <button className="lightLink" onClick={all}>
+            <ArrowLeft size={16} />
+            {t("All hospitals", "सभी अस्पताल")}
+          </button>
+          <h3>{displayName(f)}</h3>
+          <p className="hospitalAddress">
+            <MapPin size={17} />
+            {f.address}
+          </p>
+          {f.phone && (
+            <a
+              className="facilityNumber"
+              href={"tel:" + f.phone.replaceAll(" ", "")}
+            >
+              <Phone size={15} />
+              {t(...f.contact)} · {f.phone}
+            </a>
+          )}
+          <div className="opdBlock">
+            <h4>
+              <CalendarClock size={19} />
+              {t("OPD registration", "ओपीडी पंजीकरण")} · IST
+            </h4>
+            {f.week ? (
+              <>
+                <div className="opdWeek">
+                  {[
+                    [t("Mon–Fri", "सोम–शुक्र"), f.week[0]],
+                    [t("Sat", "शनि"), f.week[5]],
+                  ].map(([day, hours]) => (
+                    <div key={String(day)}>
+                      <b>{String(day)}</b>
+                      <span>{range(hours as Hours)}</span>
+                    </div>
+                  ))}
+                </div>
+                <p>{t(...f.notes)}</p>
+                <form
+                  className="opdForm"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    submit(f.id, { opd_date: day, opd_time: arrival });
+                  }}
+                >
+                  <label>
+                    {t("Visit date", "जाने की तारीख़")}
+                    <input
+                      type="date"
+                      required
+                      value={day}
+                      min={a.today}
+                      max="9998-12-31"
+                      onChange={(e) => {
+                        setDay(e.target.value);
+                        setEdited(true);
+                      }}
+                    />
+                  </label>
+                  <label>
+                    {t("Arrival time", "पहुँचने का समय")}
+                    <input
+                      type="time"
+                      required
+                      value={arrival}
+                      onChange={(e) => {
+                        setArrival(e.target.value);
+                        setEdited(true);
+                      }}
+                    />
+                  </label>
+                  <button className="checkArrival" disabled={disabled}>
+                    {t("Check arrival", "समय जाँचें")}
+                    <ChevronRight size={17} />
+                  </button>
+                </form>
+                {p && a.date && !a.pending && a.stage !== "invalid" && (
+                  <div role="status" className={"arrivalReport " + p.status}>
+                    <strong>
+                      {p.status === "within" ? (
+                        <CheckCircle2 size={18} />
+                      ) : (
+                        <Clock3 size={18} />
+                      )}
+                      {title(p.status, p.minutes ?? 0)}
+                    </strong>
+                    <p>
+                      {pretty(a.date)}
+                      {a.arrival ? " · " + clock(a.arrival) : ""}
+                    </p>
+                    {p.window && (
+                      <p>
+                        {t("Registration", "पंजीकरण")} · {range(p.window)}
+                      </p>
+                    )}
+                    {p.nextDate && p.nextWindow && (
+                      <p>
+                        {t("Next regular window", "अगला सामान्य समय")} ·{" "}
+                        {pretty(p.nextDate)} · {range(p.nextWindow)}
+                      </p>
+                    )}
+                    <p>
+                      {t(
+                        "Check holidays and queues with the hospital. Entry is not guaranteed.",
+                        "छुट्टी और कतार अस्पताल से जाँचें। प्रवेश की गारंटी नहीं है।",
+                      )}
+                    </p>
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                <strong className="unpublished">
+                  {t(
+                    "Registration hours unverified",
+                    "पंजीकरण समय की पुष्टि नहीं हुई",
+                  )}
+                </strong>
+                <p>{t(...f.notes)}</p>
+              </>
+            )}
+          </div>
+          <div className="hospitalSources">
+            <small>
+              {t("Sources checked", "स्रोत जाँचे गए")} · {pretty(f.checked)}
+            </small>
+            {Object.entries(f.sources).map(([name, url]) => (
+              <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+                {name}
+                <ArrowUpRight size={14} />
+              </a>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          <h3>{t("Hospital finder", "अस्पताल खोजें")}</h3>
+          <p>
+            {a.stage === "missing" && !edited
+              ? t(
+                  "No verified match. Browse the directory below.",
+                  "मिलान नहीं मिला। नीचे सूची देखें।",
+                )
+              : a.stage === "readonly" && !edited
+                ? t(
+                    "No booking was made. Contact the hospital directly.",
+                    "बुकिंग नहीं हुई। अस्पताल से संपर्क करें।",
+                  )
+                : t(
+                    "Select a branch to check registration or call directly.",
+                    "पंजीकरण जाँचने या फ़ोन करने के लिए शाखा चुनें।",
+                  )}
+          </p>
+          <div className="directoryFilters">
+            <label>
+              {t("City", "शहर")}
+              <select
+                aria-label={t("City", "शहर")}
+                value={city}
+                onChange={(e) => {
+                  setCity(e.target.value);
+                  change();
+                }}
+              >
+                <option value="">{t("All cities", "सभी शहर")}</option>
+                {[...new Set(a.catalog.map((r) => r.city))].map((c) => (
+                  <option value={c} key={c}>
+                    {translate(c)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {t("Care", "विभाग")}
+              <select
+                aria-label={t("Care", "विभाग")}
+                value={care}
+                onChange={(e) => {
+                  setCare(e.target.value);
+                  change();
+                }}
+              >
+                <option value="">{t("All types", "सभी विभाग")}</option>
+                {[...new Set(a.catalog.map((r) => r.care))].map((c) => (
+                  <option value={c} key={c}>
+                    {translate(c)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="facilitySearch">
+              <Search size={18} />
+              <input
+                aria-label={t("Hospital or locality", "अस्पताल या इलाका")}
+                type="search"
+                placeholder={t("Hospital or locality", "अस्पताल या इलाका")}
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  change();
+                }}
+              />
+            </label>
+          </div>
+          <label className="hoursToggle">
+            <input
+              type="checkbox"
+              checked={timed}
+              onChange={(e) => {
+                setTimed(e.target.checked);
+                change();
+              }}
+            />
+            {t(
+              "Published OPD registration times only",
+              "केवल प्रकाशित पंजीकरण समय",
+            )}
+          </label>
+          <div className="matchCount">
+            <span role="status">
+              {results.length} / {a.catalog.length} {t("locations", "स्थान")}
+            </span>
+            <button onClick={all}>{t("Clear filters", "फ़िल्टर हटाएँ")}</button>
+          </div>
+          <div className="branchList">
+            {results.map((r) => (
+              <button
+                key={r.id}
+                disabled={disabled}
+                className="branch"
+                onClick={() =>
+                  submit(r.id, {
+                    opd_date: a.date,
+                    opd_time: a.date ? a.arrival : "",
+                  })
+                }
+              >
+                <span>
+                  <strong>{displayName(r)}</strong>
+                  <small>
+                    {translate(r.city)} · {translate(r.care)}
+                  </small>
+                  {r.week && (
+                    <em>
+                      <CalendarClock size={14} />
+                      {t("Plan OPD visit", "ओपीडी का समय जाँचें")}
+                    </em>
+                  )}
+                </span>
+                <ChevronRight size={18} />
+              </button>
+            ))}
+            {!results.length && (
+              <p>
+                {t(
+                  "No matching listing. Try another city or clear filters.",
+                  "यहाँ कोई मिलान नहीं है। दूसरा शहर चुनें या फ़िल्टर हटाएँ।",
+                )}
+              </p>
+            )}
+          </div>
+        </>
+      )}
+      <p className="directoryNote">
+        {t(
+          "Selected listings only. Contact the hospital for appointments.",
+          "चुनिंदा अस्पताल। बुकिंग के लिए अस्पताल से संपर्क करें।",
+        )}
+      </p>
+    </section>
+  );
+}

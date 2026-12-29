@@ -1,3 +1,4 @@
+import { HospitalPanel, type HospitalAnswer, type OpdInput } from "./Hospitals";
 import { callControl, type CallLanguage } from "./call";
 import { hosted, liveDictation, supportsLive } from "./dictation";
 import { FollowPanel, type FollowAnswer } from "./Follow";
@@ -45,7 +46,13 @@ type Turn = {
   misses: number;
   task_id: string;
   version: number;
-  answer?: Answer | ScheduleAnswer | SwapAnswer | AnswerTime | FollowAnswer;
+  answer?:
+    | HospitalAnswer
+    | Answer
+    | ScheduleAnswer
+    | SwapAnswer
+    | AnswerTime
+    | FollowAnswer;
   repeat?: Repeat;
   queue?: string;
 };
@@ -327,6 +334,10 @@ export function Assistant({
   const inputRequest = useRef<AbortController | null>(null),
     voiceRequest = useRef<AbortController | null>(null);
   const lastAttempt = useRef<{ key: string; id: string } | null>(null);
+  const hospitals =
+    draft?.answer?.kind === "hospitals"
+      ? (draft.answer as HospitalAnswer)
+      : undefined;
   const schedule =
     draft?.answer?.kind === "schedule"
       ? (draft.answer as ScheduleAnswer)
@@ -481,7 +492,13 @@ export function Assistant({
       .then((v) => {
         if (alive.current) {
           setDraft(v);
-          if ((start || recovered) && v && shouldSpeak.current) void play(v);
+          if (
+            (start || recovered) &&
+            v &&
+            shouldSpeak.current &&
+            start?.intent !== "hospitals"
+          )
+            void play(v);
         }
       })
       .catch(report)
@@ -695,6 +712,7 @@ export function Assistant({
     resumeId?: string,
     button = false,
     spoken?: CallLanguage,
+    opd?: OpdInput,
   ) {
     if (action === "send" && !words.trim()) return;
     if (checking && !button && (action === "send" || action === "miss"))
@@ -722,13 +740,18 @@ export function Assistant({
       swap?.stage,
       modeChoice,
       firstDictation,
+      opd,
     ]);
     if (lastAttempt.current?.key !== key)
       lastAttempt.current = { key, id: crypto.randomUUID() };
     const requestId = lastAttempt.current.id;
     try {
       const result = await api<Turn | null>("voice/turn", {
-        text: action === "send" || action === "repeat" ? words.trim() : "",
+        text:
+          action === "send" || action === "repeat" || action === "hospital"
+            ? words.trim()
+            : "",
+        ...opd,
         ...(action === "repeat" && repeat
           ? { check_id: repeat.id, attempt: String(repeat.attempts) }
           : {}),
@@ -778,6 +801,7 @@ export function Assistant({
       setCaption(null);
       if (
         result &&
+        action !== "hospital" &&
         shouldSpeak.current &&
         !resumeId &&
         !document.hidden &&
@@ -1108,7 +1132,15 @@ export function Assistant({
           }}
         />
       ) : (
-        <div className="voiceGrid">
+        <div
+          className={
+            "voiceGrid" +
+            (hospitals ? " finderGrid" : "") +
+            (hospitals && !inCall && start?.intent === "hospitals"
+              ? " finderFirst"
+              : "")
+          }
+        >
           <section className={inCall ? "studio onCall" : "studio"}>
             {recovered && draft && (
               <div className="resumeLine">
@@ -1525,7 +1557,24 @@ export function Assistant({
               )}
             </nav>
           </section>
-          {follow ? (
+          {hospitals ? (
+            <HospitalPanel
+              key={draft!.task_id + ":" + draft!.version}
+              answer={hospitals}
+              disabled={!idle || inCall}
+              submit={(key, form) =>
+                void send("hospital", key, undefined, true, undefined, form)
+              }
+              mic={() => {
+                startMic();
+                requestAnimationFrame(() =>
+                  root.current
+                    ?.querySelector(".studio")
+                    ?.scrollIntoView({ block: "start" }),
+                );
+              }}
+            />
+          ) : follow ? (
             <FollowPanel
               a={follow}
               disabled={!idle || inCall}

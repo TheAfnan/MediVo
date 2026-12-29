@@ -52,6 +52,10 @@ def message(state):
 
     if state.get("queue") == "resolved":
         return FOLLOW[index]
+    if state["reply"] == "hospitals":
+        from .hospitals import describe as hospital_description
+
+        return hospital_description(state["answer"], index)
     if state["reply"] == "follow":
         from .follow_text import describe as follow_description
 

@@ -58,3 +58,5 @@ The twelve `follow-*.wav` files are synthetic Piper inputs produced with the exi
 ## Phase 8 trial
 
 The trial folder contains 40 fixed, computer-generated WAVs. E01–E20 are English, H01–H10 Hindi and H11–H20 Hinglish. See the [test script](../../docs/voice-trial.md) and [phonetic renderings](../release_inputs.py). The automatic recognizer is given only the audio. Its first response, including a possible clarification, counts toward the separate synthetic results. Any subsequent typed correction is recorded independently. These fixtures contain no human recordings.
+
+The six opd WAVs feed the Phase 10A browser test, one search and one follow-up per language. They use tests.speech_samples.sample with Lessac for English and Rohan for Hindi and Hinglish. The prompts are “Find an eye hospital in Delhi.” and “I will arrive on Saturday at ten A M.”, “दिल्ली में आँखों का अस्पताल बताइए।” and “शनिवार सुबह दस बजे।”, and “दिल्ली में आई हॉस्पिटल दिखाओ।” and “सैटरडे सुबह दस बजे।” No patient audio is included.

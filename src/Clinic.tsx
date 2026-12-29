@@ -62,6 +62,7 @@ const serviceNames: Record<string, Pair> = {
   dental: ["Dental check-up", "दाँतों की जाँच"],
 };
 const goals: Record<string, Pair> = {
+  hospitals: ["Hospital finder", "अस्पताल खोजें"],
   pickup: ["Pickup pass", "पिकअप पास"],
   follow: ["Visit options", "मुलाकात के विकल्प"],
   check: ["Appointment time", "मुलाकात का समय"],
@@ -77,6 +78,7 @@ const goals: Record<string, Pair> = {
   reminder: ["Reminder", "रिमाइंडर"],
 };
 const toolLabel: Record<string, Pair> = {
+  hospitals: ["Hospital sources", "अस्पताल के स्रोत"],
   reminder: ["Reminder", "रिमाइंडर"],
   pickup: ["Pickup pass", "पिकअप पास"],
   identity: ["Identity", "पहचान"],

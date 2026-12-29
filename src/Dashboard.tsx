@@ -1,3 +1,4 @@
+import { HospitalLaunch } from "./Hospitals";
 import { hosted } from "./dictation";
 import { FollowCenter } from "./Follow";
 import { BellRing, Ticket } from "lucide-react";
@@ -277,10 +278,11 @@ export function Dashboard({
             </div>
           </div>
         </section>
+        <HospitalLaunch open={() => begin({ intent: "hospitals" })} />
         <div className="columns">
           <section className="appointments">
             <div className="apptHead">
-              <h2>{t("Appointments", "अपॉइंटमेंट")}</h2>
+              <h2>{t("Demo appointments", "डेमो अपॉइंटमेंट")}</h2>
               <div className="switch">
                 <button aria-pressed={!past} onClick={() => setPast(false)}>
                   {t("Upcoming", "आगामी")}

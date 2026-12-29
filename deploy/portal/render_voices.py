@@ -248,7 +248,45 @@ def render(entry):
     return compressed.getvalue()
 
 
-def build(lang, workers=2, rebuild=False):
+def opd_entries(lang):
+    """Only fixed hospital replies and published facts, without patient details."""
+    from datetime import date, timedelta
+
+    from server import hospitals, voice_bank
+
+    def prompts():
+        for i in [0] if lang == "en" else [1, 2]:
+            for stage in ("browse", "missing", "clarify", "invalid", "readonly"):
+                yield hospitals.describe({"stage": stage}, i)
+            for ids in (
+                ["malviya", "vaishali"],
+                ["malviya", "vaishali", "manipal"],
+                ["gnec", "maids", "aiims"],
+                ["chennai", "coimbatore", "madurai"],
+            ):
+                yield hospitals.describe({"stage": "choose", "ids": ids}, i)
+            for key in hospitals.FACILITIES:
+                a = {"ids": [key], "date": "", "plan": hospitals.plan(key, "", "")}
+                for stage in ("detail", "address", "phone"):
+                    yield hospitals.describe(dict(a, stage=stage), i)
+                if key not in hospitals.REGISTRATION:
+                    continue
+                a["stage"] = "detail"
+                yield hospitals.describe(dict(a, pending=True), i)
+                for n in range(7):
+                    day = (date(2024, 1, 1) + timedelta(days=n)).isoformat()
+                    for time in ("", "07:00", "09:00", "13:00"):
+                        a.update(date=day, plan=hospitals.plan(key, day, time))
+                        yield hospitals.describe(a, i)
+
+    original = voice_bank.archive(lang)
+    for prompt in prompts():
+        for phrase, _ in narration.pieces(prompt, lang == "en"):
+            if voice_bank.key(lang, phrase) not in original.NameToInfo:
+                yield phrase
+
+
+def build(lang, workers=2, rebuild=False, opd=False):
     import zipfile
     from concurrent.futures import ProcessPoolExecutor
 
@@ -256,8 +294,11 @@ def build(lang, workers=2, rebuild=False):
 
     folder = voice_bank.LIBRARY
     folder.mkdir(exist_ok=True)
-    target = folder / (lang + ".zip")
-    clips = {voice_bank.key(lang, t): t for t in sorted(set(entries(lang)))}
+    target = folder / (("opd-" if opd else "") + lang + ".zip")
+    clips = {
+        voice_bank.key(lang, t): t
+        for t in sorted(set(opd_entries(lang) if opd else entries(lang)))
+    }
     data = {}
     if target.exists() and not rebuild:
         with zipfile.ZipFile(target) as old:
@@ -289,6 +330,9 @@ if __name__ == "__main__":
         help="Regenerate all clips after a model or tuning change.",
     )
     parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument(
+        "--opd", action="store_true", help="Build the separate OPD supplements"
+    )
     args = parser.parse_args()
     for lang in ("en", "hi"):
-        build(lang, args.workers, args.rebuild)
+        build(lang, args.workers, args.rebuild, args.opd)

@@ -46,6 +46,7 @@ export type ScheduleAnswer = {
 };
 export type Start = {
   intent:
+    | "hospitals"
     | "book"
     | "reschedule"
     | "cancel"
