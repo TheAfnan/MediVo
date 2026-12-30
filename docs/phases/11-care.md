@@ -1,6 +1,6 @@
 # Phase 11 · Find care and plan a visit
 
-The patient website opens on **Find care**. Lucknow is the initial city, based on the current prototype brief. Change it in the heading to search other listed cities. This is a directory selection. The app does not request GPS access, rank clinical quality or promise live availability.
+The patient website opens on **Find care**. Lucknow is the initial city, based on the current prototype brief. Change it in the heading to search other listed cities. City selection is independent of GPS. [Near me](near-me.md) can request a one-time location fix to rank nearby hospitals by distance. The app does not rank clinical quality or promise live availability.
 
 ## Patient flow
 

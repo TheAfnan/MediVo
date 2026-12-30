@@ -18,6 +18,7 @@ const b = await chromium.launch({
     "--use-file-for-fake-audio-capture=" + fixture + "%noloop",
   ],
 });
+const nearby = process.env.TEST_PART === "nearby";
 const care = process.env.TEST_PART === "care";
 const lucknow = care || process.env.TEST_PART === "lucknow";
 const booking = process.env.TEST_PART === "portal";
@@ -31,16 +32,53 @@ const matches = {
 let failures = 0;
 for (const lang of ["en", "hi", "mix"]) {
   const p = await b.newPage({
-    permissions: ["microphone"],
+    permissions: nearby ? ["microphone", "geolocation"] : ["microphone"],
+    ...(nearby
+      ? {
+          geolocation: {
+            latitude: 26.86631,
+            longitude: 80.91741,
+            accuracy: 16,
+          },
+        }
+      : {}),
     ignoreHTTPSErrors: new URL(base).hostname === "127.0.0.1",
     locale: "en-IN",
     viewport: { width: 390, height: 844 },
   });
   try {
+    let clipsProvided = 0;
     const turns = [];
     const tools = [];
     const external = [];
     const ids = [];
+    if (nearby) {
+      await p.route("https://routing.openstreetmap.de/**", (r) => {
+        external.push([turns.length, clipsProvided]);
+        return r.fulfill({
+          json: {
+            code: "Ok",
+            routes: [
+              {
+                duration: 130,
+                distance: 498,
+                geometry: {
+                  coordinates: [
+                    [80.91741, 26.86631],
+                    [80.91594, 26.86703],
+                  ],
+                },
+              },
+            ],
+          },
+        });
+      });
+      // Fix only the map provider responses. Chrome recognises the synthetic WAVs.
+      await p.route("https://overpass-api.de/**", (r) =>
+        r.fulfill({ json: { elements: [] } }),
+      );
+      await p.route("https://tile.openstreetmap.org/**", (r) => r.abort());
+    }
     if (booking) {
       // Inspect the actual top-level navigation and stop before reaching ORS.
       await p.route("https://ors.gov.in/**", async (route) => {
@@ -70,6 +108,7 @@ for (const lang of ["en", "hi", "mix"]) {
       if (cities && body.answer?.date) visitDay = body.answer.date;
       if (booking || lucknow) ids.push(body.answer?.ids);
       if (care) tools.push(body.answer?.tool);
+      if (nearby) tools.push([body.answer?.pick, body.answer?.route]);
       turns.push([
         r.request().postDataJSON().text,
         opd ? body.answer?.plan?.status : body.answer?.stage,
@@ -85,28 +124,32 @@ for (const lang of ["en", "hi", "mix"]) {
     await p.exposeFunction("provideClip", () => {
       const stage = turns.at(-1)?.[1];
       const clarify = care && tools.at(-1) === "save_check";
-      const complete = clarify
-        ? false
-        : opd || booking || lucknow
-          ? turns.length >= 2
-          : stage === "scheduled";
-      const file = clarify
-        ? "follow-" + lang + "-yes"
-        : lucknow
-          ? "lucknow-" +
-            lang +
-            (turns.length ? (care ? "-save" : "-pick") : "-exam")
-          : booking
-            ? "portal-" + lang + (turns.length ? "-open" : "-book")
-            : cities && !turns.length
-              ? "city-" + lang
-              : opd
-                ? "opd-" + lang + (turns.length ? "-arrive" : "-find")
-                : !turns.length
-                  ? "follow-" + lang + "-reminder"
-                  : stage === "pick"
-                    ? "call-second-" + (lang === "en" ? "en" : "hi")
-                    : "follow-" + lang + "-yes";
+      const complete = nearby
+        ? clipsProvided >= 3
+        : clarify
+          ? false
+          : opd || booking || lucknow
+            ? turns.length >= 2
+            : stage === "scheduled";
+      const file = nearby
+        ? "near-" + lang + Math.min(2, clipsProvided++)
+        : clarify
+          ? "follow-" + lang + "-yes"
+          : lucknow
+            ? "lucknow-" +
+              lang +
+              (turns.length ? (care ? "-save" : "-pick") : "-exam")
+            : booking
+              ? "portal-" + lang + (turns.length ? "-open" : "-book")
+              : cities && !turns.length
+                ? "city-" + lang
+                : opd
+                  ? "opd-" + lang + (turns.length ? "-arrive" : "-find")
+                  : !turns.length
+                    ? "follow-" + lang + "-reminder"
+                    : stage === "pick"
+                      ? "call-second-" + (lang === "en" ? "en" : "hi")
+                      : "follow-" + lang + "-yes";
       const clip = fs.readFileSync("tests/fixtures/" + file + ".wav");
       const data = Buffer.concat([
         clip.subarray(0, 44),
@@ -188,10 +231,32 @@ for (const lang of ["en", "hi", "mix"]) {
         window.inputs.length >= 5 ||
         document.querySelector(".studio .error"),
       null,
-      { timeout: opd || lucknow ? 110000 : 55000 },
+      { timeout: nearby || opd || lucknow ? 110000 : 55000 },
     );
     assert.equal(await p.locator(".studio .error").count(), 0);
-    if (lucknow) {
+    if (nearby) {
+      assert.deepEqual(
+        turns.map((t) => t.slice(1)),
+        [
+          ["near_me", lang],
+          ["near_me", lang],
+        ],
+      );
+      assert.deepEqual(external, [[2, 3]]);
+      assert.match(
+        await p.locator(".geoVoice .geoMeasure strong").innerText(),
+        /498 m/,
+      );
+      assert.deepEqual(tools, [
+        [0, false],
+        [0, true],
+      ]);
+      assert.equal(
+        await p.locator(".geoVoice .geoRow").first().getAttribute("data-id"),
+        "lko-kgmu",
+      );
+      assert.match(await p.locator(".voiceReply").innerText(), /16[0-9]/);
+    } else if (lucknow) {
       assert.deepEqual(
         turns.map((x) => x.slice(1)),
         [
@@ -260,13 +325,15 @@ for (const lang of ["en", "hi", "mix"]) {
     console.log(
       "PASS",
       lang,
-      care
-        ? "one tap, voice search, second hospital saved and mic released"
-        : lucknow
-          ? "one tap, real recognition, eye tests in Lucknow, spoken choice and mic released"
-          : opd
-            ? "One tap, real recognition, hospital found, arrival checked, tracks released"
-            : "one tap, real recognition, spoken replies, reminder scheduled, tracks released",
+      nearby
+        ? "one tap, nearby search, directions and mic released"
+        : care
+          ? "one tap, voice search, second hospital saved and mic released"
+          : lucknow
+            ? "one tap, real recognition, eye tests in Lucknow, spoken choice and mic released"
+            : opd
+              ? "One tap, real recognition, hospital found, arrival checked, tracks released"
+              : "one tap, real recognition, spoken replies, reminder scheduled, tracks released",
     );
   } catch (e) {
     failures++;

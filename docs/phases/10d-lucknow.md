@@ -8,7 +8,7 @@ Choose **Talk to Medivo** or **Find a hospital → Lucknow**. To see the entire 
 - “Where can I check my eyesight in Lucknow?”
 - “Mujhe Lucknow mein eye test karwana hai, kaunsa hospital best hai?”
 
-Medivo reads three options at a time. Ask for “aur options”, “सरकारी”, “Gomti Nagar” or “second option ka number”. The first three matches on screen follow the spoken order. For “near me”, give an area. Medivo has no GPS distance or comparative outcome data. Check an uploaded voice note's transcript before sending it.
+Medivo reads three options at a time. Ask for “aur options”, “सरकारी”, “Gomti Nagar” or “second option ka number”. The first three matches on screen follow the spoken order. [Near me](near-me.md) now uses the browser location with permission. Search an area manually if permission is off. Medivo has no comparative outcome data. Check an uploaded voice note's transcript before sending it.
 
 ## What the listings cover
 

@@ -60,6 +60,9 @@ export type HospitalAnswer = {
   area?: string;
   sector?: string;
   nearby?: boolean;
+  pick?: number;
+  follow?: boolean;
+  route?: boolean;
   portal?: BookingRoute | null;
   catalog: Facility[];
   chain?: string;

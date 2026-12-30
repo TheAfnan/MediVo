@@ -305,8 +305,8 @@ export function Privacy() {
           </p>
           <p>
             {t(
-              "Saved hospital IDs, visit plans and checklists are kept in this browser. Anyone who opens this profile can view them. Remove them on shared devices. Directions open Google Maps with the hospital address.",
-              "सहेजे गए अस्पताल और योजनाएँ इस ब्राउज़र में रहते हैं। साझा डिवाइस पर इन्हें हटा दें। दिशा चुनने पर अस्पताल का पता गूगल मैप्स में खुलेगा।",
+              "Saved hospital IDs, visit plans and checklists are kept in this browser. Anyone who opens this profile can view them. Remove them on shared devices. Near me uses your browser’s location for five minutes. Map tiles and nearby searches share the visible area with OpenStreetMap services. Show driving route sends both endpoints to OSM routing. Directions and map searches open Google Maps with the hospital destination.",
+              "सहेजे गए अस्पताल और योजनाएँ इस ब्राउज़र में रहते हैं। साझा डिवाइस पर इन्हें हटा दें। मेरे आसपास के लिए लोकेशन पाँच मिनट तक इस्तेमाल होती है। OpenStreetMap को नक्शे का इलाका मिलता है। कार का रास्ता चुनने पर शुरू और अंत की लोकेशन OSM को मिलती हैं। दिशा या नक्शे पर खोजने के लिए अस्पताल का पता गूगल मैप्स में खुलता है।",
             )}
           </p>
           <p>

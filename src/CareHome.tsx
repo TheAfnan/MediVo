@@ -11,6 +11,7 @@ import {
   Eye,
   HeartPulse,
   Hospital,
+  LocateFixed,
   MapPin,
   Phone,
   Search,
@@ -24,17 +25,11 @@ import {
   BadgeCheck,
   Bone,
 } from "lucide-react";
-import {
-  Comparison,
-  DeviceNote,
-  Directions,
-  Save,
-  useCare,
-  VisitPlan,
-} from "./CareKit";
+import { Comparison, DeviceNote, Save, useCare, VisitPlan } from "./CareKit";
 import { Busy, Modal, useLocale } from "./shared";
 import { local, type Facility } from "./Hospitals";
 import "./care.css";
+import { NearPanel, Directions } from "./MapCare";
 
 export type Section = "find" | "saved" | "plans" | "demo";
 export function CareNav({
@@ -137,7 +132,7 @@ export function CareHome({
   talk: () => void;
 }) {
   const { t, lang, date } = useLocale(),
-    { loading, failed, catalog, online, saved, plans, retry } = useCare();
+    { loading, failed, catalog, online, saved, plans, retry, geo } = useCare();
   const [city, setCity] = useState("Lucknow"),
     [q, search] = useState(""),
     [kind, choose] = useState("");
@@ -149,6 +144,7 @@ export function CareHome({
     [limit, display] = useState(8),
     [compare, select] = useState<string[]>([]),
     [dialog, view] = useState(false);
+  const [near, enableNear] = useState(false);
   const list = useRef<HTMLDivElement>(null);
   const hi = lang === "hi",
     translate = (x: string) => (hi ? local[x] || x : x);
@@ -219,6 +215,10 @@ export function CareHome({
   function clear() {
     reset();
     if (tab !== "find") go("find");
+  }
+  function startNear() {
+    enableNear(true);
+    void geo.locate();
   }
   const controls = (
     <div className="careFilters">
@@ -315,57 +315,98 @@ export function CareHome({
           <section className="careHero">
             <div className="heroCopy">
               <h1>
-                {t("Find care in", "अस्पताल खोजें")}{" "}
-                <span className="careCity">
-                  {city ? translate(city) : t("India", "भारत")}
-                  <ChevronDown size={24} />
-                  <select
-                    value={city}
-                    aria-label={t("Choose city", "शहर चुनें")}
-                    onChange={(e) => {
-                      reset();
-                      setCity(e.target.value);
-                    }}
-                  >
-                    <option value="">{t("All cities", "सभी शहर")}</option>
-                    {(cities.length ? cities : [city]).map((s) => (
-                      <option key={s} value={s}>
-                        {translate(s)}
-                      </option>
-                    ))}
-                  </select>
-                </span>
+                {near ? (
+                  t("Find care nearby", "आसपास अस्पताल खोजें")
+                ) : (
+                  <>
+                    {" "}
+                    {t("Find care in", "अस्पताल खोजें")}{" "}
+                    <span className="careCity">
+                      {city ? translate(city) : t("India", "भारत")}
+                      <ChevronDown size={24} />
+                      <select
+                        value={city}
+                        aria-label={t("Choose city", "शहर चुनें")}
+                        onChange={(e) => {
+                          reset();
+                          setCity(e.target.value);
+                        }}
+                      >
+                        <option value="">{t("All cities", "सभी शहर")}</option>
+                        {(cities.length ? cities : [city]).map((s) => (
+                          <option key={s} value={s}>
+                            {translate(s)}
+                          </option>
+                        ))}
+                      </select>
+                    </span>
+                  </>
+                )}
               </h1>
-              <form
-                className="careSearch"
-                role="search"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  list.current?.scrollIntoView({ block: "start" });
-                  list.current?.focus({ preventScroll: true });
+              <button
+                className="nearLaunch"
+                aria-pressed={near}
+                type="button"
+                onClick={() => {
+                  if (near) {
+                    geo.clear();
+                    enableNear(false);
+                  } else startNear();
                 }}
               >
-                <Search size={21} />
-                <input
-                  type="search"
-                  aria-label={t(
-                    "Search hospitals and services",
-                    "अस्पताल या सेवा खोजें",
+                <LocateFixed size={18} />
+                {near
+                  ? t("Search by city", "शहर से खोजें")
+                  : t("Near me", "मेरे आसपास")}
+              </button>
+              {near ? (
+                <p className="nearExplain">
+                  {t(
+                    "OpenStreetMap uses your map area. Your location isn’t saved.",
+                    "OpenStreetMap को आपका इलाका मिलता है। लोकेशन सहेजी नहीं जाती।",
                   )}
-                  placeholder={t(
-                    "Hospital, area or care",
-                    "अस्पताल, विभाग या इलाका",
-                  )}
-                  value={q}
-                  onChange={(e) => {
-                    search(e.target.value);
-                    display(8);
+                </p>
+              ) : (
+                <form
+                  className="careSearch"
+                  role="search"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (
+                      /^(near ?me|nearby|hospitals? near me|nearest hospitals?|मेरे आसपास|मेरे पास|mere aas ?paas)$/i.test(
+                        q.trim(),
+                      )
+                    ) {
+                      search("");
+                      startNear();
+                      return;
+                    }
+                    list.current?.scrollIntoView({ block: "start" });
+                    list.current?.focus({ preventScroll: true });
                   }}
-                />
-                <button aria-label={t("Show results", "नतीजे देखें")}>
-                  <ArrowRight size={21} />
-                </button>
-              </form>
+                >
+                  <Search size={21} />
+                  <input
+                    type="search"
+                    aria-label={t(
+                      "Search hospitals and services",
+                      "अस्पताल या सेवा खोजें",
+                    )}
+                    placeholder={t(
+                      "Hospital, area or care",
+                      "अस्पताल, विभाग या इलाका",
+                    )}
+                    value={q}
+                    onChange={(e) => {
+                      search(e.target.value);
+                      display(8);
+                    }}
+                  />
+                  <button aria-label={t("Show results", "नतीजे देखें")}>
+                    <ArrowRight size={21} />
+                  </button>
+                </form>
+              )}
               <div className="careVoice">
                 <button className="voiceLaunch" onClick={talk}>
                   <AudioLines size={22} />
@@ -377,32 +418,34 @@ export function CareHome({
               </div>
             </div>
           </section>
-          <div
-            className="careKinds"
-            aria-label={t("Browse by speciality", "विभाग चुनें")}
-          >
-            {kinds
-              .filter(([c]) => loading || options.includes(c))
-              .map(([c, Icon]) => (
-                <button
-                  key={c}
-                  aria-pressed={c === kind}
-                  onClick={() => {
-                    choose(kind === c ? "" : c);
-                    examOnly(false);
-                    display(8);
-                  }}
-                >
-                  <Icon size={19} />
-                  {translate(c)}
-                </button>
-              ))}
-            <button className="facilityLaunch" onClick={() => show()}>
-              <Hospital size={18} />
-              {t("All hospitals", "सभी अस्पताल")}
-              <ChevronRight size={15} />
-            </button>
-          </div>
+          {!near && (
+            <div
+              className="careKinds"
+              aria-label={t("Browse by speciality", "विभाग चुनें")}
+            >
+              {kinds
+                .filter(([c]) => loading || options.includes(c))
+                .map(([c, Icon]) => (
+                  <button
+                    key={c}
+                    aria-pressed={c === kind}
+                    onClick={() => {
+                      choose(kind === c ? "" : c);
+                      examOnly(false);
+                      display(8);
+                    }}
+                  >
+                    <Icon size={19} />
+                    {translate(c)}
+                  </button>
+                ))}
+              <button className="facilityLaunch" onClick={() => show()}>
+                <Hospital size={18} />
+                {t("All hospitals", "सभी अस्पताल")}
+                <ChevronRight size={15} />
+              </button>
+            </div>
+          )}
         </>
       ) : (
         <div className="collectionTitle">
@@ -421,7 +464,18 @@ export function CareHome({
         </div>
       )}
       <div className="careResults" ref={list} tabIndex={-1}>
-        {loading ? (
+        {tab === "find" && near ? (
+          <NearPanel
+            close={() => enableNear(false)}
+            show={show}
+            initial={{
+              care: kind || (/eye|आँख|आंख/i.test(q) ? "Eye care" : ""),
+              guide: exam || /eye test|नेत्र जाँच/i.test(q) ? "exam" : "",
+              sector:
+                sector === "gov" ? "public" : sector === "pvt" ? "private" : "",
+            }}
+          />
+        ) : loading ? (
           <Busy />
         ) : failed ? (
           <div className="noCare" role="alert">

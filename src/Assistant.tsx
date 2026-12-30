@@ -1,3 +1,10 @@
+import { nearAudio } from "./nearAudio";
+import {
+  NearPanel,
+  nearbySpeech,
+  shareForRoute,
+  type VoiceDrive,
+} from "./MapCare";
 import { useCare } from "./CareKit";
 import {
   HospitalPanel,
@@ -276,7 +283,7 @@ export function Assistant({
 }) {
   const { t, lang } = useLocale(),
     message = useError();
-  const { save: saveHospital } = useCare();
+  const { save: saveHospital, geo } = useCare();
   const [phase, setPhase] = useState<Status>("loading");
   const [panel, setPanel] = useState<"talk" | "tasks" | "trace">("talk");
   const [live, setLive] = useState(
@@ -340,6 +347,7 @@ export function Assistant({
     alive = useRef(true);
   const inputRequest = useRef<AbortController | null>(null),
     voiceRequest = useRef<AbortController | null>(null);
+  const voiceDrive = useRef<VoiceDrive | null>(null);
   const lastAttempt = useRef<{ key: string; id: string } | null>(null);
   const hospitals =
     draft?.answer?.kind === "hospitals"
@@ -644,7 +652,7 @@ export function Assistant({
     entry,
     panel,
   ]);
-  async function play(v: Turn) {
+  async function play(v: Turn, locationState = geo.state) {
     stop();
     const n = track.current;
     const ctrl = new AbortController();
@@ -653,6 +661,42 @@ export function Assistant({
     const timeout = setTimeout(() => ctrl.abort(), 45000);
     try {
       await desk.unlock();
+      if (
+        v.answer?.kind === "hospitals" &&
+        (v.answer as HospitalAnswer).stage === "near_me"
+      ) {
+        const voice = localVoice(v.lang);
+        if (voice && n === track.current) {
+          const ok = await desk.readText(
+            voice,
+            nearbySpeech(locationState, v.answer as HospitalAnswer, v.lang),
+          );
+          if (n !== track.current) return;
+          if (ok) {
+            setPlaying(false);
+            return;
+          }
+        }
+        try {
+          const clips = await nearAudio(
+            await desk.unlock(),
+            locationState,
+            v.answer as HospitalAnswer,
+            v.lang,
+            ctrl.signal,
+          );
+          if (n !== track.current || ctrl.signal.aborted) return;
+          await desk.play(
+            clips,
+            () => setPlaying(false),
+            () => n === track.current,
+          );
+          return;
+        } catch {
+          if (n !== track.current || ctrl.signal.aborted) return;
+          // Use the standard server prompt if MP3 decoding is unavailable.
+        }
+      }
       const request = (local = false) =>
         soundRequest(
           "speak",
@@ -732,6 +776,32 @@ export function Assistant({
     setPhase("sending");
     const n = ++serial.current;
     if (listen) desk.unlock().catch(() => {});
+    // This explicit map control stays in the browser. A restored turn,
+    // a partial transcript or a standard request for directions cannot route.
+    if (
+      action === "send" &&
+      !button &&
+      !resumeId &&
+      !document.hidden &&
+      (!spoken || call.current) &&
+      hospitals?.stage === "near_me" &&
+      geo.state.status === "ready" &&
+      voiceDrive.current &&
+      shareForRoute(words)
+    ) {
+      setLast(words.trim());
+      setEntry("");
+      setCaption(null);
+      root.current
+        ?.querySelector(".geoVoice .geoDetail")
+        ?.scrollIntoView({ block: "start" });
+      try {
+        await voiceDrive.current();
+      } finally {
+        if (n === serial.current) setPhase("idle");
+      }
+      return;
+    }
     const firstDictation = !!spoken && !draft && action === "send";
     const modeChoice = spoken
       ? spoken
@@ -781,6 +851,32 @@ export function Assistant({
       root.current?.scrollTo(0, 0);
       lastAttempt.current = null;
       setDraft(result);
+      let locationState = geo.state;
+      if (
+        action === "send" &&
+        !resumeId &&
+        !document.hidden &&
+        (!spoken || call.current) &&
+        result?.answer?.kind === "hospitals" &&
+        (result.answer as HospitalAnswer).stage === "near_me"
+      ) {
+        const a = result.answer as HospitalAnswer;
+        if (
+          !a.follow &&
+          (locationState.status !== "ready" ||
+            Date.now() - locationState.data.at > 60000)
+        ) {
+          locationState = await geo.locate();
+          if (n !== serial.current) return;
+        }
+        if (!document.hidden && window.innerWidth <= 760) {
+          requestAnimationFrame(() =>
+            root.current
+              ?.querySelector(".geoVoice")
+              ?.scrollIntoView({ block: "start" }),
+          );
+        }
+      }
       // Replaying or restoring a task must not re-save a removed bookmark.
       if (
         action === "send" &&
@@ -854,7 +950,7 @@ export function Assistant({
         !document.hidden &&
         (!spoken || call.current)
       )
-        void play(result);
+        void play(result, locationState);
     } catch (e) {
       if (n === serial.current) {
         leaveCall();
@@ -968,7 +1064,10 @@ export function Assistant({
       disconnect();
       return;
     }
-    if (control === "again" || (unsure && (decision || checking))) {
+    if (
+      control === "again" ||
+      (unsure && (decision || checking || shareForRoute(words)))
+    ) {
       setPhase("idle");
       setUnclear(unsure && control !== "again");
       if (draft) void play(draft);
@@ -1289,7 +1388,9 @@ export function Assistant({
                     </button>
                   </div>
                   <p lang={draft.lang === "en" ? "en" : "hi"}>
-                    {draft.message}
+                    {hospitals?.stage === "near_me"
+                      ? nearbySpeech(geo.state, hospitals, draft.lang)
+                      : draft.message}
                   </p>
                 </>
               ) : (
@@ -1604,7 +1705,22 @@ export function Assistant({
               )}
             </nav>
           </section>
-          {hospitals ? (
+          {hospitals?.stage === "near_me" ? (
+            <NearPanel
+              key={draft!.task_id + ":" + draft!.version}
+              voiceDrive={voiceDrive}
+              voice={hospitals}
+              initial={hospitals}
+              leave={cancel}
+              show={(id) => {
+                cancel();
+                void send("hospital", id, undefined, true, undefined, {
+                  opd_date: "",
+                  opd_time: "",
+                });
+              }}
+            />
+          ) : hospitals ? (
             <HospitalPanel
               key={draft!.task_id + ":" + draft!.version}
               answer={hospitals}

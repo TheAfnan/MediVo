@@ -117,9 +117,14 @@ export class AudioDesk {
       this.playing = null;
     }
   }
-  async play(data: ArrayBuffer, done: () => void, valid: () => boolean) {
+  async play(
+    data: ArrayBuffer | AudioBuffer,
+    done: () => void,
+    valid: () => boolean,
+  ) {
     const context = await this.unlock();
-    const sound = await context.decodeAudioData(data);
+    const sound =
+      data instanceof AudioBuffer ? data : await context.decodeAudioData(data);
     if (!valid()) return;
     this.stopSound();
     const playback = context.createBufferSource();

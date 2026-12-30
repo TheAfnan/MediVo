@@ -4,7 +4,7 @@ import re
 from datetime import date, datetime, timedelta
 
 from . import booking_portals as portals
-from . import care_tools, intake, lucknow, lucknow_voice, time_check
+from . import care_tools, intake, lucknow, lucknow_voice, nearby, time_check
 from .db import IST
 from .hospital_data import (
     CLOSURES,
@@ -182,9 +182,20 @@ def run(prior, old, body):
         if re.search(lucknow.EYE_WORD, s) and lucknow.EYE not in cares:
             cares.append(lucknow.EYE)
         cares.extend(matches(lucknow.EXTRA_CARE, s))
+    geo = (
+        nearby.request(
+            s,
+            context,
+            [*cares, *matches(lucknow.EXTRA_CARE, s)],
+            names or chains or lucknow.locality(s) or lucknow.brands(s),
+        )
+        if body.action == "send"
+        else None
+    )
     request = bool(portals.REQUEST.search(s) or portals.PORTAL.search(s))
     explicit = bool(
         local
+        or geo
         or portals.PORTAL.search(s)
         or (
             request
@@ -235,6 +246,15 @@ def run(prior, old, body):
 
     def finish(stage):
         a["stage"] = stage
+        if (
+            stage in ("detail", "address")
+            and len(a["ids"]) == 1
+            and not form
+            and not begin
+            and nearby.ROUTE.search(s)
+            and not nearby.SKIP.search(s)
+        ):
+            a["tool"] = "map"
         if len(a["ids"]) == 1:
             key = a["ids"][0]
             a["plan"] = plan(key, a["date"], a["arrival"])
@@ -280,6 +300,15 @@ def run(prior, old, body):
         a.update(date=day.isoformat() if day else "", arrival=body.opd_time)
         return finish("detail")
 
+    if geo:
+        a.update(geo)
+        if cities:
+            a["city"] = cities[0]
+        if body.mode == "auto" and re.search(
+            r"\b(?:mere|mujhe|dikhao|batao|paas|raasta|rasta|karo|aaspaas)\b", s
+        ):
+            lang = "mix"
+        return finish("near_me")
     if previous and (follow := care_tools.followup(s, old)):
         tool, selected = follow
         a.update(
@@ -491,6 +520,8 @@ def describe(a, i):
         return clock(w[0]) + say(" to ", " से ", " से ") + clock(w[1])
 
     stage = a["stage"]
+    if stage == "near_me":
+        return care_tools.PROMPTS["near_option" if a.get("follow") else "near_me"][i]
     if a.get("tool"):
         return care_tools.describe(a, i, portals.ROUTES)
     if stage in ("portal", "onsite"):

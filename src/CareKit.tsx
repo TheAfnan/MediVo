@@ -12,12 +12,14 @@ import {
   Check,
   Copy,
   Download,
-  Navigation2,
   Pencil,
   Trash2,
   X,
   ArrowUpRight,
 } from "lucide-react";
+import { Directions } from "./MapCare";
+import { external } from "./geo";
+import { usePosition } from "./position";
 import { api, useLocale } from "./shared";
 import { hosted } from "./dictation";
 import type { Facility } from "./Hospitals";
@@ -27,6 +29,7 @@ type List = { saved: string[]; plans: Plan[] };
 type Directory = { catalog: Facility[]; online: string[] };
 type Care = List &
   Directory & {
+    geo: ReturnType<typeof usePosition>;
     loading: boolean;
     failed: boolean;
     temporary: boolean;
@@ -79,6 +82,7 @@ export function CareProvider({
   children: ReactNode;
   profile: string;
 }) {
+  const geo = usePosition();
   const key = "mv-care-v1-" + profile;
   const [list, setList] = useState(() => read(key));
   const current = useRef(list);
@@ -140,6 +144,7 @@ export function CareProvider({
       value={{
         ...list,
         ...data,
+        geo,
         save,
         update,
         temporary,
@@ -153,29 +158,6 @@ export function CareProvider({
   );
 }
 
-export function mapLink(f: Facility) {
-  if (!f.address || f.area?.[0] === f.city) return;
-  return (
-    "https://www.google.com/maps/dir/?api=1&destination=" +
-    encodeURIComponent(f.name + ", " + f.address + ", India")
-  );
-}
-export function Directions({ f, leave }: { f: Facility; leave?: () => void }) {
-  const { t } = useLocale();
-  const url = mapLink(f);
-  return url ? (
-    <a
-      href={url}
-      className="careLink"
-      rel="noreferrer noopener"
-      target="_blank"
-      onClick={leave}
-    >
-      <Navigation2 size={16} />
-      {t("Directions", "दिशा")}
-    </a>
-  ) : null;
-}
 export function Save({
   f,
   compact = false,
@@ -530,7 +512,7 @@ export function Tools({
     lang === "hi" ? f.hindi : f.name,
     f.address,
     f.phone,
-    mapLink(f),
+    external(f),
     Object.values(f.sources)[0],
   ]
     .filter(Boolean)
@@ -547,7 +529,7 @@ export function Tools({
     <>
       <div className="careActions detailActions">
         <Save f={f} />
-        <Directions f={f} leave={leave} />
+        <Directions f={f} leave={leave} initial={tool === "map"} />
         <button className="careLink" type="button" onClick={copyText}>
           {copy === "ok" ? <Check size={16} /> : <Copy size={16} />}
           {copy === "ok"

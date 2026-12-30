@@ -100,6 +100,14 @@ def make_app(db: Store, port=3000, *, rehearsal=False, public_demo=False):
             and response.status_code == 200
             else "'none'"
         )
+        patient_page = r.url.path in ("/", "/index.html", "/meera") and not api
+        geo = "(self)" if patient_page else "()"
+        tiles = " https://tile.openstreetmap.org" if patient_page else ""
+        services = (
+            " https://overpass-api.de https://routing.openstreetmap.de"
+            if patient_page
+            else ""
+        )
         response.headers.update(
             {
                 "Cache-Control": "no-store"
@@ -107,8 +115,8 @@ def make_app(db: Store, port=3000, *, rehearsal=False, public_demo=False):
                 else "private, max-age=3600",
                 "Referrer-Policy": "no-referrer",
                 "X-Content-Type-Options": "nosniff",
-                "Permissions-Policy": "camera=(), microphone=(self), geolocation=()",
-                "Content-Security-Policy": f"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; frame-ancestors {parents}; base-uri 'none'; form-action 'self'",
+                "Permissions-Policy": f"camera=(), microphone=(self), geolocation={geo}",
+                "Content-Security-Policy": f"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:{tiles}; connect-src 'self'{services}; font-src 'self' data:; frame-ancestors {parents}; base-uri 'none'; form-action 'self'",
             }
         )
         if public_demo:

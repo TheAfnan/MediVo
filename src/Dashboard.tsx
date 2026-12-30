@@ -204,7 +204,7 @@ export function Dashboard({
     </ol>
   );
   return (
-    <CareProvider profile={patient.code}>
+    <CareProvider key={patient.code} profile={patient.code}>
       <div className="portal carePortal">
         <header className="portalHeader">
           <div className="wrap spread">

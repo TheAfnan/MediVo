@@ -5,6 +5,16 @@ import re
 from .hospital_data import FACILITIES
 
 PROMPTS = {
+    "near_me": (
+        "Allow location to find nearby hospitals on the map. You can ask for directions to the first result.",
+        "पास के अस्पताल देखने के लिए लोकेशन की अनुमति दें। आप कह सकते हैं, पहले अस्पताल का रास्ता दिखाओ।",
+        "पास के हॉस्पिटल्स देखने के लिए लोकेशन अलाउ करें। फिर बोलें, पहले हॉस्पिटल के डायरेक्शन्स दिखाओ।",
+    ),
+    "near_option": (
+        "Check the hospital on the map. Tap Directions to open the route.",
+        "नक्शे पर अस्पताल जाँचें। रास्ते के लिए दिशा का बटन दबाएँ।",
+        "मैप पर हॉस्पिटल चेक करें। रूट के लिए डायरेक्शन्स पर टैप करें।",
+    ),
     "save_check": (
         "Save this hospital on this device? Say yes or no.",
         "क्या इस अस्पताल को इस डिवाइस पर सहेजें? हाँ या नहीं बोलिए।",
