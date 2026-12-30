@@ -85,28 +85,23 @@
   font-size: 14px;
 }
 .careHero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
   border-radius: 22px;
   margin: 26px 0 20px;
   background: #ddf5f1;
   box-shadow: inset 0 0 0 1px #0846390a;
 }
-.careHero:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: url("/care.webp") right 30% / 77% auto no-repeat;
-  mask-image: linear-gradient(to right, transparent 25%, black 47%);
-}
 .heroCopy {
-  width: min(55%, 620px);
-  padding: 40px 0 40px clamp(24px, 3.4vw, 50px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px 16px;
+  padding: 30px clamp(24px, 3vw, 40px);
+}
+.heroCopy h1 {
+  grid-column: 1 / -1;
 }
 .careHome h1 {
-  font: 590 clamp(32px, 3.45vw, 49px)/1.18 var(--serif);
+  font: 590 clamp(32px, 3.2vw, 43px)/1.18 var(--serif);
   letter-spacing: -0.047em;
   color: #092d4b;
 }
@@ -134,7 +129,6 @@
   font: 16px sans-serif;
 }
 .careSearch {
-  max-width: 520px;
   border-radius: 15px;
   background: white;
   border: 1px solid #c1d9d6;
@@ -143,7 +137,6 @@
   box-shadow: 0 6px 16px #1b63520c;
   gap: 12px;
   color: #52697c;
-  margin: 23px 0 18px;
 }
 .careSearch:focus-within {
   outline: 2px solid #137e75;
@@ -182,7 +175,7 @@
 }
 .careVoice .voiceLaunch {
   margin: 0;
-  height: 46px;
+  height: 58px;
   border-radius: 12px;
   background: #093b71;
   box-shadow: none;
@@ -669,12 +662,6 @@ dialog:has(.modalBody .careComparison) {
     font-size: 14px;
     gap: 5px;
   }
-  .heroCopy {
-    padding-block: 30px;
-  }
-  .careHero:before {
-    background-size: 80% auto;
-  }
   .careKinds button {
     padding: 0 11px;
     font-size: 13px;
@@ -711,14 +698,9 @@ dialog:has(.modalBody .careComparison) {
     height: 46px;
     justify-content: space-between;
   }
-  .careHero:before {
-    background-size: auto 108%;
-    background-position: 92% 35%;
-    mask-image: linear-gradient(to right, transparent 42%, black 62%);
-  }
   .heroCopy {
-    width: 59%;
-    padding-left: 24px;
+    padding: 24px;
+    gap: 16px 12px;
   }
   .careVoice .voiceLaunch {
     font-size: 14px;
@@ -786,30 +768,19 @@ dialog:has(.modalBody .careComparison) {
     margin: 16px 0;
     border-radius: 17px;
   }
-  .careHero:before {
-    background-size: auto 183px;
-    background-position: right top;
-    mask-image:
-      linear-gradient(to bottom, black 45%, transparent 73%),
-      linear-gradient(to right, transparent 32%, black 68%);
-    mask-composite: intersect;
-  }
   .heroCopy {
-    width: 100%;
-    padding: 24px 18px 18px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 20px 18px;
   }
   .careHome h1 {
     font-size: 32px;
-    width: 61%;
     line-height: 1.15;
   }
   .careCity {
     font-size: 30px;
-    display: flex;
-    width: fit-content;
   }
   .careSearch {
-    margin: 26px 0 13px;
     height: 50px;
     padding: 4px 5px 4px 12px;
     border-radius: 12px;
@@ -934,15 +905,11 @@ dialog:has(.modalBody .careComparison) {
   .carePortal .portalHeader .brand {
     font-size: 24px;
   }
-  .careHero:before {
-    background-size: auto 162px;
-    background-position: 84% top;
-  }
   .careHome h1 {
     font-size: 28px;
   }
   .careCity {
-    font-size: 27px;
+    font-size: inherit;
   }
   .careLinks .viewCare {
     margin-left: 0;
@@ -984,10 +951,6 @@ dialog:has(.modalBody .careComparison) {
     font-size: 13px;
     padding: 0 10px;
   }
-  .careHero:before {
-    background-position: 82% top;
-    background-size: auto 145px;
-  }
   .careHeading h2 {
     font-size: 16px;
   }
@@ -1012,18 +975,4 @@ dialog:has(.modalBody .careComparison) {
 .carePortal .releaseBrand {
   flex-direction: row;
   align-items: center;
-}
-@media (max-width: 670px) {
-  .careHero::before {
-    mask-image:
-      linear-gradient(to bottom, black 105px, transparent 159px),
-      linear-gradient(to right, transparent 30%, black 66%);
-  }
-}
-@media (max-width: 374px) {
-  .careHero::before {
-    mask-image:
-      linear-gradient(to bottom, black 88px, transparent 144px),
-      linear-gradient(to right, transparent 28%, black 70%);
-  }
 }
