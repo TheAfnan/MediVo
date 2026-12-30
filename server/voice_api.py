@@ -152,7 +152,11 @@ def install(
                 return fail(401, "signed_out")
         return {
             "catalog": hospitals.project({"ids": []})["catalog"],
-            "online": list(hospitals.portals.ROUTES),
+            "online": [
+                k
+                for k, route in hospitals.portals.ROUTES.items()
+                if route["kind"] not in ("enquiry", "call")
+            ],
         }
 
     @app.get("/api/voice/exchange")

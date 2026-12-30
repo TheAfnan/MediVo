@@ -4,7 +4,7 @@ import re
 from datetime import date, datetime, timedelta
 
 from . import booking_portals as portals
-from . import care_tools, intake, lucknow, lucknow_voice, nearby, time_check
+from . import care_tools, intake, lucknow, lucknow_voice, nearby, regional, time_check
 from .db import IST
 from .hospital_data import (
     CLOSURES,
@@ -12,8 +12,8 @@ from .hospital_data import (
     EXTRA_SHIFT,
     FACILITIES,
     GOA_TOKENS,
-    REGISTRATION,
     SUMMER,
+    WEEKLY,
 )
 from .scheduling import select_index
 
@@ -72,10 +72,10 @@ def minutes(t):
 
 
 def windows(key, day):
-    """Public counter intervals on one local calendar day, in start order."""
+    """Published intervals on one local calendar day, in start order."""
     if (day.month, day.day) in CLOSURES.get(key, ()):
         return []
-    first = REGISTRATION[key][day.weekday()]
+    first = WEEKLY[key][day.weekday()]
     if not first:
         return []
     if key in SUMMER and (5, 15) <= (day.month, day.day) <= (7, 14):
@@ -89,9 +89,11 @@ def windows(key, day):
 
 def plan(key, day, arrival):
     """Check one arrival. Never infer weekdays, holidays, tickets or availability."""
+    if FACILITIES.get(key, {}).get("untilLast"):
+        return {"status": "until_last", "start": FACILITIES[key]["untilLast"]}
     if key in COUNTER_ONLY:
         return {"status": "confirm_day", "window": COUNTER_ONLY[key]}
-    if key not in REGISTRATION:
+    if key not in WEEKLY:
         return {"status": "unknown"}
     if not day:
         return {"status": "weekly"}
@@ -147,7 +149,7 @@ def project(answer):
             dict(
                 row,
                 id=k,
-                week=REGISTRATION.get(k),
+                week=WEEKLY.get(k),
                 summer=SUMMER.get(k),
                 extra=EXTRA_SHIFT.get(k),
                 counter=COUNTER_ONLY.get(k),
@@ -178,6 +180,23 @@ def run(prior, old, body):
     ]
     context = old if previous else {}
     local = lucknow.active(s, cities, context, cares)
+    if not local:
+        area_matches = regional.names(s)
+        brands = matches(regional.BRANDS, s)
+        if brands:
+            chains.extend(brands)
+            # A chain qualifier resolves the overlapping Vaishali Nagar branches.
+            if "Dr Agarwals" in brands and "vaishali" in names:
+                names.remove("vaishali")
+                area_matches.append("jai-gandhi")
+        if area_matches:
+            names = list(dict.fromkeys(names + area_matches))
+        if cities or names or (previous and old.get("city")):
+            if not names and re.search(lucknow.EYE_WORD, s) and "Eye care" not in cares:
+                cares.append("Eye care")
+            if not names:
+                cares.extend(matches(lucknow.EXTRA_CARE, s))
+
     if local:
         if re.search(lucknow.EYE_WORD, s) and lucknow.EYE not in cares:
             cares.append(lucknow.EYE)
@@ -309,6 +328,16 @@ def run(prior, old, body):
         ):
             lang = "mix"
         return finish("near_me")
+    if (
+        previous
+        and old.get("stage") == "choose"
+        and len(old.get("ids", [])) > 3
+        and re.fullmatch(lucknow.MORE, s)
+    ):
+        a.update(old)
+        # Keep every result available on screen. The first three are spoken.
+        a["ids"] = old["ids"][3:] + old["ids"][:3]
+        return finish("choose")
     if previous and (follow := care_tools.followup(s, old)):
         tool, selected = follow
         a.update(
@@ -388,11 +417,24 @@ def run(prior, old, body):
     ):
         a["care"] = cares[0] if cares else ""
         return finish("browse")
-    if previous and old.get("chain") and not old.get("ids") and not (names or chains):
+    if (
+        previous
+        and old.get("chain")
+        and (not old.get("ids") or old.get("stage") == "choose")
+        and cities
+        and not (names or chains)
+    ):
         chains = [old["chain"]]
     if chains:
         a["chain"] = chains[0]
     choice = select_index(s) if previous else None
+    if previous and old.get("stage") == "choose" and choice is None:
+        selection = re.sub(
+            r"\s+(?:hospital|aspataal|अस्पताल|हॉस्पिटल)(?:\s+(?:please|dikhao|दिखाओ|बताओ))?$",
+            "",
+            s,
+        )
+        choice = select_index(selection)
     prev_ids = old.get("ids", []) if previous else []
     focused = previous and not any((cities, names, chains, cares))
     if (
@@ -400,6 +442,8 @@ def run(prior, old, body):
         and len(prev_ids) == 1
         and not re.search(r"option|विकल्प|ऑप्शन", s)
     ):
+        choice = None
+    if names or cities or chains:
         choice = None
     if choice is not None:
         if choice >= len(prev_ids):
@@ -427,10 +471,20 @@ def run(prior, old, body):
             k
             for k, r in FACILITIES.items()
             if (not city or r["city"] == city)
-            and (not care or r["care"] == care)
+            and (not care or r["care"] == care or care in r.get("services", ()))
             and (not names or k in names)
             and (not chains or r["name"].startswith(chains[0]))
         ]
+        if (
+            city
+            and care == "Eye care"
+            and not names
+            and re.search(r"test|check|refraction|exam|chashm|जाँच|जांच|टेस्ट|चेक|चश्म", s)
+        ):
+            confirmed = [k for k in ids if FACILITIES[k].get("exam")]
+            if confirmed:
+                ids = confirmed
+                a["guide"] = "exam"
     if not ids:
         return finish("missing")
     if len({FACILITIES[k]["city"] for k in ids}) == 1:
@@ -443,7 +497,7 @@ def run(prior, old, body):
         for field in ("date", "arrival", "pending"):
             if field in old:
                 a[field] = old[field]
-    if len(ids) <= 3:
+    if len(ids) <= 3 or a.get("city") or len({FACILITIES[k]["city"] for k in ids}) == 1:
         a["ids"] = ids
     s = re.sub(r"\b(?:shanivaar|sanivar|saturday)\b|सैटरडे|सैटरडै|सेटरडे", "saturday", s)
     for word, weekday in zip(
@@ -475,7 +529,7 @@ def run(prior, old, body):
         if day:
             a["date"] = day
         # Parse explicit arrival times with the same spoken clock as visit verification.
-        clock = re.sub(r"(?:sector|सेक्टर) (?:32|thirty two|बत्तीस)", "", s)
+        clock = re.sub(r"(?:sector|सेक्टर) (?:32|22a?|thirty two|बत्तीस|बाईस ए)", "", s)
         clock = re.sub(r"\bi am\b", "i", clock)
         clock = re.sub(r"\b(?:and|do)\b(?! baje)", " ", clock)
         parsed = time_check.parse(clock, today, a.get("pending"))
@@ -513,7 +567,10 @@ def describe(a, i):
     def clock(t):
         h, m = map(int, t.split(":"))
         if i:
-            return f"{'सुबह' if h < 12 else 'दोपहर'} {h % 12 or 12}:{m:02} बजे"
+            part = (
+                "सुबह" if h < 12 else "दोपहर" if h < 16 else "शाम" if h < 20 else "रात"
+            )
+            return f"{part} {h % 12 or 12}:{m:02} बजे"
         return f"{h % 12 or 12}:{m:02} {'AM' if h < 12 else 'PM'}"
 
     def duration(w):
@@ -578,6 +635,10 @@ def describe(a, i):
             "एक सही तारीख़ और सुबह या शाम के साथ पहुँचने का समय बताइए।",
             "एक सही डेट और अराइवल टाइम, ए एम या पी एम के साथ बताइए।",
         )
+    if stage == "choose" and any(k in regional.BRANCHES for k in a["ids"]):
+        options = a["ids"][:3]
+        prompt = regional.MORE if len(a["ids"]) > 3 else regional.FIRST
+        return "\n".join([*(label(k) for k in options), prompt[i]])
     if stage == "choose":
         return ", ".join(label(k) for k in a["ids"]) + say(
             ". Which one?", "। कौन सा अस्पताल?", "। कौन सा हॉस्पिटल?"
@@ -602,6 +663,8 @@ def describe(a, i):
     if stage == "address":
         return name + row["location" if i else "address"] + "."
     p = a["plan"]
+    if k in regional.BRANCHES:
+        return regional.hours_reply(a, i, clock, duration, WEEK, WEEKLY)
     if p["status"] == "confirm_day":
         return (
             name
@@ -624,7 +687,7 @@ def describe(a, i):
     if k in ("bilaspur", "mangalagiri", "deoghar"):
         name += say("General OPD. ", "सामान्य ओपीडी। ", "जनरल ओपीडी। ")
     if not a["date"]:
-        week = REGISTRATION[k]
+        week = WEEKLY[k]
         same = week[5] == week[0] and k not in EXTRA_SHIFT
         days = (
             say("Monday to Saturday, ", "सोमवार से शनिवार, ", "मंडे से सैटरडे, ")

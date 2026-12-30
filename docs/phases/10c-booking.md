@@ -5,7 +5,7 @@ Select **Find a hospital** and choose a branch. The action above registration ho
 | Language | Ask | Then say |
 | --- | --- | --- |
 | Hindi | ऋषिकेश में एम्स का अपॉइंटमेंट बुक करो | पोर्टल खोलो |
-| English | Book an appointment in Chandigarh | Open the portal |
+| English | Book an appointment at GMCH Chandigarh | Open the portal |
 | Hinglish | Delhi AIIMS ka appointment book karo | Portal open karo |
 
 If there are multiple matches, pick a city or branch first. “No”, “मत खोलो” or “portal mat kholo” leaves the site closed. If speech recognition fails, tap the displayed link.

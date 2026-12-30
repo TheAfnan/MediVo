@@ -3,6 +3,7 @@ Times below are OPD registration windows in IST, never opening hours or stock.
 The order of weekdays is Monday to Sunday. None = no published window.
 """
 
+from . import regional
 from .lucknow_data import FACILITIES as LUCKNOW
 
 # Default daily windows. Further shifts and dated overrides are kept
@@ -400,3 +401,16 @@ FACILITIES = {
 }
 
 FACILITIES.update(LUCKNOW)
+
+# REGISTRATION remains the source of registration times only. The planner
+# also handles consultation and clinic windows with explicit labels.
+FACILITIES.update(regional.catalogue())
+WEEKLY = dict(REGISTRATION)
+for _key, _record in regional.BRANCHES.items():
+    if "weekdays" in _record:
+        WEEKLY[_key] = [_record["weekdays"]] * 5 + [
+            _record["saturday"],
+            _record["sunday"],
+        ]
+    if "undated" in _record:
+        COUNTER_ONLY[_key] = tuple(_record["undated"])

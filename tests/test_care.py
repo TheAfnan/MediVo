@@ -38,8 +38,12 @@ def test_care_workflow(site, lang, compare, save, plan, directions):
     p = patient(site)
     visits = check(p)
     data = p.get("/api/hospitals").json()
-    assert len(data["catalog"]) == 120
-    assert set(data["online"]) == set(hospitals.portals.ROUTES)
+    assert len(data["catalog"]) == 156
+    assert set(data["online"]) == {
+        key
+        for key, r in hospitals.portals.ROUTES.items()
+        if r["kind"] not in ("enquiry", "call")
+    }
     t = turn(p, "Lucknow eye test", mode=lang)
     first = t["answer"]["ids"][:2]
     assert p.get("/api/hospitals").is_success

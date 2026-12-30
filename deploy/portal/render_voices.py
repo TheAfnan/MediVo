@@ -274,6 +274,8 @@ def opd_entries(lang):
                 ["chennai", "coimbatore", "madurai"],
             ):
                 yield hospitals.describe({"stage": "choose", "ids": ids}, i)
+            yield hospitals.regional.MORE[i]
+            yield hospitals.regional.FIRST[i]
             for prompt in hospitals.care_tools.PROMPTS.values():
                 yield prompt[i]
             for row in hospitals.FACILITIES.values():
@@ -286,7 +288,7 @@ def opd_entries(lang):
                 a = {"ids": [key], "date": "", "plan": hospitals.plan(key, "", "")}
                 for stage in ("detail", "address", "phone", "portal"):
                     yield hospitals.describe(dict(a, stage=stage), i)
-                if key not in hospitals.REGISTRATION:
+                if key not in hospitals.WEEKLY:
                     continue
                 a["stage"] = "detail"
                 yield hospitals.describe(dict(a, pending=True), i)
@@ -297,7 +299,7 @@ def opd_entries(lang):
                     dates.append(date(2024, 1, 26))
                 for d in dates:
                     day = d.isoformat()
-                    times = ["", "06:00", "09:00", "18:00"]
+                    times = ["", "06:00", "09:00", "11:00", "18:00", "22:00"]
                     if key in hospitals.EXTRA_SHIFT:
                         times.extend(["12:10", "13:00", "15:00", "16:10"])
                     for time in times:

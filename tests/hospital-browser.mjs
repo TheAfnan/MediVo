@@ -55,7 +55,7 @@ try {
       exact: true,
     });
     const branch = p.locator(".branch");
-    assert.equal(await branch.count(), 120);
+    assert.equal(await branch.count(), 156);
     assert.equal(
       await p
         .locator(".directoryFilters select")
@@ -114,7 +114,7 @@ try {
     await finder
       .getByRole("combobox", { name: "Care", exact: true })
       .selectOption("Eye care");
-    assert.equal(await branch.count(), 2);
+    assert.equal(await branch.count(), 4);
     await finder.getByLabel("Hospital or locality").fill("Malviya");
     assert.equal(await branch.count(), 1);
     await branch.first().click();
@@ -126,7 +126,7 @@ try {
     );
     assert.match(
       await p.locator(".bookingOption").innerText(),
-      /Wait for the centre/,
+      /Wait for confirmation/,
     );
     assert.equal(await p.locator(".opdForm").count(), 0);
     assert.equal(
@@ -135,7 +135,7 @@ try {
     );
     await back.click();
     await p.locator(".hoursToggle input").check();
-    assert.equal(await branch.count(), 11);
+    assert.equal(await branch.count(), 46);
     await branch.filter({ hasText: "SSKM" }).click();
     await p.locator(".unpublished").waitFor();
     assert.match(await p.locator(".opdWeek").innerText(), /9:00 am.*2:00 pm/);

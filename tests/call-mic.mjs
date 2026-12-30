@@ -21,9 +21,19 @@ const b = await chromium.launch({
 const nearby = process.env.TEST_PART === "nearby";
 const care = process.env.TEST_PART === "care";
 const lucknow = care || process.env.TEST_PART === "lucknow";
-const booking = process.env.TEST_PART === "portal";
+const branchBooking = process.env.TEST_PART === "branch-book";
+const booking = branchBooking || process.env.TEST_PART === "portal";
+const scenarios = branchBooking
+  ? JSON.parse(
+      fs.readFileSync(
+        new URL("../server/regional_branches.json", import.meta.url),
+        "utf8",
+      ),
+    )
+  : [];
 const cities = process.env.TEST_PART === "cities";
-const opd = cities || process.env.TEST_PART === "opd";
+const regional = process.env.TEST_PART === "regional";
+const opd = regional || cities || process.env.TEST_PART === "opd";
 const matches = {
   en: [/GMCH Sector 32, Chandigarh/, /60 min before/],
   hi: [/AIIMS Rishikesh/, /90 min before/],
@@ -39,10 +49,19 @@ const nearbyPins = nearby
       ),
     )
   : {};
-const branches = { en: "deoghar", hi: "tezpur", mix: "lko-netra-eye" };
+const branches =
+  process.env.REGIONAL === "1"
+    ? { en: "bila-vyas", hi: "tez-dorika", mix: "mad-tpk" }
+    : { en: "deoghar", hi: "tezpur", mix: "lko-netra-eye" };
 let failures = 0;
 for (const lang of ["en", "hi", "mix"]) {
   const branch = branches[lang];
+  const provider = scenarios.find(
+    (r) =>
+      r.id === { en: "che-anna", hi: "tez-baptist", mix: "goa-redkar" }[lang],
+  );
+  const destination =
+    provider?.url || "https://ors.gov.in/orsportal/selectAppointment";
   const [lat, lon] = nearbyPins[branch] ?? [];
   const from = lat - 0.00148;
   const p = await b.newPage({
@@ -98,18 +117,23 @@ for (const lang of ["en", "hi", "mix"]) {
       await p.route("https://tile.openstreetmap.org/**", (r) => r.abort());
     }
     if (booking) {
-      // Inspect the actual top-level navigation and stop before reaching ORS.
-      await p.route("https://ors.gov.in/**", async (route) => {
-        const r = route.request();
-        external.push({
-          url: r.url(),
-          method: r.method(),
-          navigation: r.isNavigationRequest(),
-          referrer: (await r.allHeaders()).referer,
-          body: r.postData(),
-        });
-        await route.fulfill({ status: 204 });
-      });
+      // Inspect the actual top-level navigation and stop before reaching the provider.
+      await p.route(
+        (url) =>
+          url.protocol === "https:" && url.origin !== new URL(base).origin,
+        async (route) => {
+          const r = route.request();
+          if (!r.isNavigationRequest()) return route.continue();
+          external.push({
+            url: r.url(),
+            method: r.method(),
+            navigation: r.isNavigationRequest(),
+            referrer: (await r.allHeaders()).referer,
+            body: r.postData(),
+          });
+          await route.fulfill({ status: 204 });
+        },
+      );
     }
     let visitDay;
     let uploads = 0;
@@ -124,12 +148,14 @@ for (const lang of ["en", "hi", "mix"]) {
       if (!r.url().endsWith("/voice/turn")) return;
       const body = await r.json();
       if (cities && body.answer?.date) visitDay = body.answer.date;
-      if (booking || lucknow) ids.push(body.answer?.ids);
+      if (booking || lucknow || opd) ids.push(body.answer?.ids);
       if (care) tools.push(body.answer?.tool);
       if (nearby) tools.push([body.answer?.pick, body.answer?.route]);
       turns.push([
         r.request().postDataJSON().text,
-        opd ? body.answer?.plan?.status : body.answer?.stage,
+        opd
+          ? (body.answer?.plan?.status ?? body.answer?.stage)
+          : body.answer?.stage,
         body.lang,
       ]);
       console.log(lang, turns.at(-1));
@@ -142,32 +168,51 @@ for (const lang of ["en", "hi", "mix"]) {
     await p.exposeFunction("provideClip", () => {
       const stage = turns.at(-1)?.[1];
       const clarify = care && tools.at(-1) === "save_check";
+      // A recognizer can return “VS Hospital” for Vyas. Do not silently
+      // infer a destination. Respond to Medivo’s spoken list as a patient would.
+      const pickBranch =
+        (opd || booking) && stage === "choose" && turns.length === 1;
+      const extraTurn = turns[0]?.[1] === "choose" ? 1 : 0;
       const complete = nearby
         ? clipsProvided >= 3
         : clarify
           ? false
           : opd || booking || lucknow
-            ? turns.length >= 2
+            ? turns.length >= 2 + extraTurn
             : stage === "scheduled";
-      const file = nearby
-        ? "near-" + lang + Math.min(2, clipsProvided++)
-        : clarify
-          ? "follow-" + lang + "-yes"
-          : lucknow
-            ? "lucknow-" +
-              lang +
-              (turns.length ? (care ? "-save" : "-pick") : "-exam")
-            : booking
-              ? "portal-" + lang + (turns.length ? "-open" : "-book")
-              : cities && !turns.length
-                ? "city-" + lang
-                : opd
-                  ? "opd-" + lang + (turns.length ? "-arrive" : "-find")
-                  : !turns.length
-                    ? "follow-" + lang + "-reminder"
-                    : stage === "pick"
-                      ? "call-second-" + (lang === "en" ? "en" : "hi")
-                      : "follow-" + lang + "-yes";
+      const option = provider
+        ? ids[0]?.indexOf(provider.id)
+        : regional && lang === "en"
+          ? 1
+          : 0;
+      const file = pickBranch
+        ? "call-" +
+          ["first", "second", "third"][option] +
+          "-" +
+          (lang === "en" ? "en" : "hi")
+        : branchBooking && !turns.length
+          ? "branch-book-" + lang
+          : nearby
+            ? "near-" + lang + Math.min(2, clipsProvided++)
+            : clarify
+              ? "follow-" + lang + "-yes"
+              : lucknow
+                ? "lucknow-" +
+                  lang +
+                  (turns.length ? (care ? "-save" : "-pick") : "-exam")
+                : booking
+                  ? "portal-" + lang + (turns.length ? "-open" : "-book")
+                  : regional && !turns.length
+                    ? "regional-" + lang
+                    : cities && !turns.length
+                      ? "city-" + lang
+                      : opd
+                        ? "opd-" + lang + (turns.length ? "-arrive" : "-find")
+                        : !turns.length
+                          ? "follow-" + lang + "-reminder"
+                          : stage === "pick"
+                            ? "call-second-" + (lang === "en" ? "en" : "hi")
+                            : "follow-" + lang + "-yes";
       const clip = fs.readFileSync("tests/fixtures/" + file + ".wav");
       const data = Buffer.concat([
         clip.subarray(0, 44),
@@ -205,10 +250,19 @@ for (const lang of ["en", "hi", "mix"]) {
         (!external.length || turns.length < 2) &&
         Date.now() < until &&
         !(await p.locator(".studio .error").count()) &&
-        !(turns.length >= 2 && turns.at(-1)[1] !== "handoff")
+        !(
+          turns.length >= (turns[0]?.[1] === "choose" ? 3 : 2) &&
+          turns.at(-1)[1] !== "handoff"
+        )
       )
         await p.waitForTimeout(200);
-      const key = { en: "chandigarh", hi: "rishikesh", mix: "aiims" }[lang];
+      const key =
+        provider?.id ||
+        { en: "chandigarh", hi: "rishikesh", mix: "aiims" }[lang];
+      if (turns[0]?.[1] === "choose") {
+        assert.ok(ids.shift().slice(0, 3).includes(key));
+        assert.equal(turns.shift()[2], lang);
+      }
       assert.deepEqual(
         turns.map((t) => t.slice(1)),
         [
@@ -229,7 +283,7 @@ for (const lang of ["en", "hi", "mix"]) {
       );
       assert.deepEqual(external, [
         {
-          url: "https://ors.gov.in/orsportal/selectAppointment",
+          url: new URL(destination).href,
           method: "GET",
           navigation: true,
           referrer: undefined,
@@ -239,7 +293,7 @@ for (const lang of ["en", "hi", "mix"]) {
       console.log(
         "PASS",
         lang,
-        "one tap, two spoken turns, mic off before official portal, no referrer or data",
+        "one tap, mic off before official portal, no referrer or data",
       );
       continue;
     }
@@ -303,6 +357,13 @@ for (const lang of ["en", "hi", "mix"]) {
     } else if (opd) {
       if (cities)
         assert.ok(visitDay && new Date(visitDay + "T00:00Z").getUTCDay() === 6);
+      if (turns[0]?.[1] === "choose") {
+        assert.equal(turns.shift()[2], lang);
+        const options = ids.shift();
+        if (regional && lang === "en")
+          assert.deepEqual(options, ["bilaspur", "bila-vyas"]);
+        else assert.equal(options[0], ids[0][0]);
+      }
       const summer =
         cities &&
         lang === "en" &&
@@ -315,18 +376,31 @@ for (const lang of ["en", "hi", "mix"]) {
           [summer ? "late" : "within", lang],
         ],
       );
-      assert.match(
-        await p.locator(".hospitalPanel h3").innerText(),
-        cities ? matches[lang][0] : /Guru Nanak/,
-      );
-      assert.match(
-        await p.locator(".arrivalReport").innerText(),
-        summer
-          ? /At closing time/
-          : cities
-            ? matches[lang][1]
-            : /60 min before/,
-      );
+      if (regional) {
+        const expected = {
+          en: "bila-vyas",
+          hi: "tez-baptist",
+          mix: "mang-partha",
+        }[lang];
+        assert.deepEqual(ids, [[expected], [expected]]);
+        assert.match(
+          await p.locator(".arrivalReport").innerText(),
+          /min before/,
+        );
+      } else {
+        assert.match(
+          await p.locator(".hospitalPanel h3").innerText(),
+          cities ? matches[lang][0] : /Guru Nanak/,
+        );
+        assert.match(
+          await p.locator(".arrivalReport").innerText(),
+          summer
+            ? /At closing time/
+            : cities
+              ? matches[lang][1]
+              : /60 min before/,
+        );
+      }
     } else
       assert.deepEqual(
         turns.map((x) => x.slice(1)),

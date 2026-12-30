@@ -1,0 +1,1135 @@
+[
+  {
+    "id": "bila-vyas",
+    "city": "Bilaspur (HP)",
+    "name": "Vyas Hospital",
+    "hindi": "व्यास अस्पताल",
+    "area": [
+      "Chandpur",
+      "चाँदपुर"
+    ],
+    "care": "Women's health",
+    "address": "Kothi Chowk, Talwar, Chandpur, Bilaspur, Himachal Pradesh 174004",
+    "phone": "8278775120",
+    "scope": "opd",
+    "source": "https://vyashospital.in/",
+    "route": "enquiry",
+    "url": "https://vyashospital.in/contactus/",
+    "services": [
+      "Paediatrics"
+    ],
+    "weekdays": [
+      "09:30",
+      "18:00"
+    ],
+    "saturday": [
+      "09:30",
+      "18:00"
+    ],
+    "sunday": null,
+    "aliases": [
+      "vyas",
+      "व्यास"
+    ]
+  },
+  {
+    "id": "rish-nirmal",
+    "city": "Rishikesh",
+    "name": "Nirmal Ashram Hospital",
+    "hindi": "निर्मल आश्रम अस्पताल",
+    "area": [
+      "Mayakund",
+      "मायाकुंड"
+    ],
+    "care": "Multispeciality",
+    "address": "Mayakund, Rishikesh, Uttarakhand 249201",
+    "phone": "01352430942",
+    "scope": "opd",
+    "source": "https://nirmalhospitals.com/",
+    "route": "enquiry",
+    "url": "https://nirmalhospitals.com/contact/",
+    "services": [
+      "Dental care",
+      "ENT",
+      "Paediatrics"
+    ],
+    "undated": [
+      "09:30",
+      "17:00"
+    ],
+    "aliases": [
+      "nirmal ashram",
+      "निर्मल आश्रम"
+    ]
+  },
+  {
+    "id": "mang-nri",
+    "city": "Mangalagiri",
+    "name": "NRI General Hospital",
+    "hindi": "एन आर आई जनरल हॉस्पिटल",
+    "area": [
+      "Chinakakani",
+      "चिनकाकानी"
+    ],
+    "care": "Multispeciality",
+    "address": "NRI Hospital Road, Chinakakani, Mangalagiri, Andhra Pradesh",
+    "phone": "08645230101",
+    "scope": "opd",
+    "source": "https://www.nrias.ac.in/includes/images/pdf/CitizenCharter.pdf",
+    "route": "enquiry",
+    "url": "https://www.nrias.ac.in/contact-us",
+    "extra": "https://www.nrias.ac.in/generalhospital",
+    "services": [
+      "Eye care",
+      "Dental care",
+      "ENT"
+    ],
+    "until_last_patient": "08:30",
+    "aliases": [
+      "nri general",
+      "nri hospital",
+      "nri",
+      "n r i",
+      "एन आर आई",
+      "एनआरआई"
+    ]
+  },
+  {
+    "id": "mang-partha",
+    "city": "Mangalagiri",
+    "name": "Partha Dental Clinic",
+    "hindi": "पार्थ डेंटल क्लिनिक",
+    "area": [
+      "GB Road",
+      "जी बी रोड"
+    ],
+    "care": "Dental care",
+    "address": "GB Road, opposite Municipal Office, Mangalagiri, Andhra Pradesh 522503",
+    "phone": "8019550000",
+    "scope": "clinic",
+    "source": "https://parthadental.com/dental-skin-hair-clinic-mangalagiri/",
+    "route": "request",
+    "url": "https://parthadental.com/make-an-appointment/",
+    "weekdays": [
+      "09:00",
+      "21:00"
+    ],
+    "saturday": [
+      "09:00",
+      "21:00"
+    ],
+    "sunday": null,
+    "aliases": [
+      "partha",
+      "पार्थ",
+      "पर्थ डेंटल",
+      "पारथा डेंटल"
+    ]
+  },
+  {
+    "id": "tez-baptist",
+    "city": "Tezpur",
+    "name": "Baptist Christian Hospital",
+    "hindi": "बैपटिस्ट क्रिश्चियन अस्पताल",
+    "area": [
+      "Mission Chariali",
+      "मिशन चारिआली"
+    ],
+    "care": "Multispeciality",
+    "address": "Mission Chariali, Tezpur, Sonitpur, Assam 784001",
+    "phone": "03712255152",
+    "scope": "registration",
+    "source": "https://www.bchtezpur.org/",
+    "route": "enquiry",
+    "url": "https://www.bchtezpur.org/contact",
+    "weekdays": [
+      "08:00",
+      "14:00"
+    ],
+    "saturday": [
+      "08:00",
+      "11:00"
+    ],
+    "sunday": null,
+    "aliases": [
+      "baptist",
+      "बैपटिस्ट",
+      "बाप्टिस्ट",
+      "बापटिस्ट",
+      "बैपटिस्ट क्रिश्चियन"
+    ]
+  },
+  {
+    "id": "tez-dorika",
+    "city": "Tezpur",
+    "name": "Dorika Hospital",
+    "hindi": "डोरिका अस्पताल",
+    "area": [
+      "Mazgaon",
+      "माजगांव"
+    ],
+    "care": "Multispeciality",
+    "address": "NH 715, Mazgaon, Tezpur, Assam 784154",
+    "phone": "",
+    "scope": "opd",
+    "source": "https://dorikahospital.com/",
+    "route": "request",
+    "url": "https://dorikahospital.com/book-appointment/",
+    "weekdays": [
+      "09:00",
+      "19:00"
+    ],
+    "saturday": [
+      "09:00",
+      "19:00"
+    ],
+    "sunday": null,
+    "aliases": [
+      "dorika",
+      "डोरिका",
+      "दोरिका"
+    ]
+  },
+  {
+    "id": "tez-times",
+    "city": "Tezpur",
+    "name": "TIMeS Hospital",
+    "hindi": "टाइम्स हॉस्पिटल",
+    "area": [
+      "Deurigaon",
+      "देउरीगांव"
+    ],
+    "care": "Multispeciality",
+    "address": "Deurigaon, Mission Chariali, Tezpur, Assam 784001",
+    "phone": "6003499364",
+    "scope": "opd",
+    "source": "https://timeshospital.in/",
+    "route": "enquiry",
+    "url": "https://timeshospital.in/contact-us-2/",
+    "weekdays": [
+      "10:00",
+      "19:00"
+    ],
+    "saturday": [
+      "10:00",
+      "19:00"
+    ],
+    "sunday": null,
+    "aliases": [
+      "times hospital",
+      "टाइम्स हॉस्पिटल"
+    ]
+  },
+  {
+    "id": "shil-bansara",
+    "city": "Shillong",
+    "name": "Bansara Eye Care Centre",
+    "hindi": "बंसारा आई केयर सेंटर",
+    "area": [
+      "Laitumkhrah",
+      "लैतुमखरा"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "Lady Veronica Path, Laitumkhrah, Shillong, Meghalaya",
+    "phone": "7630009041",
+    "scope": "opd",
+    "source": "https://bansaraeyecare.com/out-patient/",
+    "route": "request",
+    "url": "https://bansaraeyecare.com/contact-us/",
+    "undated": [
+      "07:00",
+      "17:30"
+    ],
+    "aliases": [
+      "bansara",
+      "बंसारा",
+      "बनसारा"
+    ]
+  },
+  {
+    "id": "deog-vinayak",
+    "city": "Deoghar",
+    "name": "Vinayak Hospital",
+    "hindi": "विनायक अस्पताल",
+    "area": [
+      "Castairs Town",
+      "कास्टेयर्स टाउन"
+    ],
+    "care": "Women's health",
+    "address": "St Francis School Road, Caistairs Town, Deoghar, Jharkhand 814112",
+    "phone": "9523679654",
+    "scope": "clinic",
+    "source": "https://www.vinayakhospitaldeoghar.com/",
+    "route": "enquiry",
+    "url": "https://www.vinayakhospitaldeoghar.com/contact",
+    "services": [
+      "Paediatrics"
+    ],
+    "weekdays": [
+      "10:00",
+      "18:00"
+    ],
+    "saturday": [
+      "10:00",
+      "18:00"
+    ],
+    "sunday": null,
+    "aliases": [
+      "vinayak",
+      "विनायक"
+    ]
+  },
+  {
+    "id": "deog-child",
+    "city": "Deoghar",
+    "name": "Deoghar Child and Eye Care Hospital",
+    "hindi": "देवघर चाइल्ड एंड आई केयर हॉस्पिटल",
+    "area": [
+      "Asharam Keshan Road",
+      "आशाराम केशान रोड"
+    ],
+    "care": "Paediatrics",
+    "address": "Asharam Keshan Road, opposite Kali Mandir, Deoghar, Jharkhand 814112",
+    "phone": "7739914200",
+    "scope": "clinic",
+    "source": "https://www.Childandeyehospitaldeoghar.com/",
+    "route": "request",
+    "url": "https://www.Childandeyehospitaldeoghar.com/",
+    "services": [
+      "Eye care"
+    ],
+    "weekdays": [
+      "08:30",
+      "19:45"
+    ],
+    "saturday": [
+      "08:30",
+      "19:45"
+    ],
+    "sunday": [
+      "08:30",
+      "13:00"
+    ],
+    "aliases": [
+      "child and eye",
+      "चाइल्ड एंड आई",
+      "बच्चों का अस्पताल"
+    ]
+  },
+  {
+    "id": "goa-redkar",
+    "city": "Dhargal (Goa)",
+    "name": "Redkar Hospital and Research Center",
+    "hindi": "रेडकर हॉस्पिटल एंड रिसर्च सेंटर",
+    "area": [
+      "Oshalbag",
+      "ओशलबाग"
+    ],
+    "care": "Multispeciality",
+    "address": "Mumbai–Goa National Highway, Oshalbag, Dhargal, Pernem, Goa 403513",
+    "phone": "8446051156",
+    "scope": "confirm",
+    "source": "https://redkarhospital.com/contact/",
+    "route": "call",
+    "url": "https://redkarhospital.com/appointment-booking/",
+    "aliases": [
+      "redkar",
+      "रेडकर",
+      "रेडकार",
+      "रेडकर हॉस्पिटल",
+      "रेड कर हॉस्पिटल",
+      "रेड कर अस्पताल",
+      "रेड कार हॉस्पिटल",
+      "red kar hospital"
+    ]
+  },
+  {
+    "id": "che-perambur",
+    "city": "Chennai",
+    "name": "Dr Agarwals Eye Hospital · Periyar Nagar",
+    "hindi": "डॉ अग्रवाल आई हॉस्पिटल पेरियार नगर",
+    "area": [
+      "Periyar Nagar",
+      "पेरियार नगर"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "B-63, Siva Elango Salai, 70 Feet Road, Periyar Nagar, Chennai 600082",
+    "phone": "08048195008",
+    "scope": "clinic",
+    "source": "https://www.dragarwal.com/eye-hospital/perambur/",
+    "route": "request",
+    "url": "https://www.dragarwal.com/eye-hospital/perambur/",
+    "weekdays": [
+      "09:00",
+      "20:00"
+    ],
+    "saturday": [
+      "09:00",
+      "20:00"
+    ],
+    "sunday": [
+      "10:00",
+      "14:00"
+    ],
+    "aliases": [
+      "perambur",
+      "पेरम्बूर"
+    ]
+  },
+  {
+    "id": "che-anna",
+    "city": "Chennai",
+    "name": "Dr Agarwals Eye Hospital · Anna Nagar",
+    "hindi": "डॉ अग्रवाल आई हॉस्पिटल अन्ना नगर",
+    "area": [
+      "Anna Nagar",
+      "अन्ना नगर"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "31, F Block, 2nd Avenue, Anna Nagar East, Chennai 600102",
+    "phone": "08048195008",
+    "scope": "clinic",
+    "source": "https://www.dragarwal.com/eye-hospital/anna-nagar/",
+    "route": "request",
+    "url": "https://www.dragarwal.com/eye-hospital/anna-nagar/",
+    "weekdays": [
+      "09:00",
+      "20:00"
+    ],
+    "saturday": [
+      "09:00",
+      "20:00"
+    ],
+    "sunday": [
+      "09:00",
+      "14:00"
+    ]
+  },
+  {
+    "id": "che-adyar",
+    "city": "Chennai",
+    "name": "Dr Agarwals Eye Hospital · Adyar Bridge Road",
+    "hindi": "डॉ अग्रवाल आई हॉस्पिटल अडयार ब्रिज रोड",
+    "area": [
+      "Adyar Bridge Road",
+      "अडयार ब्रिज रोड"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "51, Adyar Bridge Road, Gandhi Nagar, Adyar, Chennai 600020",
+    "phone": "08048195008",
+    "scope": "clinic",
+    "source": "https://www.dragarwal.com/eye-hospital/adyar-gandhi-nagar/",
+    "route": "request",
+    "url": "https://www.dragarwal.com/eye-hospital/adyar-gandhi-nagar/",
+    "weekdays": [
+      "09:00",
+      "20:00"
+    ],
+    "saturday": [
+      "09:00",
+      "20:00"
+    ],
+    "sunday": null,
+    "aliases": [
+      "adyar",
+      "अडयार"
+    ]
+  },
+  {
+    "id": "che-nangan",
+    "city": "Chennai",
+    "name": "Dr Agarwals Eye Hospital · Nanganallur",
+    "hindi": "डॉ अग्रवाल आई हॉस्पिटल नंगनल्लूर",
+    "area": [
+      "Nanganallur",
+      "नंगनल्लूर"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "10, 1st Main Road, near Chithambaram Store Bus Stand, Nanganallur, Chennai 600061",
+    "phone": "08048195008",
+    "scope": "clinic",
+    "source": "https://www.dragarwal.com/eye-hospital/nanganallur/",
+    "route": "request",
+    "url": "https://www.dragarwal.com/eye-hospital/nanganallur/",
+    "weekdays": [
+      "09:00",
+      "20:00"
+    ],
+    "saturday": [
+      "09:00",
+      "20:00"
+    ],
+    "sunday": null
+  },
+  {
+    "id": "che-porur",
+    "city": "Chennai",
+    "name": "Dr Agarwals Eye Hospital · Porur",
+    "hindi": "डॉ अग्रवाल आई हॉस्पिटल पोरूर",
+    "area": [
+      "Porur",
+      "पोरूर"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "118, Arcot Road, opposite Easybuy, Porur, Chennai 600116",
+    "phone": "08048195008",
+    "scope": "clinic",
+    "source": "https://www.dragarwal.com/eye-hospital/porur/",
+    "route": "request",
+    "url": "https://www.dragarwal.com/eye-hospital/porur/",
+    "weekdays": [
+      "09:00",
+      "20:00"
+    ],
+    "saturday": [
+      "09:00",
+      "20:00"
+    ],
+    "sunday": [
+      "09:00",
+      "13:30"
+    ]
+  },
+  {
+    "id": "che-velachery",
+    "city": "Chennai",
+    "name": "Dr Agarwals Eye Hospital · Velachery",
+    "hindi": "डॉ अग्रवाल आई हॉस्पिटल वेलाचेरी",
+    "area": [
+      "Velachery",
+      "वेलाचेरी"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "465/2, RS 465/8, 150 Feet Bypass Road, Velachery, Chennai 600042",
+    "phone": "08048195008",
+    "scope": "clinic",
+    "source": "https://www.dragarwal.com/eye-hospital/velachery/",
+    "route": "request",
+    "url": "https://www.dragarwal.com/eye-hospital/velachery/",
+    "weekdays": [
+      "09:00",
+      "20:00"
+    ],
+    "saturday": [
+      "09:00",
+      "20:00"
+    ],
+    "sunday": [
+      "09:00",
+      "13:30"
+    ]
+  },
+  {
+    "id": "coi-saravanam",
+    "city": "Coimbatore",
+    "name": "Dr Agarwals Eye Hospital · Saravanampatti",
+    "hindi": "डॉ अग्रवाल आई हॉस्पिटल सरवनमपट्टी",
+    "area": [
+      "Saravanampatti",
+      "सरवनमपट्टी"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "SF 272/3 B, Ward 4, Saravanampatti, Coimbatore 641035",
+    "phone": "08048195008",
+    "scope": "clinic",
+    "source": "https://www.dragarwal.com/eye-hospital/saravanampatti/",
+    "route": "request",
+    "url": "https://www.dragarwal.com/eye-hospital/saravanampatti/",
+    "weekdays": [
+      "09:00",
+      "20:00"
+    ],
+    "saturday": [
+      "09:00",
+      "20:00"
+    ],
+    "sunday": null
+  },
+  {
+    "id": "coi-rs",
+    "city": "Coimbatore",
+    "name": "Dr Agarwals Eye Hospital · RS Puram",
+    "hindi": "डॉ अग्रवाल आई हॉस्पिटल आर एस पुरम",
+    "area": [
+      "RS Puram",
+      "आर एस पुरम"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "1091, Sakthi Arcade, Mettupalayam Road, RS Puram, Coimbatore 641002",
+    "phone": "08048195008",
+    "scope": "clinic",
+    "source": "https://www.dragarwal.com/eye-hospital/rs-puram/",
+    "route": "request",
+    "url": "https://www.dragarwal.com/eye-hospital/rs-puram/",
+    "weekdays": [
+      "09:00",
+      "19:30"
+    ],
+    "saturday": [
+      "09:00",
+      "19:30"
+    ],
+    "sunday": [
+      "09:00",
+      "12:30"
+    ],
+    "aliases": [
+      "r s puram"
+    ]
+  },
+  {
+    "id": "coi-ramanatha",
+    "city": "Coimbatore",
+    "name": "Dr Agarwals Eye Hospital · Ramanathapuram",
+    "hindi": "डॉ अग्रवाल आई हॉस्पिटल रामनाथपुरम",
+    "area": [
+      "Ramanathapuram",
+      "रामनाथपुरम"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "82, Pankaja Mills Road, near GEM Hospital, Ramanathapuram, Coimbatore 641045",
+    "phone": "08048195008",
+    "scope": "clinic",
+    "source": "https://www.dragarwal.com/eye-hospital/ramanathapuram/",
+    "route": "request",
+    "url": "https://www.dragarwal.com/eye-hospital/ramanathapuram/",
+    "weekdays": [
+      "09:00",
+      "17:00"
+    ],
+    "saturday": [
+      "09:00",
+      "17:00"
+    ],
+    "sunday": null
+  },
+  {
+    "id": "mad-kk",
+    "city": "Madurai",
+    "name": "Dr Agarwals Eye Hospital · KK Nagar",
+    "hindi": "डॉ अग्रवाल आई हॉस्पिटल के के नगर",
+    "area": [
+      "KK Nagar",
+      "के के नगर"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "30/1, Ward 6, Melur Road, KK Nagar, Madurai 625020",
+    "phone": "08048195008",
+    "scope": "clinic",
+    "source": "https://www.dragarwal.com/eye-hospital/kk-nagar/",
+    "route": "request",
+    "url": "https://www.dragarwal.com/eye-hospital/kk-nagar/",
+    "weekdays": [
+      "09:00",
+      "20:00"
+    ],
+    "saturday": [
+      "09:00",
+      "20:00"
+    ],
+    "sunday": null,
+    "aliases": [
+      "k k nagar"
+    ]
+  },
+  {
+    "id": "mad-tpk",
+    "city": "Madurai",
+    "name": "Dr Agarwals Eye Hospital · TPK Road",
+    "hindi": "डॉ अग्रवाल आई हॉस्पिटल टी पी के रोड",
+    "area": [
+      "TPK Road",
+      "टी पी के रोड"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "Dr Nainar Hospital, 104, TPK Road, Madurai 625001",
+    "phone": "08048195008",
+    "scope": "clinic",
+    "source": "https://www.dragarwal.com/eye-hospital/madurai-tpk-road/",
+    "route": "request",
+    "url": "https://www.dragarwal.com/eye-hospital/madurai-tpk-road/",
+    "weekdays": [
+      "09:00",
+      "20:00"
+    ],
+    "saturday": [
+      "09:00",
+      "20:00"
+    ],
+    "sunday": null,
+    "aliases": [
+      "t p k road",
+      "nainar",
+      "नैनार"
+    ]
+  },
+  {
+    "id": "mad-goods",
+    "city": "Madurai",
+    "name": "Dr Agarwals Eye Hospital · Goods Shed Street",
+    "hindi": "डॉ अग्रवाल आई हॉस्पिटल गुड्स शेड स्ट्रीट",
+    "area": [
+      "Goods Shed Street",
+      "गुड्स शेड स्ट्रीट"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "Sri Ramachandra Eye Hospital, 15, Goods Shed Street, Madurai 625001",
+    "phone": "08048195008",
+    "scope": "clinic",
+    "source": "https://www.dragarwal.com/eye-hospital/goods-shed-street-madurai/",
+    "route": "request",
+    "url": "https://www.dragarwal.com/eye-hospital/goods-shed-street-madurai/",
+    "weekdays": [
+      "09:00",
+      "20:00"
+    ],
+    "saturday": [
+      "09:00",
+      "20:00"
+    ],
+    "sunday": [
+      "09:00",
+      "14:00"
+    ],
+    "aliases": [
+      "goods shed",
+      "रामचंद्र",
+      "ramachandra"
+    ]
+  },
+  {
+    "id": "chd-mirchia",
+    "city": "Chandigarh",
+    "name": "Dr Agarwals Eye Hospital · Sector 22A",
+    "hindi": "डॉ अग्रवाल आई हॉस्पिटल सेक्टर बाईस ए",
+    "area": [
+      "Sector 22A",
+      "सेक्टर बाईस ए"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "Mirchia’s Laser Eye Clinic, SCO 833–836, Parade Ground, Sector 22A, Chandigarh 160022",
+    "phone": "08048198745",
+    "scope": "clinic",
+    "source": "https://www.dragarwal.com/eye-hospital/sector-22a-chandigarh/",
+    "route": "request",
+    "url": "https://www.dragarwal.com/eye-hospital/sector-22a-chandigarh/",
+    "weekdays": [
+      "09:00",
+      "19:00"
+    ],
+    "saturday": [
+      "09:00",
+      "19:00"
+    ],
+    "sunday": null,
+    "aliases": [
+      "mirchia",
+      "मिर्चिया",
+      "sector 22",
+      "सेक्टर 22"
+    ]
+  },
+  {
+    "id": "jai-gandhi",
+    "city": "Jaipur",
+    "name": "Dr Agarwals Eye Hospital · Gandhi Path",
+    "hindi": "डॉ अग्रवाल आई हॉस्पिटल गांधी पथ",
+    "area": [
+      "Gandhi Path",
+      "गांधी पथ"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "A4–A5, Gandhi Path West, Nemi Nagar, Vaishali Nagar, Jaipur 302021",
+    "phone": "08048198742",
+    "scope": "clinic",
+    "source": "https://www.dragarwal.com/eye-hospital/vaishali-nagar/",
+    "route": "request",
+    "url": "https://www.dragarwal.com/eye-hospital/vaishali-nagar/",
+    "weekdays": [
+      "09:00",
+      "19:00"
+    ],
+    "saturday": [
+      "09:00",
+      "19:00"
+    ],
+    "sunday": null,
+    "aliases": [
+      "nemi nagar",
+      "नेमी नगर"
+    ]
+  },
+  {
+    "id": "jai-sanganer",
+    "city": "Jaipur",
+    "name": "ASG Eye Hospital · New Sanganer Road",
+    "hindi": "ए एस जी आई हॉस्पिटल न्यू सांगानेर रोड",
+    "area": [
+      "New Sanganer Road",
+      "न्यू सांगानेर रोड"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "3, Saket Nagar, opposite pillar 114, near Shyam Nagar Metro, New Sanganer Road, Jaipur",
+    "phone": "01413601009",
+    "scope": "clinic",
+    "source": "https://www.asgeyehospital.com/hospital/new-sanganer-road-jaipur/",
+    "route": "request",
+    "url": "https://www.asgeyehospital.com/hospital/new-sanganer-road-jaipur/",
+    "weekdays": [
+      "09:00",
+      "21:00"
+    ],
+    "saturday": [
+      "09:00",
+      "21:00"
+    ],
+    "sunday": [
+      "09:00",
+      "21:00"
+    ],
+    "aliases": [
+      "sanganer",
+      "सांगानेर",
+      "shyam nagar"
+    ]
+  },
+  {
+    "id": "kol-garia",
+    "city": "Kolkata",
+    "name": "ASG Eye Hospital · Garia",
+    "hindi": "ए एस जी आई हॉस्पिटल गरिया",
+    "area": [
+      "Garia",
+      "गरिया"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "92, Raja SC Mullick Road, Jadavpur, Garia, Kolkata 700047",
+    "phone": "08062607292",
+    "scope": "clinic",
+    "source": "https://www.asgeyehospital.com/hospital/jadavpur-garia-kolkata/",
+    "route": "request",
+    "url": "https://www.asgeyehospital.com/hospital/jadavpur-garia-kolkata/",
+    "weekdays": [
+      "09:00",
+      "20:00"
+    ],
+    "saturday": [
+      "09:00",
+      "20:00"
+    ],
+    "sunday": [
+      "09:00",
+      "20:00"
+    ],
+    "aliases": [
+      "jadavpur",
+      "जादवपुर"
+    ]
+  },
+  {
+    "id": "kol-tolly",
+    "city": "Kolkata",
+    "name": "ASG Eye Hospital · Tollygunge",
+    "hindi": "ए एस जी आई हॉस्पिटल टॉलीगंज",
+    "area": [
+      "Tollygunge",
+      "टॉलीगंज"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "70/2, Deshpran Sasmal Road, Tollygunge Phari, Kolkata 700033",
+    "phone": "03324240023",
+    "scope": "clinic",
+    "source": "https://www.asgeyehospital.com/hospital/tollygunge-kolkata/",
+    "route": "request",
+    "url": "https://www.asgeyehospital.com/hospital/tollygunge-kolkata/",
+    "weekdays": [
+      "08:00",
+      "20:00"
+    ],
+    "saturday": [
+      "08:00",
+      "20:00"
+    ],
+    "sunday": [
+      "08:00",
+      "20:00"
+    ]
+  },
+  {
+    "id": "kol-sree",
+    "city": "Kolkata",
+    "name": "ASG Eye Hospital · Sreebhumi",
+    "hindi": "ए एस जी आई हॉस्पिटल श्रीभूमि",
+    "area": [
+      "Sreebhumi",
+      "श्रीभूमि"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "403/1, Alcove Gloria, VIP Road, near Lake Town, Sreebhumi, Kolkata 700048",
+    "phone": "03325212211",
+    "scope": "clinic",
+    "source": "https://www.asgeyehospital.com/hospital/sreebhumi-kolkata/",
+    "route": "request",
+    "url": "https://www.asgeyehospital.com/hospital/sreebhumi-kolkata/",
+    "weekdays": [
+      "08:00",
+      "20:00"
+    ],
+    "saturday": [
+      "08:00",
+      "20:00"
+    ],
+    "sunday": [
+      "08:00",
+      "20:00"
+    ],
+    "aliases": [
+      "lake town",
+      "श्री भूमि"
+    ]
+  },
+  {
+    "id": "kol-bt",
+    "city": "Kolkata",
+    "name": "ASG Eye Hospital · BT Road",
+    "hindi": "ए एस जी आई हॉस्पिटल बी टी रोड",
+    "area": [
+      "BT Road",
+      "बी टी रोड"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "149, Barrackpore Trunk Road, Kamarhati, Kolkata 700058",
+    "phone": "03325632244",
+    "scope": "clinic",
+    "source": "https://www.asgeyehospital.com/hospital/bt-road-kolkata/",
+    "route": "request",
+    "url": "https://www.asgeyehospital.com/hospital/bt-road-kolkata/",
+    "weekdays": [
+      "08:00",
+      "20:00"
+    ],
+    "saturday": [
+      "08:00",
+      "20:00"
+    ],
+    "sunday": [
+      "08:00",
+      "20:00"
+    ],
+    "aliases": [
+      "b t road",
+      "kamarhati",
+      "कमरहटी"
+    ]
+  },
+  {
+    "id": "kol-elgin",
+    "city": "Kolkata",
+    "name": "Centre for Sight · Rabindra Sadan",
+    "hindi": "सेंटर फॉर साइट रवीन्द्र सदन",
+    "area": [
+      "Rabindra Sadan",
+      "रवीन्द्र सदन"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "1A, AJC Bose Road, Elgin, Kolkata 700020",
+    "phone": "08065423838",
+    "scope": "clinic",
+    "source": "https://www.centreforsight.net/eye-hospitals-in-india/kolkata/rabindra-sadan",
+    "route": "request",
+    "url": "https://www.centreforsight.net/eye-hospitals-in-india/kolkata/rabindra-sadan",
+    "weekdays": [
+      "09:00",
+      "19:00"
+    ],
+    "saturday": [
+      "09:00",
+      "19:00"
+    ],
+    "sunday": null,
+    "aliases": [
+      "elgin",
+      "रविंद्र सदन",
+      "रवींद्र सदन"
+    ]
+  },
+  {
+    "id": "del-jyoti",
+    "city": "New Delhi",
+    "name": "Dr Agarwals Eye Hospital · Jyoti Nagar",
+    "hindi": "डॉ अग्रवाल आई हॉस्पिटल ज्योति नगर",
+    "area": [
+      "Jyoti Nagar",
+      "ज्योति नगर"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "B-39, 1st and 2nd floors, Jyoti Nagar, Shahdara, Delhi 110093",
+    "phone": "9594904467",
+    "scope": "clinic",
+    "source": "https://www.dragarwal.com/eye-hospital/shahdara-delhi/",
+    "route": "request",
+    "url": "https://www.dragarwal.com/eye-hospital/shahdara-delhi/",
+    "weekdays": [
+      "09:00",
+      "18:00"
+    ],
+    "saturday": [
+      "09:00",
+      "18:00"
+    ],
+    "sunday": null
+  },
+  {
+    "id": "del-rajouri",
+    "city": "New Delhi",
+    "name": "Dr Agarwals Eye Hospital · Rajouri Garden",
+    "hindi": "डॉ अग्रवाल आई हॉस्पिटल राजौरी गार्डन",
+    "area": [
+      "Rajouri Garden",
+      "राजौरी गार्डन"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "A2/41, first floor, near Rajouri Garden Metro Gate 8, Najafgarh Road, New Delhi 110027",
+    "phone": "9594904467",
+    "scope": "clinic",
+    "source": "https://www.dragarwal.com/eye-hospital/rajouri-garden-delhi/",
+    "route": "request",
+    "url": "https://www.dragarwal.com/eye-hospital/rajouri-garden-delhi/",
+    "weekdays": [
+      "09:00",
+      "19:00"
+    ],
+    "saturday": [
+      "09:00",
+      "19:00"
+    ],
+    "sunday": [
+      "09:00",
+      "13:30"
+    ]
+  },
+  {
+    "id": "del-vihar",
+    "city": "New Delhi",
+    "name": "ASG Eye Hospital · Swasthya Vihar",
+    "hindi": "ए एस जी आई हॉस्पिटल स्वास्थ्य विहार",
+    "area": [
+      "Swasthya Vihar",
+      "स्वास्थ्य विहार"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "A6/A7, Metro pillar 78, Vikas Marg, Swasthya Vihar, New Delhi 110092",
+    "phone": "08062607297",
+    "scope": "clinic",
+    "source": "https://www.asgeyehospital.com/hospital/swasthya-vihar-delhi/",
+    "route": "request",
+    "url": "https://www.asgeyehospital.com/hospital/swasthya-vihar-delhi/",
+    "weekdays": [
+      "09:00",
+      "20:00"
+    ],
+    "saturday": [
+      "09:00",
+      "20:00"
+    ],
+    "sunday": [
+      "10:00",
+      "18:00"
+    ],
+    "aliases": [
+      "preet vihar",
+      "प्रीत विहार"
+    ]
+  },
+  {
+    "id": "del-rk",
+    "city": "New Delhi",
+    "name": "ASG Eye Hospital · RK Puram",
+    "hindi": "ए एस जी आई हॉस्पिटल आर के पुरम",
+    "area": [
+      "RK Puram",
+      "आर के पुरम"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "5, Aradhana Enclave, Sector 13, RK Puram, New Delhi 110066",
+    "phone": "08062607287",
+    "scope": "clinic",
+    "source": "https://www.asgeyehospital.com/hospital/rk-puram-south-delhi/",
+    "route": "request",
+    "url": "https://www.asgeyehospital.com/hospital/rk-puram-south-delhi/",
+    "weekdays": [
+      "09:00",
+      "18:00"
+    ],
+    "saturday": [
+      "09:00",
+      "18:00"
+    ],
+    "sunday": [
+      "10:00",
+      "18:00"
+    ],
+    "aliases": [
+      "r k puram"
+    ]
+  },
+  {
+    "id": "del-pusa",
+    "city": "New Delhi",
+    "name": "ASG Eye Hospital · Pusa Road",
+    "hindi": "ए एस जी आई हॉस्पिटल पूसा रोड",
+    "area": [
+      "Pusa Road",
+      "पूसा रोड"
+    ],
+    "care": "Eye care",
+    "exam": true,
+    "address": "7B, Rajendra Park, opposite Rajendra Place, Metro pillar 153, Main Pusa Road, New Delhi 110060",
+    "phone": "08062607294",
+    "scope": "clinic",
+    "source": "https://www.asgeyehospital.com/hospital/main-pusa-road-new-delhi/",
+    "route": "request",
+    "url": "https://www.asgeyehospital.com/hospital/main-pusa-road-new-delhi/",
+    "weekdays": [
+      "09:00",
+      "18:00"
+    ],
+    "saturday": [
+      "09:00",
+      "18:00"
+    ],
+    "sunday": [
+      "10:00",
+      "14:00"
+    ],
+    "aliases": [
+      "rajendra place",
+      "राजेंद्र प्लेस"
+    ]
+  }
+]

@@ -293,7 +293,7 @@ export function CareHome({
         />
         {t("Booking link available", "बुकिंग लिंक वाले")}
       </label>
-      {city === "Lucknow" && (
+      {items.some((f) => f.exam) && (
         <label className="careTick">
           <input
             type="checkbox"
@@ -575,7 +575,7 @@ export function CareHome({
                         ? t("Government", "सरकारी")
                         : f.directory
                           ? t("Insurer directory", "बीमा सूची")
-                          : f.area
+                          : f.area && !f.scope
                             ? t("Private", "निजी")
                             : t("Hospital listing", "अस्पताल सूची");
                       const contact = f.phone.replaceAll(" ", "");

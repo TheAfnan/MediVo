@@ -1,3 +1,4 @@
+import { local } from "./hospitalLabels";
 import {
   createContext,
   useContext,
@@ -595,11 +596,20 @@ export function Comparison({
               ? t("Government", "सरकारी")
               : f.directory
                 ? t("Insurer listing", "बीमा सूची")
-                : f.area
+                : f.area && !f.scope
                   ? t("Private", "निजी")
-                  : f.care}
+                  : lang === "hi"
+                    ? local[f.care] || f.care
+                    : f.care}
           </p>
           <strong>{t("Services", "सेवाएँ")}</strong>
+          {f.scope && (
+            <p>
+              {[f.care, ...(f.services || [])]
+                .map((c) => (lang === "hi" ? local[c] || c : c))
+                .join(" · ")}
+            </p>
+          )}
           <p>{t(...f.notes)}</p>
           <strong>{t("Booking", "बुकिंग")}</strong>
           <p>

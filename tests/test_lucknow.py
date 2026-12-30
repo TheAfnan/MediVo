@@ -83,7 +83,15 @@ def test_full_catalog_and_official_routes():
     assert reply("नहीं", c)["stage"] == "declined"
     assert reply("Lucknow mein AIIMS hospital")["stage"] == "missing"
     assert reply("Mumbai ke hospitals", a)["stage"] == "missing"
-    assert reply("Find an eye hospital in Delhi", a)["ids"] == ["gnec"]
+    delhi = reply("Find an eye hospital in Delhi", a)
+    assert delhi["stage"] == "choose" and delhi["ids"] == [
+        "gnec",
+        "del-jyoti",
+        "del-rajouri",
+        "del-vihar",
+        "del-rk",
+        "del-pusa",
+    ]
 
 
 def test_complete_directory_labels_and_safety():

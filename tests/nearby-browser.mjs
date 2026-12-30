@@ -101,9 +101,9 @@ try {
   await p.locator(".careCity select").selectOption("");
   while (await p.locator(".careResults>.careGrid .loadCare").count())
     await p.locator(".careGrid .loadCare").click();
-  assert.equal(await p.locator(".careRow").count(), 120);
+  assert.equal(await p.locator(".careRow").count(), 156);
   for (const sel of [".mapLaunch", ".directionLink"])
-    assert.equal(await p.locator(".careRow " + sel).count(), 120);
+    assert.equal(await p.locator(".careRow " + sel).count(), 156);
   // A name-search fallback can look like a working map. Check the actual marker
   // and destination for every branch, before geolocation has been requested.
   const destinations = await p
@@ -144,7 +144,7 @@ try {
   }
   assert.equal(lookups.length, 0);
   console.log(
-    "PASS 120 branch maps, markers, sources and coordinate destinations without GPS",
+    "PASS 156 branch maps, markers, sources and coordinate destinations without GPS",
   );
   await p.locator(".nearLaunch").click();
   await p.locator(".geoRow").first().waitFor();
@@ -253,7 +253,7 @@ try {
   }
   assert.equal(routes.length, 2);
   console.log(
-    "PASS 120 nearest results at 5 m, Hindi distances and directions with Overpass unavailable",
+    "PASS 156 nearest results at 5 m, Hindi distances and directions with Overpass unavailable",
   );
   const denied = await browser.newPage({ ...options, permissions: [] });
   await denied.goto(url);
@@ -268,7 +268,7 @@ try {
   );
   assert.deepEqual(errors, []);
   console.log(
-    "PASS all 120 links, OSM map, 2 cities, distances, routes, precision/privacy, filters, duplicates, denial, network fallback, mobile and desktop",
+    "PASS all 156 links, OSM map, 2 cities, distances, routes, precision/privacy, filters, duplicates, denial, network fallback, mobile and desktop",
   );
 } finally {
   await browser.close();

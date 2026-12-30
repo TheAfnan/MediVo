@@ -24,7 +24,7 @@ The planner checks the registration counter for the entered arrival, including o
 
 Choose a speech language and wait for each reply before the next turn.
 
-- English — “Find a hospital in Chandigarh.” Then “I will arrive on Saturday at ten AM.” Check whether the date falls in summer hours.
+- English — “Find a hospital in Chandigarh.” Choose GMCH Sector 32. Then “I will arrive on Saturday at ten AM.” Check whether the date falls in summer hours.
 - Hindi — “ऋषिकेश में एम्स का समय बताइए।” Then “शनिवार सुबह दस बजे।” The counter has 90 minutes left at that time.
 - Hinglish — “Goa mein Ayurveda hospital dikhao.” Then “Monday dopahar 12:15 baje.” The first token window has ended. The next registration shift starts at 14:30.
 - Say “AIIMS” without a city to hear a branch question. Try “Bilaspur” and then “Saturday at eleven AM” to test the closing boundary.

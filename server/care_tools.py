@@ -159,15 +159,15 @@ def describe(a, i, routes):
                 lines.append(f["area"][int(bool(i))])
                 kind = (
                     "government"
-                    if f["public"]
+                    if f.get("public")
                     else "directory"
-                    if f["directory"]
+                    if f.get("directory")
                     else "provider"
                 )
                 lines.append(PROMPTS[kind][i])
             if f.get("exam"):
                 lines.append(PROMPTS["exam"][i])
-            if k in routes:
+            if k in routes and routes[k]["kind"] not in ("enquiry", "call"):
                 lines.append(PROMPTS["online"][i])
         else:
             lines.append(PROMPTS[tool][i])

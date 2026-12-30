@@ -15,7 +15,7 @@ site = portal.site
 clinics = portal.clinics
 
 CASES = [
-    ("en", "Book an appointment in Chandigarh.", "chandigarh", "Open the portal."),
+    ("en", "Book an appointment at GMCH Chandigarh.", "chandigarh", "Open the portal."),
     ("hi", "ऋषिकेश में एम्स का अपॉइंटमेंट बुक करो।", "rishikesh", "पोर्टल खोलो।"),
     ("mix", "दिल्ली एम्स का अपॉइंटमेंट बुक करो।", "aiims", "पोर्टल ओपन करो।"),
     ("mix", "Jaipur Manipal mein appointment book karo", "manipal", "portal khol do"),
@@ -71,6 +71,17 @@ def test_every_route_and_recording(key, mode):
         assert url.scheme == "https" and not url.username and not url.fragment
         assert url.query == ("A=0" if key == "sskm" else "")
         assert url.hostname in {
+            "bansaraeyecare.com",
+            "dorikahospital.com",
+            "nirmalhospitals.com",
+            "parthadental.com",
+            "redkarhospital.com",
+            "timeshospital.in",
+            "vyashospital.in",
+            "www.bchtezpur.org",
+            "www.childandeyehospitaldeoghar.com",
+            "www.nrias.ac.in",
+            "www.vinayakhospitaldeoghar.com",
             "ors.gov.in",
             "www.manipalhospitals.com",
             "www.centreforsight.net",
@@ -132,7 +143,9 @@ def test_choose_or_clarify():
         assert closed["stage"] == "declined"
         assert reply("Open portal", closed)["stage"] != "handoff"
     changed = reply("Book an appointment in Chennai", b)
-    assert hospitals.project(changed)["portal"]["kind"] == "preregister"
+    assert changed["stage"] == "choose" and not hospitals.project(changed)["portal"]
+    chosen = reply("Aravind Chennai", changed)
+    assert hospitals.project(chosen)["portal"]["kind"] == "preregister"
     assert reply("book appointment in Mumbai", b)["stage"] == "missing"
     assert reply("Book at Apollo Hospital Delhi", b)["stage"] == "missing"
     assert reply("Cancel my booking at AIIMS", b)["stage"] == "readonly"

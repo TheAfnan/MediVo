@@ -2,6 +2,7 @@
 
 import re
 
+from . import regional
 from .hospital_data import FACILITIES
 
 ORS = "https://ors.gov.in/orsportal/selectAppointment"
@@ -81,7 +82,11 @@ ROUTES = {
         "https://onlinehmis.wbhealth.gov.in/",
     ),
 }
-# Other listings have no verified booking link.
+for _id, _b in regional.BRANCHES.items():
+    ROUTES[_id] = dict(
+        route(_b["route"], _b["url"], _b["source"]), checked=regional.CHECKED
+    )
+
 PORTAL = re.compile(
     r"\b(?:portal|real booking|booking link|online booking|real appointment|official booking|ors|o r s|hospital website)\b|पोर्टल|पोरटल|ओ ?आर ?एस|ऑनलाइन बुकिंग|बुकिंग लिंक|ऑफिशियल बुकिंग|असली अपॉइंट"
 )
@@ -123,6 +128,21 @@ def guidance(key, i):
             )[i]
         )
     kind = ROUTES[key]["kind"]
+    if kind in ("enquiry", "call"):
+        prompt = (
+            (
+                "Call the hospital for availability. Say open portal for the official contact page. Nothing booked.",
+                "उपलब्धता अस्पताल से फ़ोन पर पूछें। संपर्क पेज के लिए पोर्टल खोलो बोलें। बुकिंग नहीं हुई।",
+                "हॉस्पिटल से कॉल पर चेक करें। कॉन्टैक्ट पेज के लिए पोर्टल ओपन बोलें। बुकिंग नहीं हुई।",
+            )
+            if kind == "enquiry"
+            else (
+                "Call the appointment desk. Say open portal for its number. Nothing booked.",
+                "अपॉइंटमेंट के लिए फ़ोन करें। नंबर के लिए पोर्टल खोलो बोलें। बुकिंग नहीं हुई।",
+                "अपॉइंटमेंट के लिए कॉल करें। नंबर के लिए पोर्टल ओपन बोलें। बुकिंग नहीं हुई।",
+            )
+        )
+        return name + ".\n" + prompt[i]
     detail = {
         "ors": (
             "Select the hospital and department on the government ORS portal.",

@@ -5,7 +5,7 @@ from urllib.parse import urlparse
 
 import pytest
 
-from server.hospital_data import COUNTER_ONLY, FACILITIES, REGISTRATION
+from server.hospital_data import COUNTER_ONLY, FACILITIES, WEEKLY
 from server.hospitals import plan
 from tests import test_public_portal as portal
 from tests.test_public_portal import enter, visitor
@@ -23,7 +23,7 @@ def patient(site):
 
 def test_sources():
     assert (
-        len(FACILITIES) == 120 and len({r["city"] for r in FACILITIES.values()}) == 15
+        len(FACILITIES) == 156 and len({r["city"] for r in FACILITIES.values()}) == 15
     )
     branch_addresses = {
         "lko-2050": "https://www.2050healthcare.com/lucknow",
@@ -43,6 +43,17 @@ def test_sources():
                 continue
             parsed = urlparse(url)
             assert parsed.scheme == "https" and parsed.hostname in {
+                "bansaraeyecare.com",
+                "dorikahospital.com",
+                "nirmalhospitals.com",
+                "parthadental.com",
+                "redkarhospital.com",
+                "timeshospital.in",
+                "vyashospital.in",
+                "www.bchtezpur.org",
+                "www.childandeyehospitaldeoghar.com",
+                "www.nrias.ac.in",
+                "www.vinayakhospitaldeoghar.com",
                 "www.centreforsight.net",
                 "www.manipalhospitals.com",
                 "gnec.delhi.gov.in",
@@ -76,7 +87,7 @@ def test_sources():
                 "www.iffcotokio.co.in",
                 "ors.gov.in",
             }
-        if key not in REGISTRATION and key not in COUNTER_ONLY:
+        if key not in WEEKLY and key not in COUNTER_ONLY and not r.get("untilLast"):
             assert plan(key, "2027-01-02", "09:00") == {"status": "unknown"}
 
 
@@ -138,6 +149,13 @@ def test_hospital_call(site, mode, question, when, after, deny):
     p = patient(site)
     original = check(p)
     d = turn(p, question, mode=mode, first_dictation=True)
+    assert d["answer"]["stage"] == "choose" and d["answer"]["ids"][0] == "gnec"
+    d = turn(
+        p,
+        {"en": "first hospital", "hi": "पहला अस्पताल", "mix": "pehla hospital"}[mode],
+        d,
+        mode=mode,
+    )
     assert d["answer"]["ids"] == ["gnec"] and d["answer"]["stage"] == "detail"
     for text, state in [(when, "within"), (after, "late")]:
         d = turn(p, text, d, mode=mode)
@@ -161,13 +179,16 @@ def test_hospital_call(site, mode, question, when, after, deny):
 @pytest.mark.parametrize(
     "question,ids",
     [
-        ("जयपुर में आँखों के अस्पताल", ["malviya", "vaishali"]),
+        ("जयपुर में आँखों के अस्पताल", ["malviya", "vaishali", "jai-gandhi", "jai-sanganer"]),
         ("Malviya Nagar eye hospital", ["malviya"]),
         ("दिल्ली में दाँतों का अस्पताल", ["maids"]),
         ("Dental hospital Delhi", ["maids"]),
         ("अरविंद आई हॉस्पिटल चेन्नई", ["chennai"]),
-        ("Coimbatore eye hospital", ["coimbatore"]),
-        ("Madurai mein hospital", ["madurai"]),
+        (
+            "Coimbatore eye hospital",
+            ["coimbatore", "coi-saravanam", "coi-rs", "coi-ramanatha"],
+        ),
+        ("Madurai mein hospital", ["madurai", "mad-kk", "mad-tpk", "mad-goods"]),
         ("AIIMS Delhi OPD", ["aiims"]),
         ("Manipal Hospital Jaipur", ["manipal"]),
         ("Mumbai hospital", []),
@@ -189,7 +210,7 @@ def test_followups(site):
     d = turn(p, "Find a hospital")
     d = turn(p, "Jaipur", d)
     d = turn(p, "eye care", d)
-    assert d["answer"]["ids"] == ["malviya", "vaishali"]
+    assert d["answer"]["ids"] == ["malviya", "vaishali", "jai-gandhi", "jai-sanganer"]
     d = turn(p, "second one", d)
     assert d["answer"]["ids"] == ["vaishali"]
     d = turn(p, "What is the phone number?", d)
@@ -197,6 +218,7 @@ def test_followups(site):
     d = turn(p, "Saturday at 10 AM", d)
     assert d["answer"]["plan"]["status"] == "unknown"
     d = turn(p, "दिल्ली में आँखों का अस्पताल", d)
+    d = turn(p, "पहला", d)
     d = turn(p, "Saturday at 10", d)
     assert "pending" in d["answer"]
     d = turn(p, "AM", d)
@@ -211,7 +233,14 @@ def test_followups(site):
     d = turn(p, "Find an eye hospital", d)
     assert d["answer"]["stage"] == "browse" and d["answer"]["care"] == "Eye care"
     d = turn(p, "Delhi", d)
-    assert d["answer"]["ids"] == ["gnec"]
+    assert d["answer"]["ids"] == [
+        "gnec",
+        "del-jyoti",
+        "del-rajouri",
+        "del-vihar",
+        "del-rk",
+        "del-pusa",
+    ]
     assert turn(p, "What medicine should I take?", d)["reply"] == "clinical"
 
 
@@ -412,6 +441,14 @@ def test_city_dialogues(key, en, hi, mix):
             reply = hospitals.run(prev.get("draft", {}), prev.get("answer", {}), body)
             assert reply, query
             prev = reply[0]
+            if prev["answer"]["stage"] == "choose":
+                assert prev["answer"]["ids"][0] == key
+                body.text = {
+                    "hi": "पहला अस्पताल",
+                    "en": "first hospital",
+                    "mix": "pehla hospital",
+                }[mode]
+                prev = hospitals.run(prev["draft"], prev["answer"], body)[0]
             assert prev["answer"]["ids"] == [key], (text, prev)
             assert prev["draft"]["lang"] == mode
         assert prev["answer"]["arrival"] == "10:00"

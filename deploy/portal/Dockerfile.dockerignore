@@ -10,6 +10,7 @@
 !server/
 server/**
 !server/*.py
+!server/regional_branches.json
 !server/voices/
 !server/voices/*.zip
 !server/migrations/

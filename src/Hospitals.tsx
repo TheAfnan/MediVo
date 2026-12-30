@@ -1,3 +1,5 @@
+import { local } from "./hospitalLabels";
+export { local } from "./hospitalLabels";
 import { Comparison, Tools } from "./CareKit";
 import { useState } from "react";
 import {
@@ -39,6 +41,8 @@ export type Facility = {
   week: (Hours | null)[] | null;
   summer: Hours | null;
   extra: Hours | null;
+  scope?: "opd" | "registration" | "clinic" | "confirm";
+  untilLast?: string;
   counter: Hours | null;
   tokens: Hours[] | null;
 };
@@ -76,39 +80,7 @@ export type HospitalAnswer = {
   pending?: unknown;
 };
 export type OpdInput = { opd_date: string; opd_time: string };
-export const local: Record<string, string> = {
-  Lucknow: "लखनऊ",
-  Cardiology: "हृदय रोग",
-  Dermatology: "त्वचा रोग",
-  Nephrology: "गुर्दा रोग",
-  Paediatrics: "बाल रोग",
-  "Other facilities": "अन्य स्वास्थ्य केंद्र",
-  "Women's health": "महिला स्वास्थ्य",
-  ENT: "कान नाक गला",
-  "General hospital": "सामान्य अस्पताल",
-  "Cancer care": "कैंसर",
-  Urology: "मूत्र रोग",
-  Orthopaedics: "हड्डी रोग",
-  Jaipur: "जयपुर",
-  Rishikesh: "ऋषिकेश",
-  "Bilaspur (HP)": "बिलासपुर (हिमाचल)",
-  Chandigarh: "चंडीगढ़",
-  Deoghar: "देवघर",
-  Mangalagiri: "मंगलगिरि",
-  Shillong: "शिलांग",
-  Tezpur: "तेज़पुर",
-  "Dhargal (Goa)": "धारगल (गोवा)",
-  Kolkata: "कोलकाता",
-  Ayurveda: "आयुर्वेद",
-  "Mental health": "मानसिक स्वास्थ्य",
-  "New Delhi": "नई दिल्ली",
-  Chennai: "चेन्नई",
-  Madurai: "मदुरै",
-  Coimbatore: "कोयंबटूर",
-  "Eye care": "नेत्र",
-  "Dental care": "दंत",
-  Multispeciality: "मल्टीस्पेशलिटी",
-};
+
 export function HospitalLaunch({ open }: { open: () => void }) {
   const { t } = useLocale();
   return (
@@ -120,7 +92,7 @@ export function HospitalLaunch({ open }: { open: () => void }) {
         <strong>{t("Find a hospital", "अस्पताल खोजें")}</strong>
         <small>
           {t(
-            "Official booking options and OPD registration hours",
+            "Official booking options and published hours",
             "आधिकारिक बुकिंग और ओपीडी पंजीकरण का समय देखें",
           )}
         </small>
@@ -150,7 +122,24 @@ const bookingHosts = {
   ],
   ors: "ors.gov.in",
   doctors: "www.manipalhospitals.com",
-  request: "www.centreforsight.net",
+  request: [
+    "bansaraeyecare.com",
+    "dorikahospital.com",
+    "parthadental.com",
+    "www.asgeyehospital.com",
+    "www.centreforsight.net",
+    "www.childandeyehospitaldeoghar.com",
+    "www.dragarwal.com",
+  ],
+  enquiry: [
+    "nirmalhospitals.com",
+    "timeshospital.in",
+    "vyashospital.in",
+    "www.bchtezpur.org",
+    "www.nrias.ac.in",
+    "www.vinayakhospitaldeoghar.com",
+  ],
+  call: ["redkarhospital.com"],
   app: "www.aiimsbilaspur.edu.in",
   preregister: "aravind.org",
   state: "onlinehmis.wbhealth.gov.in",
@@ -225,11 +214,27 @@ function BookingOption({
       ),
       t("Choose a doctor", "डॉक्टर चुनें"),
     ],
+    call: [
+      t("Book by phone", "फ़ोन पर बुक करें"),
+      t(
+        "Call the appointment desk to confirm the department and day.",
+        "विभाग और दिन पूछने के लिए अपॉइंटमेंट डेस्क पर कॉल करें।",
+      ),
+      t("Appointment desk", "अपॉइंटमेंट डेस्क"),
+    ],
+    enquiry: [
+      t("Contact the hospital", "अस्पताल से संपर्क करें"),
+      t(
+        "Ask about appointments directly. Online booking is unverified.",
+        "अपॉइंटमेंट के लिए अस्पताल से पूछें। ऑनलाइन बुकिंग की पुष्टि नहीं हुई है।",
+      ),
+      t("Open contact page", "संपर्क पेज खोलें"),
+    ],
     request: [
       t("Request an appointment", "अपॉइंटमेंट का अनुरोध"),
       t(
-        "Use “Book an appointment” on this branch’s page. Wait for the centre to confirm.",
-        "शाखा के पेज पर “Book an appointment” चुनें। केंद्र से पुष्टि का इंतज़ार करें।",
+        "Use the provider’s appointment option. Wait for confirmation from the hospital.",
+        "वेबसाइट पर अपॉइंटमेंट का विकल्प चुनें। अस्पताल से पुष्टि का इंतज़ार करें।",
       ),
       t("Open branch page", "शाखा का पेज खोलें"),
     ],
@@ -341,6 +346,12 @@ export function HospitalPanel({
       year: "numeric",
     });
   const f = a.catalog.find((r) => r.id === details);
+  const hoursLabel =
+    f?.scope === "clinic"
+      ? t("Branch hours", "शाखा का समय")
+      : f?.scope === "opd" || f?.scope === "confirm"
+        ? t("OPD hours", "ओपीडी का समय")
+        : t("OPD registration", "ओपीडी पंजीकरण");
   const summer = !!(
     f?.summer &&
     day.slice(5) >= "05-15" &&
@@ -361,7 +372,7 @@ export function HospitalPanel({
           : r.public === false && !r.directory)) &&
       (!city || r.city === city) &&
       (!care || r.care === care || r.services?.includes(care)) &&
-      (!timed || r.week || r.counter) &&
+      (!timed || r.week || r.counter || r.untilLast) &&
       [
         r.name,
         r.hindi,
@@ -399,6 +410,25 @@ export function HospitalPanel({
     return hi ? r.hindi : r.name;
   }
   const title = (s: string, n: number) => {
+    if (f?.scope === "clinic" || f?.scope === "opd") {
+      switch (s) {
+        case "early":
+          return t(n + " min before opening", "खुलने से " + n + " मिनट पहले");
+        case "within":
+          return t(n + " min before closing", "बंद होने से " + n + " मिनट पहले");
+        case "late":
+          return n
+            ? t(n + " min after closing", "बंद होने के " + n + " मिनट बाद")
+            : t(
+                "At closing time. Arrive earlier.",
+                "बंद होने का समय है। पहले पहुँचें।",
+              );
+        case "unlisted":
+          return t("No hours listed for this day", "इस दिन का समय उपलब्ध नहीं है");
+        default:
+          return hoursLabel;
+      }
+    }
     switch (s) {
       case "early":
         return t(
@@ -514,7 +544,7 @@ export function HospitalPanel({
           <div className="opdBlock">
             <h4>
               <CalendarClock size={19} />
-              {t("OPD registration", "ओपीडी पंजीकरण")} · IST
+              {hoursLabel} · IST
             </h4>
             {f.week ? (
               <>
@@ -543,6 +573,12 @@ export function HospitalPanel({
                     <b>{t("Sat", "शनि")}</b>
                     <span>{range(summer ? f.summer! : f.week[5]!)}</span>
                   </div>
+                  {f.week[6] && (
+                    <div>
+                      <b>{t("Sun", "रवि")}</b>
+                      <span>{range(f.week[6])}</span>
+                    </div>
+                  )}
                   {f.tokens && (
                     <div className="tokenHours">
                       <b>{t("Tokens · Mon–Fri", "टोकन · सोम–शुक्र")}</b>
@@ -554,8 +590,8 @@ export function HospitalPanel({
                     </div>
                   )}
                 </div>
-                <p>{t(...f.notes)}</p>
-                {!!f.services?.length && (
+                {!f.area && <p>{t(...f.notes)}</p>}
+                {!f.area && !!f.services?.length && (
                   <div className="careFact">
                     {f.services.map((service) => (
                       <span key={service}>{translate(service)}</span>
@@ -616,7 +652,7 @@ export function HospitalPanel({
                     </p>
                     {p.window && (
                       <p>
-                        {t("Registration", "पंजीकरण")} ·{" "}
+                        {hoursLabel} ·{" "}
                         {p.status === "hours" && p.windows
                           ? p.windows.map(range).join(" / ")
                           : range(p.window)}
@@ -643,6 +679,21 @@ export function HospitalPanel({
                   </div>
                 )}
               </>
+            ) : f.untilLast ? (
+              <>
+                <div className="opdWeek">
+                  <div>
+                    <b>{t("From", "शुरुआत")}</b>
+                    <span>
+                      {clock(f.untilLast)} ·{" "}
+                      {t("Until the last patient", "अंतिम मरीज़ तक")}
+                    </span>
+                  </div>
+                </div>
+                <strong className="unpublished">
+                  {t("Confirm the day by phone", "दिन की पुष्टि फ़ोन पर करें")}
+                </strong>
+              </>
             ) : f.counter ? (
               <>
                 <div className="opdWeek">
@@ -654,8 +705,8 @@ export function HospitalPanel({
                 <strong className="unpublished">
                   {t("Confirm your department’s day", "विभाग के दिन की पुष्टि करें")}
                 </strong>
-                <p>{t(...f.notes)}</p>
-                {!!f.services?.length && (
+                {!f.area && <p>{t(...f.notes)}</p>}
+                {!f.area && !!f.services?.length && (
                   <div className="careFact">
                     {f.services.map((service) => (
                       <span key={service}>{translate(service)}</span>
@@ -667,8 +718,12 @@ export function HospitalPanel({
               <>
                 <strong className="unpublished">
                   {t(
-                    "Registration hours unverified",
-                    "पंजीकरण समय की पुष्टि नहीं हुई",
+                    f.scope === "confirm"
+                      ? "Call for OPD hours"
+                      : "Registration hours unverified",
+                    f.scope === "confirm"
+                      ? "ओपीडी का समय फ़ोन पर पूछें"
+                      : "पंजीकरण समय की पुष्टि नहीं हुई",
                   )}
                 </strong>
                 {!f.area && <p>{t(...f.notes)}</p>}
@@ -757,8 +812,8 @@ export function HospitalPanel({
                           "अस्पताल की वेबसाइट, सरकारी स्रोत और बीमा कंपनी की सूची। जाने से पहले सेवा की पुष्टि करें।",
                         )
                   : t(
-                      "Choose a hospital for booking options and registration hours.",
-                      "बुकिंग और पंजीकरण समय देखने के लिए अस्पताल चुनें।",
+                      "Choose a hospital for appointment options and published hours.",
+                      "अपॉइंटमेंट और प्रकाशित समय देखने के लिए अस्पताल चुनें।",
                     )}
           </p>
           <div className="directoryFilters">
@@ -809,26 +864,28 @@ export function HospitalPanel({
                 ))}
               </select>
             </label>
+            {city && areas.length > 0 && (
+              <label>
+                {t("Area", "इलाका")}
+                <select
+                  value={area}
+                  aria-label={t("Area", "इलाका")}
+                  onChange={(e) => {
+                    setArea(e.target.value);
+                    localChange();
+                  }}
+                >
+                  <option value="">{t("All areas", "सभी इलाके")}</option>
+                  {areas.map(([key, value]) => (
+                    <option value={key} key={key}>
+                      {value}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             {lucknow && (
               <>
-                <label>
-                  {t("Area", "इलाका")}
-                  <select
-                    value={area}
-                    aria-label={t("Area", "इलाका")}
-                    onChange={(e) => {
-                      setArea(e.target.value);
-                      localChange();
-                    }}
-                  >
-                    <option value="">{t("All areas", "सभी इलाके")}</option>
-                    {areas.map(([key, value]) => (
-                      <option value={key} key={key}>
-                        {value}
-                      </option>
-                    ))}
-                  </select>
-                </label>
                 <label>
                   {t("Hospital type", "अस्पताल का प्रकार")}
                   <select
@@ -862,7 +919,8 @@ export function HospitalPanel({
               />
             </label>
           </div>
-          {lucknow ? (
+          {(lucknow ||
+            (city && a.catalog.some((x) => x.city === city && x.exam))) && (
             <label className="hoursToggle">
               <input
                 type="checkbox"
@@ -870,12 +928,13 @@ export function HospitalPanel({
                 onChange={(e) => {
                   setExam(e.target.checked);
                   if (e.target.checked) setCare("Eye care");
-                  localChange();
+                  change();
                 }}
               />
               {t("Confirmed eye test services only", "सिर्फ़ पुष्ट नेत्र जाँच सेवाएँ")}
             </label>
-          ) : (
+          )}
+          {!lucknow && (
             <label className="hoursToggle">
               <input
                 type="checkbox"
@@ -885,10 +944,7 @@ export function HospitalPanel({
                   change();
                 }}
               />
-              {t(
-                "Published OPD registration times only",
-                "केवल प्रकाशित पंजीकरण समय",
-              )}
+              {t("Published hours only", "केवल प्रकाशित समय")}
             </label>
           )}
           <div className="matchCount">
@@ -916,7 +972,7 @@ export function HospitalPanel({
               >
                 <span>
                   <strong>
-                    {a.stage === "localities" &&
+                    {(a.stage === "localities" || a.stage === "choose") &&
                       initial &&
                       index < 3 &&
                       !a.nearby && (
@@ -945,12 +1001,16 @@ export function HospitalPanel({
                       )}
                     </small>
                   )}
-                  {(r.week || r.counter) && (
+                  {(r.week || r.counter || r.untilLast) && (
                     <em>
                       <CalendarClock size={14} />
-                      {r.counter
-                        ? t("View counter hours", "काउंटर का समय")
-                        : t("Plan OPD visit", "ओपीडी का समय जाँचें")}
+                      {r.scope
+                        ? r.scope === "clinic"
+                          ? t("View branch hours", "शाखा का समय")
+                          : t("View OPD hours", "ओपीडी का समय")
+                        : r.counter
+                          ? t("View counter hours", "काउंटर का समय")
+                          : t("Plan OPD visit", "ओपीडी का समय जाँचें")}
                     </em>
                   )}
                 </span>
