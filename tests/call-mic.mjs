@@ -29,15 +29,29 @@ const matches = {
   hi: [/AIIMS Rishikesh/, /90 min before/],
   mix: [/Institute of Ayurveda, Goa/, /150 min before/],
 };
+// Three different branches exercise spoken ranking, including an eye-care
+// request with competing hospitals. The simulated caller is 165 m south.
+const nearbyPins = nearby
+  ? JSON.parse(
+      fs.readFileSync(
+        new URL("../src/hospitalPins.json", import.meta.url),
+        "utf8",
+      ),
+    )
+  : {};
+const branches = { en: "deoghar", hi: "tezpur", mix: "lko-netra-eye" };
 let failures = 0;
 for (const lang of ["en", "hi", "mix"]) {
+  const branch = branches[lang];
+  const [lat, lon] = nearbyPins[branch] ?? [];
+  const from = lat - 0.00148;
   const p = await b.newPage({
     permissions: nearby ? ["microphone", "geolocation"] : ["microphone"],
     ...(nearby
       ? {
           geolocation: {
-            latitude: 26.86631,
-            longitude: 80.91741,
+            latitude: from,
+            longitude: lon,
             accuracy: 16,
           },
         }
@@ -54,7 +68,11 @@ for (const lang of ["en", "hi", "mix"]) {
     const ids = [];
     if (nearby) {
       await p.route("https://routing.openstreetmap.de/**", (r) => {
-        external.push([turns.length, clipsProvided]);
+        external.push([
+          turns.length,
+          clipsProvided,
+          new URL(r.request().url()).pathname.split("/").at(-1),
+        ]);
         return r.fulfill({
           json: {
             code: "Ok",
@@ -64,8 +82,8 @@ for (const lang of ["en", "hi", "mix"]) {
                 distance: 498,
                 geometry: {
                   coordinates: [
-                    [80.91741, 26.86631],
-                    [80.91594, 26.86703],
+                    [lon, from],
+                    [lon, lat],
                   ],
                 },
               },
@@ -242,7 +260,10 @@ for (const lang of ["en", "hi", "mix"]) {
           ["near_me", lang],
         ],
       );
-      assert.deepEqual(external, [[2, 3]]);
+      const roadPoint = (y) => lon.toFixed(5) + "," + y.toFixed(5);
+      assert.deepEqual(external, [
+        [2, 3, roadPoint(from) + ";" + roadPoint(lat)],
+      ]);
       assert.match(
         await p.locator(".geoVoice .geoMeasure strong").innerText(),
         /498 m/,
@@ -253,7 +274,7 @@ for (const lang of ["en", "hi", "mix"]) {
       ]);
       assert.equal(
         await p.locator(".geoVoice .geoRow").first().getAttribute("data-id"),
-        "lko-kgmu",
+        branch,
       );
       assert.match(await p.locator(".voiceReply").innerText(), /16[0-9]/);
     } else if (lucknow) {
@@ -326,7 +347,7 @@ for (const lang of ["en", "hi", "mix"]) {
       "PASS",
       lang,
       nearby
-        ? "one tap, nearby search, directions and mic released"
+        ? branch + " one tap, nearby search, directions and mic released"
         : care
           ? "one tap, voice search, second hospital saved and mic released"
           : lucknow

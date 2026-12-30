@@ -25,9 +25,22 @@ def test_sources():
     assert (
         len(FACILITIES) == 120 and len({r["city"] for r in FACILITIES.values()}) == 15
     )
+    branch_addresses = {
+        "lko-2050": "https://www.2050healthcare.com/lucknow",
+        "lko-vinayak": "https://vinayaksiddhihospital.com/contact.php",
+        "lko-trident": (
+            "https://www.justdial.com/Lucknow/Trident-Super-Specialty-Neuro-Psychiatric-Hospital-"
+            "Rehabilitation-Centre-Near-River-View-Arcade-Mall-Gomti-Nagar/"
+            "0522PX522-X522-220321014022-H2G6_BZDET"
+        ),
+    }
+    for key, url in branch_addresses.items():
+        assert FACILITIES[key]["sources"]["Address"] == url
     for key, r in FACILITIES.items():
         assert r["address"] and r["hindi"] and r["sources"]
-        for url in r["sources"].values():
+        for label, url in r["sources"].items():
+            if label == "Address" and url == branch_addresses.get(key):
+                continue
             parsed = urlparse(url)
             assert parsed.scheme == "https" and parsed.hostname in {
                 "www.centreforsight.net",

@@ -1,6 +1,6 @@
 """Lucknow branch facts. A department, opening times and a verified test are separate claims."""
 
-from .lucknow_directory import DIRECTORY, SOURCE
+from .lucknow_directory import ADDRESS_SOURCES, DIRECTORY, SOURCE
 
 CITY = "Lucknow"
 CHECKED = "2026-12-29"
@@ -49,7 +49,7 @@ def add(
         "phone": phone,
         "contact": contact or ["Enquiries", "पूछताछ"],
         "sources": sources,
-        "checked": CHECKED,
+        "checked": "2026-12-30" if key in ADDRESS_SOURCES else CHECKED,
         "care": care,
         "services": list(services),
         "exam": exam,
@@ -410,5 +410,6 @@ for key, name, hi, area, loc, address, phone, tag in DIRECTORY:
             "बीमा कंपनी की सूची। पता, सेवा और समय की पुष्टि पहले करें। बीमा कवर की पुष्टि नहीं हुई है।",
         ),
         directory=True,
+        extra={"Address": ADDRESS_SOURCES[key]} if key in ADDRESS_SOURCES else None,
         contact=["Directory phone", "सूची में दिया फ़ोन"],
     )

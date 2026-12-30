@@ -1,11 +1,22 @@
 """Lucknow directory, reviewed 29 December 2026 against IFFCO Tokio’s city list.
 
 Institutional sources replace overlapping rows in lucknow_data. Names and
-addresses are normalized. The directory does not establish active coverage,
+addresses are normalized. Where a branch lists a different unit or locality,
+see the linked source in ADDRESS_SOURCES. The directory does not establish active coverage,
 test availability or counter hours. Only unambiguous landlines are included.
 """
 
 SOURCE = "https://www.iffcotokio.co.in/health-insurance/city/lucknow"
+# Branch-specific corrections checked against the map on 30 December 2026.
+ADDRESS_SOURCES = {
+    "2050": "https://www.2050healthcare.com/lucknow",
+    "vinayak": "https://vinayaksiddhihospital.com/contact.php",
+    "trident": (
+        "https://www.justdial.com/Lucknow/Trident-Super-Specialty-Neuro-Psychiatric-Hospital-"
+        "Rehabilitation-Centre-Near-River-View-Arcade-Mall-Gomti-Nagar/"
+        "0522PX522-X522-220321014022-H2G6_BZDET"
+    ),
+}
 # ID, display names, locality labels, address, directory phone, department label.
 DIRECTORY = [
     (
@@ -184,7 +195,7 @@ DIRECTORY = [
         "विनायक सिद्धि हॉस्पिटल",
         "Rajajipuram",
         "राजाजीपुरम",
-        "Sector 1, Block F, Rajajipuram, Lucknow 226017",
+        "C-13, GH1-10, Behind Modern Indian School, Rajajipuram, Lucknow 226017",
         "",
         "eye",
     ),
@@ -194,7 +205,7 @@ DIRECTORY = [
         "दो हज़ार पचास हेल्थकेयर",
         "Transport Nagar",
         "ट्रांसपोर्ट नगर",
-        "Ground Floor, C-1/143, Transport Nagar, Phase-2, Lucknow 226012",
+        "C-1/43, Phase 2, Transport Nagar Road, Lucknow 226012",
         "",
         "directory",
     ),
@@ -604,7 +615,7 @@ DIRECTORY = [
         "ट्राइडेंट न्यूरोसाइकियाट्री",
         "Sector 4",
         "सेक्टर चार",
-        "B-4/767 Sector 4, Lucknow 226006",
+        "B-4/767, Sector 4, Gomti Nagar Extension, Lucknow 226010",
         "",
         "mind",
     ),

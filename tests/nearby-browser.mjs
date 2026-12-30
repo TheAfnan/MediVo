@@ -1,7 +1,11 @@
 // Test the real patient portal and browser geolocation with synthetic GPS.
 // Third-party requests are deterministic, and must omit precise GPS until routing.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
+const pins = JSON.parse(
+  readFileSync(new URL("../src/hospitalPins.json", import.meta.url), "utf8"),
+);
 const url = process.env.PORTAL_URL;
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
@@ -100,25 +104,48 @@ try {
   assert.equal(await p.locator(".careRow").count(), 120);
   for (const sel of [".mapLaunch", ".directionLink"])
     assert.equal(await p.locator(".careRow " + sel).count(), 120);
-  assert.ok(
-    (
-      await p
-        .locator(".careRow .directionLink")
-        .evaluateAll((as) => as.map((a) => a.href))
-    ).every((h) =>
-      h.startsWith("https://www.google.com/maps/dir/?api=1&destination="),
-    ),
-  );
-  await p.locator('[data-id="lko-midland"] .mapLaunch').click();
-  assert.match(
-    await p.locator(".geoDialog a").first().getAttribute("href"),
-    /openstreetmap.org\/search/,
-  );
-  await p.keyboard.press("Escape");
-  await p.locator('[data-id="lko-kgmu"] .mapLaunch').click();
-  await p.locator(".geoDialog .placeDot").waitFor();
+  // A name-search fallback can look like a working map. Check the actual marker
+  // and destination for every branch, before geolocation has been requested.
+  const destinations = await p
+    .locator(".careRow")
+    .evaluateAll((rows) =>
+      Object.fromEntries(
+        rows.map((row) => [
+          row.dataset.id,
+          new URL(row.querySelector(".directionLink").href).searchParams.get(
+            "destination",
+          ),
+        ]),
+      ),
+    );
+  assert.deepEqual(Object.keys(destinations).sort(), Object.keys(pins).sort());
+  for (const [id, [lat, lon, source]] of Object.entries(pins)) {
+    assert.equal(destinations[id], [lat, lon].join(","), id);
+    await p.locator(`[data-id="${id}"] .mapLaunch`).dispatchEvent("click");
+    const dialog = p.locator(".geoDialog");
+    await dialog.locator(".placeDot.focused").waitFor({ timeout: 5000 });
+    const [map, provenance] = await dialog
+      .locator(".geoSources a")
+      .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    assert.equal(
+      map,
+      `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`,
+      id,
+    );
+    assert.equal(provenance, source, id);
+    assert.equal(
+      await dialog.locator(".geoActions a").getAttribute("href"),
+      "https://www.google.com/maps/dir/?api=1&destination=" +
+        encodeURIComponent(destinations[id]),
+      id,
+    );
+    await p.keyboard.press("Escape");
+    await dialog.waitFor({ state: "detached" });
+  }
   assert.equal(lookups.length, 0);
-  await p.keyboard.press("Escape");
+  console.log(
+    "PASS 120 branch maps, markers, sources and coordinate destinations without GPS",
+  );
   await p.locator(".nearLaunch").click();
   await p.locator(".geoRow").first().waitFor();
   assert.ok(
@@ -184,6 +211,49 @@ try {
     !/26\.86631|80\.91741/.test(
       await p.evaluate(() => JSON.stringify([localStorage, sessionStorage])),
     ),
+  );
+  // Keep Overpass offline. A point 5 metres south of each branch should
+  // select that branch from the directory, even after changing cities.
+  for (const [id, [lat, lon]] of Object.entries(pins)) {
+    await p.context().setGeolocation({
+      latitude: lat - 0.000045,
+      longitude: lon,
+      accuracy: 3,
+    });
+    await p.locator(".geoToolbar button").first().dispatchEvent("click");
+    const first = p.locator(".geoRow").first();
+    await p.waitForFunction(
+      (key) => {
+        const row = document.querySelector(".geoRow");
+        return (
+          row?.dataset.id === key &&
+          row.querySelector(".geoPick b")?.textContent === "5 मी"
+        );
+      },
+      id,
+      { timeout: 5000 },
+    );
+    assert.equal(
+      await first.locator(".geoPick").getAttribute("aria-pressed"),
+      "true",
+      id,
+    );
+    assert.equal(
+      new URL(
+        await first.locator(".geoRowActions a").getAttribute("href"),
+      ).searchParams.get("destination"),
+      destinations[id],
+      id,
+    );
+    assert.equal(
+      await p.locator(".geoSources a").nth(1).getAttribute("href"),
+      pins[id][2],
+      id,
+    );
+  }
+  assert.equal(routes.length, 2);
+  console.log(
+    "PASS 120 nearest results at 5 m, Hindi distances and directions with Overpass unavailable",
   );
   const denied = await browser.newPage({ ...options, permissions: [] });
   await denied.goto(url);

@@ -85,17 +85,37 @@ def test_safe_intents():
 def test_pin_provenance_and_voice_packs():
     src = Path(__file__).resolve().parents[1] / "src"
     pins = json.loads((src / "hospitalPins.json").read_text())
-    assert pins.keys() <= hospitals.FACILITIES.keys()
+    assert pins.keys() == hospitals.FACILITIES.keys()
+    assert len({(lat, lon) for lat, lon, _ in pins.values()}) == len(pins)
+    # These pairs have separate campuses, despite very similar display names.
+    for first, second in [
+        ("lko-swarnjyoti-singar", "lko-swarnjyoti-aliganj"),
+        ("lko-sun-alambagh", "lko-sun-gomti"),
+        ("malviya", "vaishali"),
+    ]:
+        assert pins[first][0] < pins[second][0] and pins[first][2] != pins[second][2]
     for key, (lat, lon, source) in pins.items():
         assert 8 < lat < 37 and 68 < lon < 98
         if key.startswith("lko-"):
             assert 26.67 < lat < 27.04 and 80.77 < lon < 81.15
-        assert urlparse(source).scheme == "https"
+        url = urlparse(source)
+        assert url.scheme == "https" and url.hostname and url.path != "/search"
+        assert not url.username and not url.password
     for lang in ("en", "hi"):
         data = (src / f"near-{lang}.bin").read_bytes()
         offset = 4 + int.from_bytes(data[:4], "little")
         index = json.loads(data[4:offset])
         assert pins.keys() <= index.keys()
+        assert {
+            "distance",
+            "directions",
+            "veryClose",
+            "empty",
+            "permission",
+        } <= index.keys()
+        if lang == "hi":
+            assert "mix" in index
+        assert len({tuple(index[k]) for k in pins}) == len(pins)
         assert all(str(i) in index for i in range(1, 101))
         assert all(
             0 <= start < end <= len(data) - offset for start, end in index.values()
